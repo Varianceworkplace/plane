@@ -156,7 +156,7 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: { workspaceS
   const hasFilters = !!(query.project || query.from_date || query.to_date || query.search);
   const page = data?.page ?? 1;
   const pages = data ? Math.max(1, Math.ceil(data.total_count / PER_PAGE)) : 1;
-  const columns = 7;
+  const columns = 8;
   const pageIds = data?.results.map((entry) => entry.id) ?? [];
   const allPicked = pageIds.length > 0 && pageIds.every((id) => selected.includes(id));
   const toggle = (id: string) =>
@@ -294,15 +294,17 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: { workspaceS
       ) : (
         <div className="overflow-x-auto rounded-lg border-[0.5px] border-subtle">
           {/* Workplace's list columns; a row opens the entry with every detail of it */}
-          <table className="w-full min-w-[760px] table-fixed text-left">
+          <table className="w-full min-w-[960px] table-fixed text-left">
             <colgroup>
               <col className="w-10" />
               {/* "TIME-BILLING-336717" on one line */}
-              <col className="w-[19%]" />
-              <col className="w-[14%]" />
-              <col className="w-[14%]" />
-              <col className="w-[13%]" />
-              <col className="w-[13%]" />
+              <col className="w-[16%]" />
+              {/* the project's name, cut short with the whole of it on hover */}
+              <col className="w-[22%]" />
+              <col className="w-[11%]" />
+              <col className="w-[11%]" />
+              <col className="w-[10%]" />
+              <col className="w-[10%]" />
               <col />
             </colgroup>
             <thead className="bg-layer-1">
@@ -317,6 +319,7 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: { workspaceS
                   />
                 </th>
                 <th className="px-3 py-2.5 font-medium">Timesheet No.</th>
+                <th className="px-3 py-2.5 font-medium">Project name</th>
                 <th className="px-3 py-2.5 font-medium">Date start</th>
                 <th className="px-3 py-2.5 font-medium">Date end</th>
                 <th className="px-3 py-2.5 font-medium">Time start</th>
@@ -362,6 +365,9 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: { workspaceS
                           >
                             {entry.timesheet_no || "Open entry"}
                           </Link>
+                        </td>
+                        <td className="truncate px-3 py-2.5" title={entry.project.name}>
+                          {entry.project.name}
                         </td>
                         <td className="px-3 py-2.5">{dateStart ?? "—"}</td>
                         <td className="px-3 py-2.5">{dateEnd ?? "—"}</td>
