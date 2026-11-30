@@ -132,6 +132,7 @@ MIDDLEWARE = [
     "plane.middleware.request_body_size.RequestBodySizeLimitMiddleware",
     "plane.middleware.logger.APITokenLogMiddleware",
     "plane.middleware.logger.RequestLoggerMiddleware",
+    "plane.middleware.welcome_screen.WelcomeScreenHintMiddleware",
 ]
 
 # Rest Framework settings

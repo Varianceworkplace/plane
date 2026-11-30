@@ -116,6 +116,15 @@ def slug_validator(value):
         raise ValidationError("Slug is not valid")
 
 
+# The animated welcome screen a workspace admin picks for everyone (Settings > Welcome screen); "" means none.
+WELCOME_SCREEN_DESIGNS = (
+    ("sunrise", "Sunrise"),
+    ("aurora", "Aurora"),
+    ("golden-lake", "Golden Lake"),
+    ("city-morning", "City Morning"),
+)
+
+
 class Workspace(BaseModel):
     TIMEZONE_CHOICES = tuple(zip(pytz.common_timezones, pytz.common_timezones))
 
@@ -139,6 +148,8 @@ class Workspace(BaseModel):
     background_color = models.CharField(max_length=255, default=get_random_color)
     # Role-based access (plane.db.models.rbac): off until an admin turns it on; Plane's own roles apply until then
     is_rbac_enabled = models.BooleanField(default=False)
+    # Shown to every member once after each sign-in; empty means no welcome screen (straight to the app)
+    welcome_screen_design = models.CharField(max_length=32, blank=True, default="", choices=WELCOME_SCREEN_DESIGNS)
 
     def __str__(self):
         """Return name of the Workspace"""

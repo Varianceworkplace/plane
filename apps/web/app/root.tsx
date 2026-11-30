@@ -26,6 +26,7 @@ import { LogoSpinner } from "@/components/common/logo-spinner";
 import { isStaleAssetError, recoverFromStaleAsset } from "@/lib/stale-asset-error";
 // local
 import { CustomErrorComponent } from "./error";
+import { WELCOME_PREPAINT_SCRIPT } from "./welcome-prepaint";
 // fonts
 // oxlint-disable-next-line import/no-unassigned-import -- fonts register through side-effect imports
 import "@fontsource-variable/inter";
@@ -62,6 +63,8 @@ export function Layout({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* Variance: right after sign-in, the welcome screen's first frame instead of any loading screen */}
+        <script dangerouslySetInnerHTML={{ __html: WELCOME_PREPAINT_SCRIPT }} />
         <meta name="theme-color" content="#fff" />
         {/* Meta info for PWA */}
         <meta name="application-name" content="Variance" />

@@ -65,6 +65,46 @@
           }
         }
       },
+      "welcome_screen": {
+        "title": "Layar sambutan",
+        "heading": "Layar sambutan",
+        "description": "Pilih sambutan animasi yang dilihat semua orang di ruang kerja saat pertama kali membuka Variance Workplace setiap hari. Pilih \"Tidak ada\" agar langsung masuk ke aplikasi.",
+        "in_use": "Digunakan",
+        "preview": "Pratinjau",
+        "preview_named": "Pratinjau {name}",
+        "footnote": "Hanya admin ruang kerja yang dapat mengubah ini. Setiap orang melihatnya sekali sehari, meskipun keluar lalu masuk lagi atau memakai perangkat lain.",
+        "none": {
+          "name": "Tidak ada",
+          "description": "Tanpa layar sambutan. Setelah masuk, semua orang langsung menuju aplikasi.",
+          "thumbnail": "Tanpa animasi"
+        },
+        "designs": {
+          "sunrise": {
+            "name": "Matahari terbit",
+            "description": "Matahari terbit di atas bukit biru, lalu muncul sambutan yang hangat."
+          },
+          "aurora": {
+            "name": "Aurora",
+            "description": "Aurora mengalir di langit berbintang; logo Anda tergambar dengan sendirinya dan bola lampunya menyala."
+          },
+          "golden_lake": {
+            "name": "Danau Emas",
+            "description": "Matahari terbit yang sinematik di atas pegunungan berkabut dan danau sebening cermin, dengan sambutan di kartu kaca buram."
+          },
+          "city_morning": {
+            "name": "Pagi di kota",
+            "description": "Kota terbangun, menara Variance menyala lantai demi lantai, dan papan logonya menyala."
+          }
+        },
+        "toast": {
+          "saved_title": "Layar sambutan diperbarui",
+          "saved_message": "Semua orang akan melihat \"{name}\" saat pertama kali membuka Variance Workplace setiap hari.",
+          "off_title": "Layar sambutan dimatikan",
+          "off_message": "Setelah masuk, semua orang akan langsung menuju aplikasi.",
+          "error_title": "Tidak tersimpan",
+          "error_message": "Layar sambutan tidak dapat diubah. Silakan coba lagi."
+        }
+      },
       "billing_and_plans": {
         "heading": "Penagihan & Rencana",
         "description": "Pilih rencana Anda, kelola langganan, dan tingkatkan dengan mudah seiring pertumbuhan kebutuhan Anda.",

@@ -72,6 +72,18 @@
       "trial_ends_in_days": "トライアル終了まであと{days}日",
       "start_subscription": "サブスクリプションを開始",
       "explore_business_features": "Business機能を探索"
+    },
+    "welcome_screen": {
+      "greeting": {
+        "morning": "おはようございます、{name}さん",
+        "afternoon": "こんにちは、{name}さん",
+        "evening": "こんばんは、{name}さん",
+        "morning_plain": "おはようございます",
+        "afternoon_plain": "こんにちは",
+        "evening_plain": "こんばんは"
+      },
+      "headline": "Variance Workplace へようこそ！",
+      "tagline": "{date} · 今日も素敵な一日をお過ごしください。"
     }
   }
 }

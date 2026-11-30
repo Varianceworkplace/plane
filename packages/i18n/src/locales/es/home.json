@@ -72,6 +72,18 @@
       "trial_ends_in_days": "La prueba termina en {days, plural, one {# día} other {# días}}",
       "start_subscription": "Iniciar suscripción",
       "explore_business_features": "Explorar funciones Business"
+    },
+    "welcome_screen": {
+      "greeting": {
+        "morning": "Buenos días, {name}",
+        "afternoon": "Buenas tardes, {name}",
+        "evening": "Buenas noches, {name}",
+        "morning_plain": "Buenos días",
+        "afternoon_plain": "Buenas tardes",
+        "evening_plain": "Buenas noches"
+      },
+      "headline": "¡Le damos la bienvenida a Variance Workplace!",
+      "tagline": "{date} · Que tenga un excelente día."
     }
   }
 }

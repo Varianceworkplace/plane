@@ -65,6 +65,46 @@
           }
         }
       },
+      "welcome_screen": {
+        "title": "Ecran de bun venit",
+        "heading": "Ecran de bun venit",
+        "description": "Alegeți mesajul de bun venit animat pe care îl văd toți membrii spațiului de lucru prima dată când deschid Variance Workplace în fiecare zi. Alegeți „Niciunul” pentru a merge direct în aplicație.",
+        "in_use": "În uz",
+        "preview": "Previzualizare",
+        "preview_named": "Previzualizare: {name}",
+        "footnote": "Doar administratorii spațiului de lucru pot schimba această setare. Fiecare îl vede o dată pe zi, chiar dacă se deconectează și se reconectează sau folosește alt dispozitiv.",
+        "none": {
+          "name": "Niciunul",
+          "description": "Fără ecran de bun venit. După autentificare se deschide direct aplicația.",
+          "thumbnail": "Fără animație"
+        },
+        "designs": {
+          "sunrise": {
+            "name": "Răsărit",
+            "description": "Soarele răsare peste dealuri albastre, apoi apare un mesaj de bun venit călduros."
+          },
+          "aurora": {
+            "name": "Aurora",
+            "description": "Aurora boreală curge pe un cer înstelat, logoul se desenează singur, iar becul său se aprinde."
+          },
+          "golden_lake": {
+            "name": "Lacul auriu",
+            "description": "Un răsărit cinematografic peste munți încețoșați și un lac ca o oglindă, cu mesajul de bun venit pe un card din sticlă mată."
+          },
+          "city_morning": {
+            "name": "Dimineață în oraș",
+            "description": "Orașul se trezește, turnul Variance se luminează etaj cu etaj, iar firma sa cu logo se aprinde."
+          }
+        },
+        "toast": {
+          "saved_title": "Ecranul de bun venit a fost actualizat",
+          "saved_message": "Toți vor vedea „{name}” prima dată când deschid Variance Workplace în fiecare zi.",
+          "off_title": "Ecranul de bun venit a fost dezactivat",
+          "off_message": "După autentificare se va deschide direct aplicația.",
+          "error_title": "Nu s-a salvat",
+          "error_message": "Ecranul de bun venit nu a putut fi schimbat. Încercați din nou."
+        }
+      },
       "billing_and_plans": {
         "heading": "Facturare și abonamente",
         "description": "Alege abonamentul tău, gestionează abonamentele și actualizează cu ușurință pe măsură ce nevoile tale cresc.",

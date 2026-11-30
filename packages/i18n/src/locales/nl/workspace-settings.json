@@ -65,6 +65,46 @@
           }
         }
       },
+      "welcome_screen": {
+        "title": "Welkomstscherm",
+        "heading": "Welkomstscherm",
+        "description": "Kies de geanimeerde welkomst die iedereen in de werkruimte ziet wanneer ze Variance Workplace voor het eerst op een dag openen. Kies ‘Geen’ om direct naar de app te gaan.",
+        "in_use": "In gebruik",
+        "preview": "Voorbeeld",
+        "preview_named": "Voorbeeld van {name}",
+        "footnote": "Alleen werkruimtebeheerders kunnen dit wijzigen. Iedereen ziet het één keer per dag, ook na uit- en weer inloggen of op een ander apparaat.",
+        "none": {
+          "name": "Geen",
+          "description": "Geen welkomstscherm. Na het inloggen ga je direct naar de app.",
+          "thumbnail": "Geen animatie"
+        },
+        "designs": {
+          "sunrise": {
+            "name": "Zonsopgang",
+            "description": "De zon komt op boven blauwe heuvels, daarna verschijnt een warme welkomst."
+          },
+          "aurora": {
+            "name": "Noorderlicht",
+            "description": "Noorderlicht golft over een sterrenhemel; je logo tekent zichzelf en het lampje gaat aan."
+          },
+          "golden_lake": {
+            "name": "Gouden meer",
+            "description": "Een filmische zonsopgang boven mistige bergen en een spiegelglad meer, met de welkomst op een kaart van matglas."
+          },
+          "city_morning": {
+            "name": "Ochtend in de stad",
+            "description": "De stad wordt wakker, de Variance-toren licht verdieping na verdieping op en het logobord gaat aan."
+          }
+        },
+        "toast": {
+          "saved_title": "Welkomstscherm bijgewerkt",
+          "saved_message": "Iedereen ziet ‘{name}’ wanneer ze Variance Workplace voor het eerst op een dag openen.",
+          "off_title": "Welkomstscherm uitgeschakeld",
+          "off_message": "Na het inloggen ga je direct naar de app.",
+          "error_title": "Niet opgeslagen",
+          "error_message": "Het welkomstscherm kon niet worden gewijzigd. Probeer het opnieuw."
+        }
+      },
       "billing_and_plans": {
         "heading": "Facturering & plannen",
         "description": "Kies je plan, beheer abonnementen en upgrade eenvoudig naarmate je behoeften groeien.",

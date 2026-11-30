@@ -65,6 +65,46 @@
           }
         }
       },
+      "welcome_screen": {
+        "title": "Karşılama ekranı",
+        "heading": "Karşılama ekranı",
+        "description": "Çalışma alanındaki herkesin her gün Variance Workplace’i ilk açtığında göreceği animasyonlu karşılamayı seçin. Doğrudan uygulamaya gitmek için \"Yok\" seçeneğini seçin.",
+        "in_use": "Kullanımda",
+        "preview": "Önizleme",
+        "preview_named": "Önizleme: {name}",
+        "footnote": "Bunu yalnızca çalışma alanı yöneticileri değiştirebilir. Herkes karşılamayı günde bir kez görür; oturumu kapatıp yeniden açsa veya başka bir cihaz kullansa bile.",
+        "none": {
+          "name": "Yok",
+          "description": "Karşılama ekranı yok. Oturum açtıktan sonra doğrudan uygulamaya gidilir.",
+          "thumbnail": "Animasyon yok"
+        },
+        "designs": {
+          "sunrise": {
+            "name": "Gün doğumu",
+            "description": "Güneş mavi tepelerin üzerinden doğar, ardından sıcak bir karşılama belirir."
+          },
+          "aurora": {
+            "name": "Kutup ışıkları",
+            "description": "Kutup ışıkları yıldızlı gökyüzünde dalgalanır; logonuz kendini çizer ve ampulü yanar."
+          },
+          "golden_lake": {
+            "name": "Altın göl",
+            "description": "Sisli dağlar ve ayna gibi bir göl üzerinde sinematik bir gün doğumu; karşılama buzlu cam bir kartta."
+          },
+          "city_morning": {
+            "name": "Şehirde sabah",
+            "description": "Şehir uyanır, Variance kulesi kat kat aydınlanır ve logolu tabelası yanar."
+          }
+        },
+        "toast": {
+          "saved_title": "Karşılama ekranı güncellendi",
+          "saved_message": "Herkes her gün Variance Workplace’i ilk açtığında \"{name}\" ekranını görecek.",
+          "off_title": "Karşılama ekranı kapatıldı",
+          "off_message": "Oturum açtıktan sonra doğrudan uygulamaya gidilecek.",
+          "error_title": "Kaydedilmedi",
+          "error_message": "Karşılama ekranı değiştirilemedi. Lütfen tekrar deneyin."
+        }
+      },
       "billing_and_plans": {
         "heading": "Faturalandırma ve Planlar",
         "description": "Planınızı seçin, abonelikleri yönetin ve ihtiyaçlarınız arttıkça kolayca yükseltin.",

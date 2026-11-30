@@ -5,6 +5,7 @@
  */
 
 import type { LucideIcon } from "lucide-react";
+import { Sunrise } from "lucide-react";
 import { BuildingOutline, ExportOutline, LockOutline, MembersOutline, WebhooksOutline } from "@makeplane/propel/icons";
 // plane imports
 import type { ISvgIcons } from "@plane/blocks/icons";
@@ -14,6 +15,7 @@ export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, LucideIcon
   general: BuildingOutline,
   members: MembersOutline,
   "access-control": LockOutline,
+  "welcome-screen": Sunrise,
   export: ExportOutline,
   webhooks: WebhooksOutline,
 };

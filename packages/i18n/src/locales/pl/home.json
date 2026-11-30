@@ -72,6 +72,18 @@
       "trial_ends_in_days": "Okres próbny kończy się za {days, plural, one {# dzień} few {# dni} other {# dni}}",
       "start_subscription": "Rozpocznij subskrypcję",
       "explore_business_features": "Poznaj funkcje Business"
+    },
+    "welcome_screen": {
+      "greeting": {
+        "morning": "Dzień dobry, {name}",
+        "afternoon": "Dzień dobry, {name}",
+        "evening": "Dobry wieczór, {name}",
+        "morning_plain": "Dzień dobry",
+        "afternoon_plain": "Dzień dobry",
+        "evening_plain": "Dobry wieczór"
+      },
+      "headline": "Witamy w Variance Workplace!",
+      "tagline": "{date} · Udanego dnia."
     }
   }
 }

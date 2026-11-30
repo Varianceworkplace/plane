@@ -65,6 +65,46 @@
           }
         }
       },
+      "welcome_screen": {
+        "title": "Uvítacia obrazovka",
+        "heading": "Uvítacia obrazovka",
+        "description": "Vyberte animované uvítanie, ktoré všetci v pracovnom priestore uvidia pri prvom otvorení Variance Workplace v daný deň. Voľba „Žiadna“ vedie rovno do aplikácie.",
+        "in_use": "Používa sa",
+        "preview": "Náhľad",
+        "preview_named": "Náhľad: {name}",
+        "footnote": "Meniť to môžu iba správcovia pracovného priestoru. Každý ho uvidí raz denne, aj keď sa odhlási a znova prihlási alebo použije iné zariadenie.",
+        "none": {
+          "name": "Žiadna",
+          "description": "Bez uvítacej obrazovky. Po prihlásení sa rovno otvorí aplikácia.",
+          "thumbnail": "Bez animácie"
+        },
+        "designs": {
+          "sunrise": {
+            "name": "Východ slnka",
+            "description": "Slnko vychádza nad modrými kopcami a potom sa zobrazí srdečné uvítanie."
+          },
+          "aurora": {
+            "name": "Polárna žiara",
+            "description": "Polárna žiara plynie hviezdnou oblohou, Vaše logo sa samo nakreslí a jeho žiarovka sa rozsvieti."
+          },
+          "golden_lake": {
+            "name": "Zlaté jazero",
+            "description": "Filmový východ slnka nad zahmlenými horami a jazerom ako zrkadlo, s uvítaním na karte z matného skla."
+          },
+          "city_morning": {
+            "name": "Ranné mesto",
+            "description": "Mesto sa prebúdza, veža Variance sa rozsvecuje poschodie po poschodí a rozsvieti sa jej nápis s logom."
+          }
+        },
+        "toast": {
+          "saved_title": "Uvítacia obrazovka aktualizovaná",
+          "saved_message": "Všetci uvidia „{name}“ pri prvom otvorení Variance Workplace každý deň.",
+          "off_title": "Uvítacia obrazovka vypnutá",
+          "off_message": "Po prihlásení sa rovno otvorí aplikácia.",
+          "error_title": "Neuložené",
+          "error_message": "Uvítaciu obrazovku sa nepodarilo zmeniť. Skúste to znova."
+        }
+      },
       "billing_and_plans": {
         "heading": "Fakturácia a plány",
         "description": "Vyberte si plán, spravujte predplatné a jednoducho upgradujte podľa vašich potrieb.",

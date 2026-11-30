@@ -72,6 +72,18 @@
       "trial_ends_in_days": "Bản dùng thử kết thúc sau {days} ngày",
       "start_subscription": "Bắt đầu đăng ký",
       "explore_business_features": "Khám phá tính năng Business"
+    },
+    "welcome_screen": {
+      "greeting": {
+        "morning": "Chào buổi sáng, {name}",
+        "afternoon": "Chào buổi chiều, {name}",
+        "evening": "Chào buổi tối, {name}",
+        "morning_plain": "Chào buổi sáng",
+        "afternoon_plain": "Chào buổi chiều",
+        "evening_plain": "Chào buổi tối"
+      },
+      "headline": "Chào mừng đến với Variance Workplace!",
+      "tagline": "{date} · Chúc bạn một ngày tuyệt vời."
     }
   }
 }

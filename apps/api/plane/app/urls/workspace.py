@@ -37,6 +37,10 @@ from plane.app.views import (
     WorkspaceStickyViewSet,
     WorkspaceUserPreferenceViewSet,
 )
+from plane.app.views.workspace.welcome_screen import (
+    WorkspaceWelcomeScreenClaimEndpoint,
+    WorkspaceWelcomeScreenEndpoint,
+)
 
 
 urlpatterns = [
@@ -61,6 +65,16 @@ urlpatterns = [
             }
         ),
         name="workspace",
+    ),
+    path(
+        "workspaces/<str:slug>/welcome-screen/",
+        WorkspaceWelcomeScreenEndpoint.as_view(),
+        name="workspace-welcome-screen",
+    ),
+    path(
+        "workspaces/<str:slug>/welcome-screen/claim/",
+        WorkspaceWelcomeScreenClaimEndpoint.as_view(),
+        name="workspace-welcome-screen-claim",
     ),
     path(
         "workspaces/<str:slug>/invitations/",

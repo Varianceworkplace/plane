@@ -65,6 +65,46 @@
           }
         }
       },
+      "welcome_screen": {
+        "title": "Tela de boas-vindas",
+        "heading": "Tela de boas-vindas",
+        "description": "Escolha as boas-vindas animadas que todos no espaço de trabalho veem na primeira vez que abrem o Variance Workplace a cada dia. Escolha \"Nenhuma\" para ir direto para o aplicativo.",
+        "in_use": "Em uso",
+        "preview": "Visualizar",
+        "preview_named": "Visualizar {name}",
+        "footnote": "Somente administradores do espaço de trabalho podem alterar isso. Cada pessoa vê as boas-vindas uma vez por dia, mesmo que saia e entre de novo ou use outro dispositivo.",
+        "none": {
+          "name": "Nenhuma",
+          "description": "Sem tela de boas-vindas. As pessoas vão direto para o aplicativo depois de entrar.",
+          "thumbnail": "Sem animação"
+        },
+        "designs": {
+          "sunrise": {
+            "name": "Nascer do sol",
+            "description": "O sol nasce sobre colinas azuis e, em seguida, aparecem calorosas boas-vindas."
+          },
+          "aurora": {
+            "name": "Aurora",
+            "description": "Auroras boreais fluem por um céu estrelado; seu logotipo se desenha sozinho e a lâmpada dele acende."
+          },
+          "golden_lake": {
+            "name": "Lago dourado",
+            "description": "Um nascer do sol cinematográfico sobre montanhas enevoadas e um lago espelhado, com as boas-vindas em um cartão de vidro fosco."
+          },
+          "city_morning": {
+            "name": "Manhã na cidade",
+            "description": "A cidade acorda, a torre Variance se ilumina andar por andar e o letreiro com o logotipo acende."
+          }
+        },
+        "toast": {
+          "saved_title": "Tela de boas-vindas atualizada",
+          "saved_message": "Todos verão \"{name}\" na primeira vez que abrirem o Variance Workplace a cada dia.",
+          "off_title": "Tela de boas-vindas desativada",
+          "off_message": "As pessoas irão direto para o aplicativo depois de entrar.",
+          "error_title": "Não salvo",
+          "error_message": "Não foi possível alterar a tela de boas-vindas. Tente novamente."
+        }
+      },
       "billing_and_plans": {
         "heading": "Faturamento e planos",
         "description": "Escolha seu plano, gerencie assinaturas e faça upgrade facilmente conforme suas necessidades crescem.",

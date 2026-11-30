@@ -68,6 +68,46 @@
           }
         }
       },
+      "welcome_screen": {
+        "title": "Welcome screen",
+        "heading": "Welcome screen",
+        "description": "Pick the animated welcome everyone in the workspace sees the first time they open Variance Workplace each day. Choose None to take people straight to the app.",
+        "in_use": "In use",
+        "preview": "Preview",
+        "preview_named": "Preview {name}",
+        "footnote": "Only workspace admins can change this. Each person sees it once a day, even if they sign out and back in or use another device.",
+        "none": {
+          "name": "None",
+          "description": "No welcome screen. People go straight to the app after signing in.",
+          "thumbnail": "No animation"
+        },
+        "designs": {
+          "sunrise": {
+            "name": "Sunrise",
+            "description": "The sun rises over blue hills, then a warm welcome appears."
+          },
+          "aurora": {
+            "name": "Aurora",
+            "description": "Northern lights flow over a starry sky, and your logo draws itself as its light bulb switches on."
+          },
+          "golden_lake": {
+            "name": "Golden Lake",
+            "description": "A cinematic sunrise over misty mountains and a mirror-like lake, with the welcome on a frosted-glass card."
+          },
+          "city_morning": {
+            "name": "City Morning",
+            "description": "The city wakes up, the Variance tower lights up floor by floor and its logo sign switches on."
+          }
+        },
+        "toast": {
+          "saved_title": "Welcome screen updated",
+          "saved_message": "Everyone will see {name} the first time they open Variance Workplace each day.",
+          "off_title": "Welcome screen turned off",
+          "off_message": "People will go straight to the app after signing in.",
+          "error_title": "Not saved",
+          "error_message": "The welcome screen couldn’t be changed. Please try again."
+        }
+      },
       "billing_and_plans": {
         "heading": "Billing & Plans",
         "description": "Choose your plan, manage subscriptions, and easily upgrade as your needs grow.",

@@ -72,6 +72,18 @@
       "trial_ends_in_days": "Uji coba berakhir dalam {days} hari",
       "start_subscription": "Mulai berlangganan",
       "explore_business_features": "Jelajahi fitur Business"
+    },
+    "welcome_screen": {
+      "greeting": {
+        "morning": "Selamat pagi, {name}",
+        "afternoon": "Selamat siang, {name}",
+        "evening": "Selamat malam, {name}",
+        "morning_plain": "Selamat pagi",
+        "afternoon_plain": "Selamat siang",
+        "evening_plain": "Selamat malam"
+      },
+      "headline": "Selamat datang di Variance Workplace!",
+      "tagline": "{date} · Semoga hari Anda menyenangkan."
     }
   }
 }

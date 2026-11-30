@@ -72,6 +72,18 @@
       "trial_ends_in_days": "Trial ends in {days, plural, one {# day} other {# days}}",
       "start_subscription": "Start subscription",
       "explore_business_features": "Explore Business features"
+    },
+    "welcome_screen": {
+      "greeting": {
+        "morning": "Good morning, {name}",
+        "afternoon": "Good afternoon, {name}",
+        "evening": "Good evening, {name}",
+        "morning_plain": "Good morning",
+        "afternoon_plain": "Good afternoon",
+        "evening_plain": "Good evening"
+      },
+      "headline": "Welcome to Variance Workplace!",
+      "tagline": "{date} · Here’s to a great day ahead."
     }
   }
 }

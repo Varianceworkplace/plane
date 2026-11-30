@@ -65,6 +65,46 @@
           }
         }
       },
+      "welcome_screen": {
+        "title": "Màn hình chào mừng",
+        "heading": "Màn hình chào mừng",
+        "description": "Chọn màn hình chào mừng có hiệu ứng mà mọi người trong không gian làm việc sẽ thấy khi mở Variance Workplace lần đầu mỗi ngày. Chọn \"Không có\" để vào thẳng ứng dụng.",
+        "in_use": "Đang dùng",
+        "preview": "Xem trước",
+        "preview_named": "Xem trước {name}",
+        "footnote": "Chỉ quản trị viên không gian làm việc mới có thể thay đổi mục này. Mỗi người chỉ thấy một lần mỗi ngày, kể cả khi đăng xuất rồi đăng nhập lại hoặc dùng thiết bị khác.",
+        "none": {
+          "name": "Không có",
+          "description": "Không có màn hình chào mừng. Sau khi đăng nhập, mọi người vào thẳng ứng dụng.",
+          "thumbnail": "Không có hiệu ứng"
+        },
+        "designs": {
+          "sunrise": {
+            "name": "Bình minh",
+            "description": "Mặt trời mọc trên những ngọn đồi xanh, rồi lời chào ấm áp xuất hiện."
+          },
+          "aurora": {
+            "name": "Cực quang",
+            "description": "Cực quang uốn lượn trên bầu trời đầy sao; logo của bạn tự vẽ ra và bóng đèn trong logo bật sáng."
+          },
+          "golden_lake": {
+            "name": "Hồ vàng",
+            "description": "Bình minh như trong phim trên những ngọn núi phủ sương và mặt hồ phẳng như gương, với lời chào trên tấm thẻ kính mờ."
+          },
+          "city_morning": {
+            "name": "Buổi sáng thành phố",
+            "description": "Thành phố thức giấc, tòa tháp Variance sáng lên từng tầng và biển hiệu logo bật sáng."
+          }
+        },
+        "toast": {
+          "saved_title": "Đã cập nhật màn hình chào mừng",
+          "saved_message": "Mọi người sẽ thấy \"{name}\" khi mở Variance Workplace lần đầu mỗi ngày.",
+          "off_title": "Đã tắt màn hình chào mừng",
+          "off_message": "Sau khi đăng nhập, mọi người sẽ vào thẳng ứng dụng.",
+          "error_title": "Chưa lưu",
+          "error_message": "Không thể thay đổi màn hình chào mừng. Vui lòng thử lại."
+        }
+      },
       "billing_and_plans": {
         "heading": "Thanh toán và Kế hoạch",
         "description": "Chọn gói của bạn, quản lý đăng ký và dễ dàng nâng cấp khi nhu cầu của bạn phát triển.",

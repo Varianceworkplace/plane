@@ -65,6 +65,46 @@
           }
         }
       },
+      "welcome_screen": {
+        "title": "환영 화면",
+        "heading": "환영 화면",
+        "description": "작업 공간의 모든 사람이 매일 처음 Variance Workplace를 열 때 표시될 애니메이션 환영 화면을 선택하세요. 바로 앱으로 이동하려면 \"없음\"을 선택하세요.",
+        "in_use": "사용 중",
+        "preview": "미리보기",
+        "preview_named": "{name} 미리보기",
+        "footnote": "작업 공간 관리자만 변경할 수 있습니다. 로그아웃 후 다시 로그인하거나 다른 기기를 사용해도 하루에 한 번만 표시됩니다.",
+        "none": {
+          "name": "없음",
+          "description": "환영 화면이 없습니다. 로그인 후 바로 앱으로 이동합니다.",
+          "thumbnail": "애니메이션 없음"
+        },
+        "designs": {
+          "sunrise": {
+            "name": "일출",
+            "description": "푸른 언덕 위로 해가 떠오르고 따뜻한 환영 인사가 나타납니다."
+          },
+          "aurora": {
+            "name": "오로라",
+            "description": "별이 빛나는 하늘에 오로라가 흐르고, 로고가 그려지며 전구에 불이 켜집니다."
+          },
+          "golden_lake": {
+            "name": "황금빛 호수",
+            "description": "안개 낀 산과 거울 같은 호수 위로 영화 같은 일출이 펼쳐지고, 환영 인사는 반투명 유리 카드에 표시됩니다."
+          },
+          "city_morning": {
+            "name": "도시의 아침",
+            "description": "도시가 깨어나고 Variance 타워가 한 층씩 불을 밝히며 로고 간판이 켜집니다."
+          }
+        },
+        "toast": {
+          "saved_title": "환영 화면이 업데이트되었습니다",
+          "saved_message": "모든 사람이 매일 처음 Variance Workplace를 열 때 \"{name}\" 화면이 표시됩니다.",
+          "off_title": "환영 화면이 꺼졌습니다",
+          "off_message": "로그인 후 바로 앱으로 이동합니다.",
+          "error_title": "저장되지 않음",
+          "error_message": "환영 화면을 변경할 수 없습니다. 다시 시도해 주세요."
+        }
+      },
       "billing_and_plans": {
         "heading": "청구 및 플랜",
         "description": "플랜을 선택하고, 구독을 관리하며, 필요에 따라 손쉽게 업그레이드하세요.",

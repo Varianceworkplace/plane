@@ -65,6 +65,46 @@
           }
         }
       },
+      "welcome_screen": {
+        "title": "Pantalla de bienvenida",
+        "heading": "Pantalla de bienvenida",
+        "description": "Elija la bienvenida animada que todas las personas del espacio de trabajo ven la primera vez que abren Variance Workplace cada día. Elija «Ninguna» para ir directamente a la aplicación.",
+        "in_use": "En uso",
+        "preview": "Vista previa",
+        "preview_named": "Vista previa de {name}",
+        "footnote": "Solo los administradores del espacio de trabajo pueden cambiar esto. Cada persona la ve una vez al día, aunque cierre sesión y vuelva a iniciarla o use otro dispositivo.",
+        "none": {
+          "name": "Ninguna",
+          "description": "Sin pantalla de bienvenida. Las personas van directamente a la aplicación después de iniciar sesión.",
+          "thumbnail": "Sin animación"
+        },
+        "designs": {
+          "sunrise": {
+            "name": "Amanecer",
+            "description": "El sol sale sobre colinas azules y luego aparece una cálida bienvenida."
+          },
+          "aurora": {
+            "name": "Aurora",
+            "description": "Auroras boreales fluyen en un cielo estrellado; su logotipo se dibuja solo y su bombilla se enciende."
+          },
+          "golden_lake": {
+            "name": "Lago dorado",
+            "description": "Un amanecer cinematográfico sobre montañas con niebla y un lago como un espejo, con la bienvenida en una tarjeta de vidrio esmerilado."
+          },
+          "city_morning": {
+            "name": "Mañana en la ciudad",
+            "description": "La ciudad despierta, la torre Variance se ilumina piso a piso y se enciende su letrero con el logotipo."
+          }
+        },
+        "toast": {
+          "saved_title": "Pantalla de bienvenida actualizada",
+          "saved_message": "Todas las personas verán «{name}» la primera vez que abran Variance Workplace cada día.",
+          "off_title": "Pantalla de bienvenida desactivada",
+          "off_message": "Las personas irán directamente a la aplicación después de iniciar sesión.",
+          "error_title": "No se guardó",
+          "error_message": "No se pudo cambiar la pantalla de bienvenida. Inténtelo de nuevo."
+        }
+      },
       "billing_and_plans": {
         "heading": "Facturación y Planes",
         "description": "Elige tu plan, gestiona las suscripciones y actualiza fácilmente a medida que crecen tus necesidades.",

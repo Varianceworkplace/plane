@@ -81,6 +81,8 @@ class WorkSpaceSerializer(DynamicBaseSerializer):
             "updated_at",
             "owner",
             "logo_url",
+            # changed only by workspace admins, through WorkspaceWelcomeScreenEndpoint
+            "welcome_screen_design",
         ]
 
 

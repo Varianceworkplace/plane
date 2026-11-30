@@ -72,6 +72,18 @@
       "trial_ends_in_days": "Пробный период заканчивается через {days, plural, one {# день} few {# дня} other {# дней}}",
       "start_subscription": "Оформить подписку",
       "explore_business_features": "Изучить функции Business"
+    },
+    "welcome_screen": {
+      "greeting": {
+        "morning": "Доброе утро, {name}",
+        "afternoon": "Добрый день, {name}",
+        "evening": "Добрый вечер, {name}",
+        "morning_plain": "Доброе утро",
+        "afternoon_plain": "Добрый день",
+        "evening_plain": "Добрый вечер"
+      },
+      "headline": "Добро пожаловать в Variance Workplace!",
+      "tagline": "{date} · Желаем удачного дня."
     }
   }
 }

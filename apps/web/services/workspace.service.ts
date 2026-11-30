@@ -27,6 +27,9 @@ import type {
   IWorkspaceSidebarNavigationItem,
   IWorkspaceSidebarNavigation,
   IWorkspaceUserPropertiesResponse,
+  TWelcomeScreenClaim,
+  TWelcomeScreenDesign,
+  TWorkspaceWelcomeScreen,
 } from "@plane/types";
 // services
 import { APIService } from "@/services/api.service";
@@ -62,6 +65,27 @@ export class WorkspaceService extends APIService {
 
   async updateWorkspace(workspaceSlug: string, data: Partial<IWorkspace>): Promise<IWorkspace> {
     return this.patch(`/api/workspaces/${workspaceSlug}/`, data)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /** The welcome screen everyone sees after signing in (workspace admins only); `null` turns it off. */
+  async updateWelcomeScreen(
+    workspaceSlug: string,
+    design: TWelcomeScreenDesign | null
+  ): Promise<TWorkspaceWelcomeScreen> {
+    return this.patch(`/api/workspaces/${workspaceSlug}/welcome-screen/`, { design })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /** Should the welcome screen play now? Yes only for the first visit of the day; asking records the day. */
+  async claimWelcomeScreen(workspaceSlug: string): Promise<TWelcomeScreenClaim> {
+    return this.post(`/api/workspaces/${workspaceSlug}/welcome-screen/claim/`, {})
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;
