@@ -17,6 +17,7 @@ import scrollIntoView from "smooth-scroll-into-view-if-needed";
 import {
   ArchiveOutline,
   ChevronRightOutline,
+  EditOutline,
   HideOutline,
   LinkOutline,
   LogOutOutline,
@@ -139,6 +140,11 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
     workspaceSlug.toString(),
     project?.id
   );
+
+  // Edit, as on the project's card (All Projects): for whoever may change the project (a project admin; with
+  // role-based access, only when their roles let them), opening its settings; everyone else gets Settings
+  const canEdit = !!project?.member_role && !project?.archived_at && isAdmin;
+  const settingsHref = `/${workspaceSlug}/settings/projects/${project?.id}`;
 
   const handleLeaveProject = () => {
     setLeaveProjectModal(true);
@@ -395,6 +401,13 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
                       }
                     />
                     <MenuContent side="bottom" align="start">
+                      {canEdit && (
+                        <MenuItem
+                          icon={<Icon icon={EditOutline} />}
+                          label="Edit"
+                          onClick={() => router.push(settingsHref)}
+                        />
+                      )}
                       {/* TODO: Removed is_favorite logic due to the optimization in projects API */}
                       {/* publish project settings */}
                       {isAdmin && (
@@ -420,13 +433,13 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
                           }}
                         />
                       )}
-                      <MenuItem
-                        icon={<Icon icon={SettingsOutline} />}
-                        label={t("settings")}
-                        onClick={() => {
-                          router.push(`/${workspaceSlug}/settings/projects/${project?.id}`);
-                        }}
-                      />
+                      {!canEdit && (
+                        <MenuItem
+                          icon={<Icon icon={SettingsOutline} />}
+                          label={t("settings")}
+                          onClick={() => router.push(settingsHref)}
+                        />
+                      )}
                       {/* leave project */}
                       {!isAuthorized && (
                         <MenuItem

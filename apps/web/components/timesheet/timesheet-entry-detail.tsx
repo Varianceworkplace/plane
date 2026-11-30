@@ -350,60 +350,70 @@ export function TimesheetEntryDetail(props: { workspaceSlug: string; entryId: st
       </div>
     );
 
-  // the same Edit and Delete as the task's Worklogs tab: one record, so the task, the Time Sheet and Reports all follow
-  const actions = entry.can_manage ? (
-    <div className="flex shrink-0 items-center gap-2">
-      <Button
-        stretch="auto"
-        variant="secondary"
-        size="md"
-        label="Edit"
-        icon={<Icon icon={EditOutline} />}
-        onClick={() => setEditing(true)}
-      />
-      <Button
-        stretch="auto"
-        variant="danger-outline"
-        size="md"
-        label="Delete"
-        icon={<Icon icon={DeleteOutline} />}
-        onClick={() => setDeleting(true)}
-      />
-    </div>
-  ) : null;
+  // the same Edit and Delete as the task's Worklogs tab: one record, so the task, the Time Sheet and Reports all follow.
+  // Edit: their own time or an admin's; Delete: HR, Project Managers (their team's time) and workspace admins only
+  const canEdit = !!entry.can_manage;
+  const canDelete = !!entry.can_delete;
+  const actions =
+    canEdit || canDelete ? (
+      <div className="flex shrink-0 items-center gap-2">
+        {canEdit && (
+          <Button
+            stretch="auto"
+            variant="secondary"
+            size="md"
+            label="Edit"
+            icon={<Icon icon={EditOutline} />}
+            onClick={() => setEditing(true)}
+          />
+        )}
+        {canDelete && (
+          <Button
+            stretch="auto"
+            variant="danger-outline"
+            size="md"
+            label="Delete"
+            icon={<Icon icon={DeleteOutline} />}
+            onClick={() => setDeleting(true)}
+          />
+        )}
+      </div>
+    ) : null;
 
   return (
     <>
       <EntryView workspaceSlug={workspaceSlug} entry={entry} actions={actions} />
-      {entry.can_manage && (
-        <>
-          <LogWorkModal
-            open={editing}
-            workspaceSlug={workspaceSlug}
-            projectId={entry.project.id}
-            issueId={entry.issue.id}
-            worklog={entry}
-            onClose={(saved) => {
-              setEditing(false);
-              if (!saved) return;
-              void mutate();
-              refreshEverywhere(entry.issue.id);
-            }}
-          />
-          <DeleteWorklogModal
-            open={deleting}
-            workspaceSlug={workspaceSlug}
-            projectId={entry.project.id}
-            issueId={entry.issue.id}
-            worklog={entry}
-            onClose={(deleted) => {
-              setDeleting(false);
-              if (!deleted) return;
-              refreshEverywhere(entry.issue.id);
-              router.push(timesheetListHref(workspaceSlug));
-            }}
-          />
-        </>
+      {canEdit && (
+        <LogWorkModal
+          open={editing}
+          workspaceSlug={workspaceSlug}
+          projectId={entry.project.id}
+          issueId={entry.issue.id}
+          worklog={entry}
+          onClose={(saved) => {
+            setEditing(false);
+            if (!saved) return;
+            void mutate();
+            refreshEverywhere(entry.issue.id);
+          }}
+        />
+      )}
+      {canDelete && (
+        // through the Time Sheet (workspace level): HR deletes time in projects they aren't a member of
+        <DeleteWorklogModal
+          open={deleting}
+          workspaceSlug={workspaceSlug}
+          projectId={entry.project.id}
+          issueId={entry.issue.id}
+          worklog={entry}
+          removeEntry={(item) => timesheetService.remove(workspaceSlug, item.id)}
+          onClose={(deleted) => {
+            setDeleting(false);
+            if (!deleted) return;
+            refreshEverywhere(entry.issue.id);
+            router.push(timesheetListHref(workspaceSlug));
+          }}
+        />
       )}
     </>
   );

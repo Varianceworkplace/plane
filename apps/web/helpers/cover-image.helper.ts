@@ -79,6 +79,9 @@ export const STATIC_COVER_IMAGES = {
 
 export const DEFAULT_COVER_IMAGE_URL = STATIC_COVER_IMAGES.IMAGE_1;
 
+/** Theme cover photos ("/covers/crm-3.jpg"), apps/web/public/covers: picked per project by the server. */
+export const THEME_COVER_PATH = "/covers/";
+
 /**
  * Set of static image URLs for fast O(1) lookup
  */
@@ -113,6 +116,8 @@ export const isStaticCoverImage = (imageUrl: string | null | undefined): boolean
 export const getCoverImageType = (imageUrl: string): TCoverImageType => {
   // Check against the explicit set of static images
   if (isStaticCoverImage(imageUrl)) return "local_static";
+  // the theme photos the server gives projects (public/covers, plane.utils.project_covers): served by this site
+  if (imageUrl.startsWith(THEME_COVER_PATH)) return "local_static";
 
   // Check if it's an Unsplash image by validating the hostname
   try {

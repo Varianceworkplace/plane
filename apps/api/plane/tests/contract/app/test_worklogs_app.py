@@ -8,7 +8,9 @@ Rules under test:
   * time can be logged only when the project has time tracking turned on
   * project admins and members can log time; guests and non-members cannot
   * an entry needs its start and end (date and time) and a note; the time defaults to the gap, never more
-  * a worklog can be changed by the member who logged it, a project admin or a workspace admin
+  * a worklog can be edited by the member who logged it, a project admin or a workspace admin
+  * deleted only by HR, Project Managers (their team's time) and workspace admins: here (no roles) the admin
+    (the rule itself: test_worklog_delete_app.py)
   * only workspace admins can list / download all worklogs (Settings > Worklogs)
   * ticket work items stay unreachable
   * start / stop timer: one per member, stop freezes the end time, saving needs a note
@@ -250,7 +252,7 @@ def test_guests_and_non_members_cannot_log(setup, who):
 
 
 @pytest.mark.contract
-def test_owner_can_edit_and_delete_own_worklog(setup):
+def test_owner_can_edit_own_worklog_but_not_delete_it(setup):
     worklog = _log(setup)
     client = setup["clients"]["member"]
     response = client.patch(_url(setup, worklog_id=worklog["id"]), {"duration": 135}, format="json")
@@ -258,9 +260,10 @@ def test_owner_can_edit_and_delete_own_worklog(setup):
     assert response.json()["duration"] == 135
     assert response.json()["description"] == "create zip"
 
+    # deleting is for HR, Project Managers and workspace admins; the member holds no role
     response = client.delete(_url(setup, worklog_id=worklog["id"]))
-    assert response.status_code == status.HTTP_204_NO_CONTENT
-    assert client.get(_url(setup)).json() == []
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+    assert [row["id"] for row in client.get(_url(setup)).json()] == [worklog["id"]]
 
 
 @pytest.mark.contract
@@ -760,7 +763,8 @@ def test_a_deleted_entry_leaves_every_list_and_history_keeps_it(setup):
     member = setup["clients"]["member"]
     assert worklog["id"] in _timesheet_ids(setup, "member") and worklog["id"] in _report_ids(setup, "admin")
 
-    assert member.delete(_url(setup, worklog_id=worklog["id"])).status_code == status.HTTP_204_NO_CONTENT
+    admin = setup["clients"]["admin"]
+    assert admin.delete(_url(setup, worklog_id=worklog["id"])).status_code == status.HTTP_204_NO_CONTENT
     # one record: the task's worklogs, the Time Sheet (list and page) and Reports all lose it together
     assert member.get(_url(setup)).json() == []
     assert worklog["id"] not in _timesheet_ids(setup, "member")
@@ -772,7 +776,7 @@ def test_a_deleted_entry_leaves_every_list_and_history_keeps_it(setup):
     history = IssueActivity.objects.get(issue=setup["issue"], field="worklog")
     assert (history.verb, history.actor_id, history.old_identifier) == (
         "deleted",
-        setup["people"]["member"].id,
+        setup["people"]["admin"].id,
         IssueWorkLog.all_objects.get(pk=worklog["id"]).id,
     )
     assert history.old_value.startswith(f"{worklog['timesheet_no']} · 1h 30m on ")
@@ -797,10 +801,12 @@ def test_a_refused_delete_records_nothing(setup):
 
 
 @pytest.mark.contract
-def test_the_time_sheet_page_offers_edit_and_delete_by_the_same_rule(setup):
+def test_the_time_sheet_page_offers_edit_and_delete_by_their_rules(setup):
     worklog = _log(setup)
-    assert _timesheet_entry(setup, "member", worklog["id"]).json()["can_manage"] is True
-    assert _timesheet_entry(setup, "admin", worklog["id"]).json()["can_manage"] is True
+    mine = _timesheet_entry(setup, "member", worklog["id"]).json()
+    assert (mine["can_manage"], mine["can_delete"]) == (True, False)
+    admins = _timesheet_entry(setup, "admin", worklog["id"]).json()
+    assert (admins["can_manage"], admins["can_delete"]) == (True, True)
     # another member doesn't see it at all
     assert _timesheet_entry(setup, "other", worklog["id"]).status_code == status.HTTP_404_NOT_FOUND
 
@@ -811,7 +817,7 @@ def test_history_shows_the_times_as_the_deleting_browser_did(setup):
 
     worklog = _log(setup)
     url = _url(setup, worklog_id=worklog["id"])
-    assert setup["clients"]["member"].delete(f"{url}?tz=Asia/Kolkata").status_code == status.HTTP_204_NO_CONTENT
+    assert setup["clients"]["admin"].delete(f"{url}?tz=Asia/Kolkata").status_code == status.HTTP_204_NO_CONTENT
     entry = IssueWorkLog.all_objects.get(pk=worklog["id"])
     india = ZoneInfo("Asia/Kolkata")
     expected = f"{entry.started_at.astimezone(india):%I:%M %p} – {entry.ended_at.astimezone(india):%I:%M %p}"

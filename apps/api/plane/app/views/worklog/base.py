@@ -54,6 +54,7 @@ from plane.db.models import (
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.csv_utils import sanitize_csv_row
 from plane.utils.host import base_host
+from plane.utils.rbac import access_for
 
 DEFAULT_PAGE_SIZE = 50
 MAX_PAGE_SIZE = 100
@@ -235,6 +236,23 @@ def record_worklog_deletion(user, worklog, timezone_name=None):
     )
 
 
+DELETE_NOT_ALLOWED = "Only HR, Project Managers (their team's time) and workspace admins can delete time entries."
+
+
+def can_delete_worklog(request, worklog):
+    """Who may delete a time entry: plane.utils.rbac.AccessProfile.worklog_delete_people_ids (HR and workspace admins
+    any, Project Managers their own and their team's, nobody else; editing keeps its own rule)."""
+    return access_for(request, worklog.workspace_id).can_delete_worklog(worklog)
+
+
+def delete_worklog(request, worklog):
+    """One record behind the task's Worklogs, the Time Sheet and Reports: gone from all of them at once; the task's
+    History keeps a line saying what it was and who deleted it."""
+    with transaction.atomic():
+        worklog.delete()
+        record_worklog_deletion(request.user, worklog, (request.GET.get("tz") or "").strip() or None)
+
+
 def worklog_queryset(slug):
     return (
         IssueWorkLog.objects.filter(
@@ -254,8 +272,18 @@ def worklog_queryset(slug):
 class IssueWorkLogEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def get(self, request, slug, project_id, issue_id):
-        worklogs = worklog_queryset(slug).filter(project_id=project_id, issue_id=issue_id)
-        return Response([serialize_worklog(w) for w in worklogs], status=status.HTTP_200_OK)
+        worklogs = list(worklog_queryset(slug).filter(project_id=project_id, issue_id=issue_id))
+        # Delete on each entry by its own rule (can_delete_worklog), Edit stays theirs or an admin's
+        deletable = None
+        if worklogs:
+            deletable = access_for(request, worklogs[0].workspace_id).worklog_delete_people_ids()
+        return Response(
+            [
+                {**serialize_worklog(w), "can_delete": deletable is None or w.logged_by_id in deletable}
+                for w in worklogs
+            ],
+            status=status.HTTP_200_OK,
+        )
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def post(self, request, slug, project_id, issue_id):
@@ -279,11 +307,16 @@ class IssueWorkLogEndpoint(BaseAPIView):
 
 
 class IssueWorkLogDetailEndpoint(BaseAPIView):
-    def get_worklog(self, request, slug, project_id, issue_id, pk):
-        """Returns (worklog, error_response)."""
+    def get_worklog(self, request, slug, project_id, issue_id, pk, action="edit"):
+        """Returns (worklog, error_response). Editing: the person who logged it or an admin of the project or the
+        workspace. Deleting: can_delete_worklog."""
         worklog = worklog_queryset(slug).filter(project_id=project_id, issue_id=issue_id, pk=pk).first()
         if not worklog:
             return None, Response({"error": "Worklog not found."}, status=status.HTTP_404_NOT_FOUND)
+        if action == "delete":
+            if not can_delete_worklog(request, worklog):
+                return None, Response({"error": DELETE_NOT_ALLOWED}, status=status.HTTP_403_FORBIDDEN)
+            return worklog, None
         if worklog.logged_by_id != request.user.id and not is_project_or_workspace_admin(
             request.user, slug, project_id
         ):
@@ -310,14 +343,10 @@ class IssueWorkLogDetailEndpoint(BaseAPIView):
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def delete(self, request, slug, project_id, issue_id, pk):
-        worklog, error = self.get_worklog(request, slug, project_id, issue_id, pk)
+        worklog, error = self.get_worklog(request, slug, project_id, issue_id, pk, action="delete")
         if error:
             return error
-        # one record behind the task's Worklogs, the Time Sheet and Reports: gone from all of them at once; the task's
-        # History keeps a line saying what it was and who deleted it
-        with transaction.atomic():
-            worklog.delete()
-            record_worklog_deletion(request.user, worklog, (request.GET.get("tz") or "").strip() or None)
+        delete_worklog(request, worklog)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

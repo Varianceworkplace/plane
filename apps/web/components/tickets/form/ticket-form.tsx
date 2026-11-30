@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 // plane imports
@@ -12,7 +12,7 @@ import { Button } from "@makeplane/propel/components/button";
 import { Field, FieldLabel } from "@makeplane/propel/components/field";
 import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { TextArea, TextAreaGroup } from "@makeplane/propel/components/text-area";
-import { CheckDoneFilled } from "@makeplane/propel/icons";
+import { CheckDoneFilled, ChevronDownOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
 import { cn } from "@plane/utils";
 // hooks
@@ -43,6 +43,15 @@ const SECTION_DESCRIPTIONS: Record<string, string> = {
 };
 
 const sectionId = (index: number) => `ticket-form-section-${index}`;
+const sectionBodyId = (index: number) => `ticket-form-section-${index}-fields`;
+
+/** The section each field is in, to open the sections holding fields the Save check flagged. */
+const SECTION_OF_FIELD: Record<string, number> = Object.fromEntries(
+  TICKET_SECTIONS.flatMap((section, index) =>
+    section.rows.flat().flatMap((field) => (field ? [[field.key, index] as const] : []))
+  )
+);
+const ALL_SECTIONS = TICKET_SECTIONS.map((_, index) => index);
 
 const DROPDOWN_KINDS = new Set(["status", "priority", "choice", "member"]);
 
@@ -99,13 +108,38 @@ export const TicketForm = observer(function TicketForm(props: Props) {
   const waiting = isEdit ? ticket?.approval?.status === "pending" : values.manager_id !== meta.current_user.id;
   const [errors, setErrors] = useState<TErrors>({});
   const [saving, setSaving] = useState(false);
+  // collapsible sections: a new ticket (or a copy) starts with every section closed, an edited one with all open
+  const [openSections, setOpenSections] = useState<Set<number>>(() => new Set(isEdit ? ALL_SECTIONS : []));
+  // after a failed Save: the sections with flagged fields are opened, then the first flagged field is scrolled to
+  const [errorScroll, setErrorScroll] = useState(0);
+  useEffect(() => {
+    if (errorScroll) scrollToFirstError();
+  }, [errorScroll]);
+
+  const toggleSection = (index: number) =>
+    setOpenSections((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  const allOpen = openSections.size === TICKET_SECTIONS.length;
+  const showErrors = (flagged: TErrors) => {
+    const withErrors = Object.keys(flagged)
+      .filter((key) => flagged[key])
+      .map((key) => SECTION_OF_FIELD[key])
+      .filter((index) => index !== undefined);
+    if (withErrors.length) setOpenSections((prev) => new Set([...prev, ...withErrors]));
+    setErrorScroll((tick) => tick + 1);
+  };
 
   const setValue = (key: string, value: string) => {
     setValues((prev) => ({ ...prev, [key]: value }));
     if (errors[key]) setErrors((prev) => ({ ...prev, [key]: "" }));
   };
 
-  const validate = (): boolean => {
+  /** The fields Save would refuse (empty required ones), shown under each. */
+  const validate = (): TErrors => {
     const next: TErrors = {};
     TICKET_SECTIONS.forEach((section) =>
       section.rows.flat().forEach((field) => {
@@ -113,7 +147,7 @@ export const TicketForm = observer(function TicketForm(props: Props) {
       })
     );
     setErrors(next);
-    return Object.keys(next).length === 0;
+    return next;
   };
 
   const buildPayload = (): TTicketPayload => {
@@ -136,8 +170,9 @@ export const TicketForm = observer(function TicketForm(props: Props) {
   const handleSubmit = async (event?: React.FormEvent) => {
     event?.preventDefault();
     if (saving) return;
-    if (!validate()) {
-      scrollToFirstError();
+    const missing = validate();
+    if (Object.keys(missing).length) {
+      showErrors(missing);
       return;
     }
     setSaving(true);
@@ -162,6 +197,7 @@ export const TicketForm = observer(function TicketForm(props: Props) {
         fieldErrors[key] = Array.isArray(value) ? value.join(" ") : String(value);
       });
       setErrors(fieldErrors);
+      showErrors(fieldErrors);
       setToast({
         type: "error",
         title: "Ticket not saved",
@@ -352,11 +388,14 @@ export const TicketForm = observer(function TicketForm(props: Props) {
                     <button
                       type="button"
                       className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-body-xs-medium text-secondary transition-colors hover:bg-layer-transparent-hover hover:text-primary"
-                      onClick={() =>
-                        document
-                          .getElementById(sectionId(index))
-                          ?.scrollIntoView({ behavior: "smooth", block: "start" })
-                      }
+                      onClick={() => {
+                        setOpenSections((prev) => new Set([...prev, index]));
+                        window.requestAnimationFrame(() =>
+                          document
+                            .getElementById(sectionId(index))
+                            ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                        );
+                      }}
                     >
                       <span className="grid size-5 shrink-0 place-items-center rounded-full bg-layer-1 text-caption-sm-medium text-tertiary">
                         {complete ? <CheckDoneFilled className="size-4 text-success-primary" /> : index + 1}
@@ -374,35 +413,83 @@ export const TicketForm = observer(function TicketForm(props: Props) {
             </ol>
           </nav>
 
-          <div className="flex min-w-0 flex-col gap-6">
-            {TICKET_SECTIONS.map((section, sectionIndex) => (
-              <section
-                key={section.title}
-                id={sectionId(sectionIndex)}
-                className="scroll-mt-4 rounded-lg border-[0.5px] border-subtle bg-surface-1"
+          <div className="flex min-w-0 flex-col gap-3">
+            <div className="-mb-1 flex justify-end">
+              <button
+                type="button"
+                className="rounded-sm px-1.5 py-0.5 text-caption-md-medium text-tertiary hover:bg-layer-transparent-hover hover:text-primary"
+                onClick={() => setOpenSections(new Set(allOpen ? [] : ALL_SECTIONS))}
               >
-                <div className="border-b-[0.5px] border-subtle px-5 py-3">
-                  <h4 className="text-body-sm-medium text-primary">{section.title}</h4>
-                  {SECTION_DESCRIPTIONS[section.title] && (
-                    <p className="mt-0.5 text-caption-md-regular text-tertiary">
-                      {SECTION_DESCRIPTIONS[section.title]}
-                    </p>
-                  )}
-                </div>
-                <div
-                  className={cn("grid grid-cols-1 gap-x-6 gap-y-4 px-5 py-5", !section.fullWidth && "md:grid-cols-2")}
+                {allOpen ? "Collapse all" : "Expand all"}
+              </button>
+            </div>
+            {TICKET_SECTIONS.map((section, sectionIndex) => {
+              const isOpen = openSections.has(sectionIndex);
+              const progress = sectionProgress[sectionIndex];
+              const complete = progress.required > 0 && progress.done === progress.required;
+              return (
+                <section
+                  key={section.title}
+                  id={sectionId(sectionIndex)}
+                  className="scroll-mt-4 rounded-lg border-[0.5px] border-subtle bg-surface-1"
                 >
-                  {section.rows.flat().map((field, index) =>
-                    field ? (
-                      renderField(field)
-                    ) : (
-                      // oxlint-disable-next-line react/no-array-index-key
-                      <div key={`empty-${index}`} />
-                    )
-                  )}
-                </div>
-              </section>
-            ))}
+                  {/* the heading opens and closes the section; it says how many required fields are filled in */}
+                  <h4>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={sectionBodyId(sectionIndex)}
+                      onClick={() => toggleSection(sectionIndex)}
+                      className={cn(
+                        "flex w-full items-center gap-3 rounded-lg px-5 py-3 text-left transition-colors hover:bg-layer-transparent-hover",
+                        isOpen && "rounded-b-none border-b-[0.5px] border-subtle"
+                      )}
+                    >
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-body-sm-medium text-primary">{section.title}</span>
+                        {SECTION_DESCRIPTIONS[section.title] && (
+                          <span className="mt-0.5 text-caption-md-regular text-tertiary">
+                            {SECTION_DESCRIPTIONS[section.title]}
+                          </span>
+                        )}
+                      </span>
+                      {progress.required > 0 &&
+                        (complete ? (
+                          <CheckDoneFilled
+                            className="size-4 shrink-0 text-success-primary"
+                            aria-label="Required fields filled in"
+                          />
+                        ) : (
+                          <span className="shrink-0 rounded-sm bg-layer-1 px-1.5 py-0.5 text-caption-sm-medium text-secondary tabular-nums">
+                            {progress.done}/{progress.required} required
+                          </span>
+                        ))}
+                      <ChevronDownOutline
+                        className={cn("size-4 shrink-0 text-tertiary transition-transform", isOpen && "rotate-180")}
+                      />
+                    </button>
+                  </h4>
+                  {/* closed sections stay mounted (hidden): what was typed, and the editors, are kept */}
+                  <div id={sectionBodyId(sectionIndex)} hidden={!isOpen}>
+                    <div
+                      className={cn(
+                        "grid grid-cols-1 gap-x-6 gap-y-4 px-5 py-5",
+                        !section.fullWidth && "md:grid-cols-2"
+                      )}
+                    >
+                      {section.rows.flat().map((field, index) =>
+                        field ? (
+                          renderField(field)
+                        ) : (
+                          // oxlint-disable-next-line react/no-array-index-key
+                          <div key={`empty-${index}`} />
+                        )
+                      )}
+                    </div>
+                  </div>
+                </section>
+              );
+            })}
           </div>
         </div>
       </div>

@@ -1,0 +1,517 @@
+{
+  "about": "Project cover photos (plane/utils/project_covers.py picks one per project by the theme of its name). All CC0 public domain from StockSnap.io, found through Openverse; cropped to 1280x512.",
+  "photos": [
+    {
+      "file": "crm-1.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Analytics Charts",
+      "photographer": "Negative Space",
+      "page": "https://stocksnap.io/photo/analytics-charts-JVSII4KCCK"
+    },
+    {
+      "file": "crm-2.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Analytics Charts",
+      "photographer": "Negative Space",
+      "page": "https://stocksnap.io/photo/analytics-charts-RCFX768X06"
+    },
+    {
+      "file": "crm-3.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Seo Computer",
+      "photographer": "Serpstat",
+      "page": "https://stocksnap.io/photo/seo-computer-959IURDRGJ"
+    },
+    {
+      "file": "crm-4.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Analytics Charts",
+      "photographer": "Negative Space",
+      "page": "https://stocksnap.io/photo/analytics-charts-UA9F6JGXXM"
+    },
+    {
+      "file": "crm-5.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Seo Serpstat",
+      "photographer": "Serpstat",
+      "page": "https://stocksnap.io/photo/seo-serpstat-HQV6HVSTAW"
+    },
+    {
+      "file": "crm-6.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Seo Ppc",
+      "photographer": "Serpstat",
+      "page": "https://stocksnap.io/photo/seo-ppc-9699Y6WKLD"
+    },
+    {
+      "file": "crm-7.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Mobile Smartphone",
+      "photographer": "Shotstash.com",
+      "page": "https://stocksnap.io/photo/mobile-smartphone-ASEQPBZMMX"
+    },
+    {
+      "file": "crm-8.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Domain Seo",
+      "photographer": "Serpstat",
+      "page": "https://stocksnap.io/photo/domain-seo-KIJQ4DNA7K"
+    },
+    {
+      "file": "crm-9.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Computer Analytics",
+      "photographer": "Shotstash.com",
+      "page": "https://stocksnap.io/photo/computer-analytics-8GS2WH93OE"
+    },
+    {
+      "file": "cloud-1.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Blue Sky",
+      "photographer": "Jeffrey Betts",
+      "page": "https://stocksnap.io/photo/blue-sky-XP9GTVV6CF"
+    },
+    {
+      "file": "cloud-2.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Blue Sky",
+      "photographer": "Donald Tong",
+      "page": "https://stocksnap.io/photo/blue-sky-6YECHNHRSW"
+    },
+    {
+      "file": "cloud-3.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Blue Sky",
+      "photographer": "Gerrit Vermeulen",
+      "page": "https://stocksnap.io/photo/blue-sky-H2TSSJD4MV"
+    },
+    {
+      "file": "cloud-4.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Blue Sky",
+      "photographer": "Donald Tong",
+      "page": "https://stocksnap.io/photo/blue-sky-XW9XDRP5VQ"
+    },
+    {
+      "file": "cloud-5.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Blue Sky",
+      "photographer": "Donald Tong",
+      "page": "https://stocksnap.io/photo/blue-sky-AF1MFIQ4HV"
+    },
+    {
+      "file": "mobile-1.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Technology Gadgets",
+      "photographer": "Mohi Syed",
+      "page": "https://stocksnap.io/photo/technology-gadgets-9JO1KDKQFK"
+    },
+    {
+      "file": "mobile-2.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Architecture Building",
+      "photographer": "Redd Angelo",
+      "page": "https://stocksnap.io/photo/architecture-building-YC9NVCLK9O"
+    },
+    {
+      "file": "mobile-3.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Smartphone Mobile",
+      "photographer": "Negative Space",
+      "page": "https://stocksnap.io/photo/smartphone-mobile-IU6HNPC2NT"
+    },
+    {
+      "file": "mobile-4.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Smartphone Mobile",
+      "photographer": "Negative Space",
+      "page": "https://stocksnap.io/photo/smartphone-mobile-O4V3KXZI1T"
+    },
+    {
+      "file": "mobile-5.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Iphone Smartphone",
+      "photographer": "Negative Space",
+      "page": "https://stocksnap.io/photo/iphone-smartphone-AQZQ7RGC7R"
+    },
+    {
+      "file": "mobile-6.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Apple Iphone",
+      "photographer": "Wilfred Iven",
+      "page": "https://stocksnap.io/photo/apple-iphone-O00MGHPXG6"
+    },
+    {
+      "file": "ai-1.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Robot Technology",
+      "photographer": "Alex Knight",
+      "page": "https://stocksnap.io/photo/robot-technology-WUBMLJRYEK"
+    },
+    {
+      "file": "ai-2.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Technology Network",
+      "photographer": "HD Wallpapers",
+      "page": "https://stocksnap.io/photo/technology-network-PN7RVGLUUD"
+    },
+    {
+      "file": "ai-3.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Futuristic Circuits",
+      "photographer": "Altered Reality",
+      "page": "https://stocksnap.io/photo/futuristic-circuits-OZPRB0FQZK"
+    },
+    {
+      "file": "ai-4.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Electric Blue",
+      "photographer": "Altered Reality",
+      "page": "https://stocksnap.io/photo/electric-blue-9EJOFXLU6M"
+    },
+    {
+      "file": "ai-5.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Technology Chips",
+      "photographer": "Craig Dennis",
+      "page": "https://stocksnap.io/photo/technology-chips-YP10KAYY2D"
+    },
+    {
+      "file": "web-1.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Laptop Code",
+      "photographer": "Matthew Henry",
+      "page": "https://stocksnap.io/photo/laptop-code-0KAT80KW5F"
+    },
+    {
+      "file": "web-2.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Code Coding",
+      "photographer": "Negative Space",
+      "page": "https://stocksnap.io/photo/code-coding-FSPLFPQBCZ"
+    },
+    {
+      "file": "web-3.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Coding Business",
+      "photographer": "Marc Chouinard",
+      "page": "https://stocksnap.io/photo/coding-business-DZ1EFM9PIK"
+    },
+    {
+      "file": "web-4.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Macbook Laptop",
+      "photographer": "Negative Space",
+      "page": "https://stocksnap.io/photo/macbook-laptop-7ULJ7GRFDB"
+    },
+    {
+      "file": "web-5.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Macbook Laptop",
+      "photographer": "Negative Space",
+      "page": "https://stocksnap.io/photo/macbook-laptop-2UXCQG5Q7W"
+    },
+    {
+      "file": "web-6.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Macbook Laptop",
+      "photographer": "Lauren Mancke",
+      "page": "https://stocksnap.io/photo/macbook-laptop-F7OLW2SG0C"
+    },
+    {
+      "file": "server-1.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Computer Ram",
+      "photographer": "Charlie Belvin Designs",
+      "page": "https://stocksnap.io/photo/computer-ram-52KJ8KZGWY"
+    },
+    {
+      "file": "server-2.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Technology Motherboard",
+      "photographer": "Lenharth Systems",
+      "page": "https://stocksnap.io/photo/technology-motherboard-PUWNNLCU1C"
+    },
+    {
+      "file": "server-3.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Cpu Processor",
+      "photographer": "Tim Sullivan",
+      "page": "https://stocksnap.io/photo/cpu-processor-9YQOWPBCGM"
+    },
+    {
+      "file": "server-4.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Computer Board",
+      "photographer": "Lenharth Systems",
+      "page": "https://stocksnap.io/photo/computer-board-DWVHX92TAL"
+    },
+    {
+      "file": "server-5.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Network Cable",
+      "photographer": "Lenharth Systems",
+      "page": "https://stocksnap.io/photo/network-cable-KNXOKCUSCK"
+    },
+    {
+      "file": "server-6.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Cpu Processor",
+      "photographer": "Tim Sullivan",
+      "page": "https://stocksnap.io/photo/cpu-processor-2C4WESLYBY"
+    },
+    {
+      "file": "integration-1.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Connected Typography",
+      "photographer": "Words as Pictures",
+      "page": "https://stocksnap.io/photo/connected-typography-F7IIJUSSD1"
+    },
+    {
+      "file": "integration-2.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Computer Connection",
+      "photographer": "Lenharth Systems",
+      "page": "https://stocksnap.io/photo/computer-connection-KPKU1ZXJG8"
+    },
+    {
+      "file": "integration-3.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Usb Connection",
+      "photographer": "Lenharth Systems",
+      "page": "https://stocksnap.io/photo/usb-connection-STCUSDAI2D"
+    },
+    {
+      "file": "integration-4.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Blue Puzzle",
+      "photographer": "Freestocks.org",
+      "page": "https://stocksnap.io/photo/blue-puzzle-A8DQ8W3OCI"
+    },
+    {
+      "file": "integration-5.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Paper Puzzle",
+      "photographer": "Hans-Peter Gauster",
+      "page": "https://stocksnap.io/photo/paper-puzzle-Z6NQG48GT0"
+    },
+    {
+      "file": "testing-1.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Checklist Goals",
+      "photographer": "Glenn Carstens-Peters",
+      "page": "https://stocksnap.io/photo/checklist-goals-TBJ9OPDGMK"
+    },
+    {
+      "file": "testing-2.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Todo List",
+      "photographer": "Freestocks.org",
+      "page": "https://stocksnap.io/photo/todo-list-TVEUBLIOSK"
+    },
+    {
+      "file": "testing-3.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Notebook Pen",
+      "photographer": "Negative Space",
+      "page": "https://stocksnap.io/photo/notebook-pen-2H0QPGDVGZ"
+    },
+    {
+      "file": "testing-4.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Business Working",
+      "photographer": "Startup Stock Photos",
+      "page": "https://stocksnap.io/photo/business-working-NCESTM3SB0"
+    },
+    {
+      "file": "team-1.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Team Meeting",
+      "photographer": "Startup Stock Photos",
+      "page": "https://stocksnap.io/photo/team-meeting-VQXYE2ZEHC"
+    },
+    {
+      "file": "team-2.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Writing Papers",
+      "photographer": "Helloquence",
+      "page": "https://stocksnap.io/photo/writing-papers-Y01VDYAX63"
+    },
+    {
+      "file": "team-3.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Team Meeting",
+      "photographer": "Startup Stock Photos",
+      "page": "https://stocksnap.io/photo/team-meeting-84GOP2OAKR"
+    },
+    {
+      "file": "team-4.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Team Meeting",
+      "photographer": "Startup Stock Photos",
+      "page": "https://stocksnap.io/photo/team-meeting-2R1OMUFVO5"
+    },
+    {
+      "file": "team-5.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Business People",
+      "photographer": "Direct Media",
+      "page": "https://stocksnap.io/photo/business-people-FRU4Y0OBEY"
+    },
+    {
+      "file": "general-1.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Programming Code",
+      "photographer": "One Idea LLC",
+      "page": "https://stocksnap.io/photo/programming-code-1STVFMTBJY"
+    },
+    {
+      "file": "general-2.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Office Work",
+      "photographer": "energepic.com",
+      "page": "https://stocksnap.io/photo/office-work-42H3JH8QI5"
+    },
+    {
+      "file": "general-3.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Office Work",
+      "photographer": "Negative Space",
+      "page": "https://stocksnap.io/photo/office-work-8P6GFHP0LU"
+    },
+    {
+      "file": "general-4.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Office Work",
+      "photographer": "Ch%E2u%20Th%F4ng%20Phan",
+      "page": "https://stocksnap.io/photo/office-work-I9INCIK831"
+    },
+    {
+      "file": "general-5.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Office Work",
+      "photographer": "Markus Spiske",
+      "page": "https://stocksnap.io/photo/office-work-LN6R5UCTUE"
+    },
+    {
+      "file": "general-6.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Office Work",
+      "photographer": "Negative Space",
+      "page": "https://stocksnap.io/photo/office-work-VHXFNKMU96"
+    },
+    {
+      "file": "general-7.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Office Work",
+      "photographer": "Vilmos Vagyoczki",
+      "page": "https://stocksnap.io/photo/office-work-A4XAPP3ZTK"
+    },
+    {
+      "file": "general-8.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Man Work",
+      "photographer": "Burst",
+      "page": "https://stocksnap.io/photo/man-work-DZ7DC58DSV"
+    },
+    {
+      "file": "general-9.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Office Work",
+      "photographer": "Jeffrey Betts",
+      "page": "https://stocksnap.io/photo/office-work-O6LGQYEPFT"
+    },
+    {
+      "file": "general-10.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Office Work",
+      "photographer": "Monoar Rahman",
+      "page": "https://stocksnap.io/photo/office-work-DB8D7GBTJH"
+    },
+    {
+      "file": "general-11.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Coding Programming",
+      "photographer": "Negative Space",
+      "page": "https://stocksnap.io/photo/coding-programming-PBTF1NEBCG"
+    },
+    {
+      "file": "general-12.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Coding Macbook",
+      "photographer": "Marc Chouinard",
+      "page": "https://stocksnap.io/photo/coding-macbook-LV2IUQNTZ5"
+    },
+    {
+      "file": "general-13.jpg",
+      "license": "CC0 1.0 (public domain)",
+      "source": "StockSnap.io",
+      "title": "Code Technology",
+      "photographer": "Markus Spiske",
+      "page": "https://stocksnap.io/photo/code-technology-9OQTUSUS0M"
+    }
+  ]
+}

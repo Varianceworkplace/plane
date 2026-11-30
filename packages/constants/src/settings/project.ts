@@ -146,12 +146,9 @@ export const GROUPED_PROJECT_SETTINGS: Record<PROJECT_SETTINGS_CATEGORY, TProjec
     PROJECT_SETTINGS["members"],
     PROJECT_SETTINGS["access"],
   ],
+  // Variance: no Cycles, Views, Pages or Intake settings (their old links open General, see the web app's routes)
   [PROJECT_SETTINGS_CATEGORY.FEATURES]: [
-    PROJECT_SETTINGS["features_cycles"],
     PROJECT_SETTINGS["features_modules"],
-    PROJECT_SETTINGS["features_views"],
-    PROJECT_SETTINGS["features_pages"],
-    PROJECT_SETTINGS["features_intake"],
     PROJECT_SETTINGS["features_time_tracking"],
     PROJECT_SETTINGS["features_milestones"],
     PROJECT_SETTINGS["features_task_details"],

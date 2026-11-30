@@ -307,7 +307,8 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
                   workspaceSlug={workspaceSlug}
                   worklog={worklog}
                   ends={ends}
-                  canManage={canManageWorklog(worklog)}
+                  canEdit={canManageWorklog(worklog)}
+                  canDelete={!disabled && !!worklog.can_delete}
                   onEdit={(item) => setWorklogModal({ open: true, worklog: item })}
                   onDelete={(item) => setDeleteWorklog(item)}
                 />
