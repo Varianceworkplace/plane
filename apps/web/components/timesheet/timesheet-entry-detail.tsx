@@ -12,9 +12,27 @@ import useSWR, { useSWRConfig } from "swr";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
-import { ClockOutline, DeleteOutline, EditOutline, InfoOutline, TextOutline } from "@makeplane/propel/icons";
-import { cn, getFileURL, renderFormattedDate, renderFormattedTime } from "@plane/utils";
+import {
+  CalendarOutline,
+  ClockOutline,
+  DeleteOutline,
+  DueDateOutline,
+  EditOutline,
+  HashOutline,
+  HistoryOutline,
+  HourglassOutline,
+  InfoOutline,
+  ProjectsOutline,
+  StartDateOutline,
+  StateOutline,
+  TextOutline,
+  TimeTrackingOutline,
+  UserCircleOutline,
+  WorkItemsOutline,
+} from "@makeplane/propel/icons";
+import { calculateTimeAgo, cn, getFileURL, renderFormattedDate, renderFormattedTime } from "@plane/utils";
 // components
+import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/property-list-item";
 import { formatWorklogDuration, refreshWorkItemTime } from "@/components/worklogs/helpers";
 import { DeleteWorklogModal, LogWorkModal } from "@/components/worklogs/log-work-modal";
 import type { TWorklogUser } from "@/components/worklogs/types";
@@ -85,128 +103,193 @@ function DescriptionText(props: { text: string }) {
   );
 }
 
-type TField = { label: string; value: ReactNode };
-
-/**
- * Two fields side by side, label then value, as in Workplace's detail view; one under the other on a phone. A row of
- * one field (the description) takes the whole width.
- */
-function FieldRow(props: { fields: [TField, TField?] }) {
-  const fields = props.fields.filter((field): field is TField => !!field);
+/** A section of the page, as on a ticket or a work item: a titled box. */
+function Card(props: { icon: React.FC<{ className?: string }>; title: string; children: ReactNode }) {
+  const { icon: CardIcon, title, children } = props;
   return (
-    <div
-      className={cn(
-        "grid grid-cols-1 border-t-[0.5px] border-subtle first:border-t-0",
-        fields.length > 1 && "md:grid-cols-2"
-      )}
-    >
-      {fields.map((field, index) => (
-        <div
-          key={field.label}
-          className={cn(
-            "flex min-w-0",
-            index > 0 && "border-t-[0.5px] border-subtle md:border-t-0 md:border-l-[0.5px]"
-          )}
-        >
-          <dt className="w-36 shrink-0 bg-layer-1 px-3 py-2.5 text-right text-body-xs-regular text-tertiary sm:w-44">
-            {field.label}
-          </dt>
-          <dd className="min-w-0 flex-1 px-3 py-2.5 text-body-xs-regular text-primary">{field.value ?? EMPTY}</dd>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function Section(props: { icon: React.FC<{ className?: string }>; title: string; children: ReactNode }) {
-  const { icon: SectionIcon, title, children } = props;
-  return (
-    <section className="overflow-hidden rounded-lg border-[0.5px] border-subtle">
-      <h3 className="flex items-center gap-2 border-b-[0.5px] border-subtle bg-layer-1 px-4 py-2.5 text-body-sm-medium text-primary">
-        <SectionIcon className="size-4 text-tertiary" />
-        {title}
-      </h3>
-      <dl>{children}</dl>
+    <section className="rounded-lg border-[0.5px] border-subtle">
+      <div className="flex items-center gap-2 border-b-[0.5px] border-subtle px-4 py-2.5">
+        <CardIcon className="size-4 text-tertiary" />
+        <h3 className="text-body-sm-medium text-primary">{title}</h3>
+      </div>
+      <div className="px-4 py-3">{children}</div>
     </section>
   );
 }
 
-function EntryFields(props: { workspaceSlug: string; entry: TTimesheetEntry; actions?: ReactNode }) {
+/** One figure of the time logged: what, how much, and a line under it. */
+function TimeFigure(props: { icon: React.FC<{ className?: string }>; label: string; value: string; note: string }) {
+  const { icon: FigureIcon, label, value, note } = props;
+  return (
+    <div className="flex min-w-0 flex-col gap-1 border-t-[0.5px] border-subtle px-4 py-3 first:border-t-0 sm:border-t-0 sm:border-l-[0.5px] sm:first:border-l-0">
+      <span className="flex items-center gap-1.5 text-caption-md-regular text-tertiary">
+        <FigureIcon className="size-3.5 shrink-0" />
+        {label}
+      </span>
+      <span className="truncate text-h5-medium text-primary tabular-nums">{value}</span>
+      <span className="truncate text-caption-md-regular text-tertiary">{note}</span>
+    </div>
+  );
+}
+
+const CHIP =
+  "inline-flex h-6 max-w-full items-center gap-1.5 rounded-sm border-[0.5px] border-strong px-2 text-caption-md-regular text-secondary";
+
+/** A property's value as text, lined up with its label. */
+function Value(props: { children: ReactNode }) {
+  return (
+    <span className="min-w-0 py-1.5 text-body-xs-regular break-words text-primary">{props.children ?? EMPTY}</span>
+  );
+}
+
+/**
+ * One time entry laid out as Plane lays out a work item: the entry and what it was spent on, the time and the
+ * description on the left; every field of it (Workplace's detail view) as Properties on the right, under it on a
+ * phone.
+ */
+function EntryView(props: { workspaceSlug: string; entry: TTimesheetEntry; actions?: ReactNode }) {
   const { workspaceSlug, entry, actions } = props;
   const taskId = `${entry.project.identifier}-${entry.issue.sequence_id}`;
+  const taskHref = `/${workspaceSlug}/browse/${taskId}/`;
+  const projectHref = `/${workspaceSlug}/projects/${entry.project.id}/issues/`;
   const dateStart = entry.work_date ? renderFormattedDate(entry.work_date, DATE) : null;
   // entries logged without times are on their one day, as in the export
   const dateEnd = entry.ended_at ? renderFormattedDate(entry.ended_at, DATE) : dateStart;
+  const timeStart = entry.started_at ? renderFormattedTime(entry.started_at, "12-hour") : null;
+  const timeEnd = entry.ended_at ? renderFormattedTime(entry.ended_at, "12-hour") : null;
   const minutes = Math.round(entry.duration);
+  const hours = (entry.duration / 60).toFixed(2);
+  const duration = formatWorklogDuration(entry.duration);
+  const logger = personName(entry.logged_by);
+
+  const status = entry.state ? (
+    <span className="inline-flex items-center gap-1.5">
+      <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: entry.state.color }} />
+      {entry.state.name}
+    </span>
+  ) : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-6 px-page-x py-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="text-h4-medium break-words text-primary">{entry.timesheet_no || "Time entry"}</h2>
-          <p className="text-body-xs-regular text-tertiary">
-            {personName(entry.logged_by)} · {formatWorklogDuration(entry.duration)} on {taskId}
-          </p>
+    <div className="flex h-full w-full flex-col overflow-y-auto md:flex-row md:overflow-hidden">
+      {/* main content */}
+      <div className="min-w-0 flex-1 md:overflow-y-auto">
+        <div className="mx-auto flex w-full max-w-[900px] flex-col gap-6 px-page-x py-6 md:px-9">
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-col gap-2">
+                <div className="flex flex-wrap items-center gap-2 text-caption-md-regular text-tertiary">
+                  <span className="inline-flex items-center gap-1 rounded-sm bg-layer-1 px-1.5 py-0.5 text-caption-md-medium text-secondary">
+                    <TimeTrackingOutline className="size-3" />
+                    Time entry
+                  </span>
+                  <span>
+                    Logged by <span className="text-secondary">{logger}</span>{" "}
+                    <span title={dateTime(entry.created_at) ?? undefined}>{calculateTimeAgo(entry.created_at)}</span>
+                  </span>
+                </div>
+                <h2 className="text-h4-medium break-words text-primary">{entry.timesheet_no || "Time entry"}</h2>
+              </div>
+              {actions}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={projectHref}
+                className={cn(CHIP, "hover:bg-layer-transparent-hover")}
+                title="Open the project"
+              >
+                <ProjectsOutline className="size-3.5 shrink-0" />
+                <span className="truncate">{entry.project.name}</span>
+              </Link>
+              <Link href={taskHref} className={cn(CHIP, "hover:bg-layer-transparent-hover")} title={entry.issue.name}>
+                <WorkItemsOutline className="size-3.5 shrink-0" />
+                <span className="shrink-0 tabular-nums">{taskId}</span>
+                <span className="truncate text-primary">{entry.issue.name}</span>
+              </Link>
+              {status && <span className={CHIP}>{status}</span>}
+            </div>
+          </div>
+
+          <section className="grid grid-cols-1 overflow-hidden rounded-lg border-[0.5px] border-subtle sm:grid-cols-3">
+            <TimeFigure
+              icon={TimeTrackingOutline}
+              label="Time logged"
+              value={duration}
+              note={`${hours} hours · ${minutes} minutes`}
+            />
+            <TimeFigure
+              icon={CalendarOutline}
+              label="Date"
+              value={dateStart ?? "—"}
+              note={dateEnd && dateEnd !== dateStart ? `to ${dateEnd}` : "One day"}
+            />
+            <TimeFigure
+              icon={ClockOutline}
+              label="Time"
+              value={timeStart && timeEnd ? `${timeStart} – ${timeEnd}` : "—"}
+              note={timeStart ? "Start – end" : "Logged without times"}
+            />
+          </section>
+
+          <Card icon={TextOutline} title="Description">
+            {entry.description ? (
+              <p className="text-body-sm-regular text-primary">
+                <DescriptionText text={entry.description} />
+              </p>
+            ) : (
+              <p className="text-body-xs-regular text-placeholder">No description</p>
+            )}
+          </Card>
         </div>
-        {actions}
       </div>
 
-      <Section icon={ClockOutline} title="Time Sheet Information">
-        <FieldRow
-          fields={[
-            { label: "Timesheet No.", value: entry.timesheet_no || null },
-            {
-              label: "Related to",
-              value: (
-                <Link
-                  href={`/${workspaceSlug}/browse/${taskId}/`}
-                  className="inline-flex max-w-full items-baseline gap-1.5 text-accent-primary hover:underline"
-                  title={entry.issue.name}
-                >
-                  <span className="shrink-0 text-caption-md-regular text-tertiary">{taskId}</span>
-                  <span className="break-words">{entry.issue.name}</span>
+      {/* every field of the entry, as Workplace's detail view has them */}
+      <aside className="w-full shrink-0 border-t-[0.5px] border-subtle md:w-[340px] md:overflow-y-auto md:border-t-0 md:border-l-[0.5px]">
+        <div className="px-6 py-5">
+          <h5 className="text-body-xs-medium text-primary">Properties</h5>
+          <div className="mt-4 space-y-1">
+            <SidebarPropertyListItem icon={HashOutline} label="Timesheet No.">
+              <Value>{entry.timesheet_no || null}</Value>
+            </SidebarPropertyListItem>
+            <SidebarPropertyListItem icon={ProjectsOutline} label="Project name">
+              <Value>
+                <Link href={projectHref} className="text-accent-primary hover:underline">
+                  {entry.project.name}
                 </Link>
-              ),
-            },
-          ]}
-        />
-        <FieldRow
-          fields={[
-            { label: "Date start", value: dateStart },
-            { label: "Time start", value: entry.started_at ? renderFormattedTime(entry.started_at, "12-hour") : null },
-          ]}
-        />
-        <FieldRow
-          fields={[
-            { label: "Date end", value: dateEnd },
-            { label: "Time end", value: entry.ended_at ? renderFormattedTime(entry.ended_at, "12-hour") : null },
-          ]}
-        />
-        <FieldRow
-          fields={[
-            { label: "Total time", value: formatWorklogDuration(entry.duration) },
-            { label: "Total hours", value: (entry.duration / 60).toFixed(2) },
-          ]}
-        />
-        <FieldRow
-          fields={[
-            { label: "Total minutes", value: String(minutes) },
-            {
-              label: "Task status",
-              value: entry.state ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: entry.state.color }} />
-                  {entry.state.name}
-                </span>
-              ) : null,
-            },
-          ]}
-        />
-        <FieldRow
-          fields={[
-            {
-              label: "Submitted for",
-              value: (
+              </Value>
+            </SidebarPropertyListItem>
+            <SidebarPropertyListItem icon={WorkItemsOutline} label="Project task">
+              <Value>
+                <Link href={taskHref} className="text-accent-primary hover:underline" title={entry.issue.name}>
+                  <span className="text-tertiary tabular-nums">{taskId}</span> {entry.issue.name}
+                </Link>
+              </Value>
+            </SidebarPropertyListItem>
+            <SidebarPropertyListItem icon={StateOutline} label="Task status">
+              <Value>{status}</Value>
+            </SidebarPropertyListItem>
+            <SidebarPropertyListItem icon={StartDateOutline} label="Date start">
+              <Value>{dateStart}</Value>
+            </SidebarPropertyListItem>
+            <SidebarPropertyListItem icon={DueDateOutline} label="Date end">
+              <Value>{dateEnd}</Value>
+            </SidebarPropertyListItem>
+            <SidebarPropertyListItem icon={ClockOutline} label="Time start">
+              <Value>{timeStart}</Value>
+            </SidebarPropertyListItem>
+            <SidebarPropertyListItem icon={ClockOutline} label="Time end">
+              <Value>{timeEnd}</Value>
+            </SidebarPropertyListItem>
+            <SidebarPropertyListItem icon={TimeTrackingOutline} label="Total time">
+              <Value>{duration}</Value>
+            </SidebarPropertyListItem>
+            <SidebarPropertyListItem icon={HourglassOutline} label="Total hours">
+              <Value>{hours}</Value>
+            </SidebarPropertyListItem>
+            <SidebarPropertyListItem icon={HourglassOutline} label="Total minutes">
+              <Value>{String(minutes)}</Value>
+            </SidebarPropertyListItem>
+            <SidebarPropertyListItem icon={UserCircleOutline} label="Submitted for">
+              <Value>
                 <span className="inline-flex min-w-0 items-center gap-1.5">
                   <Avatar
                     size="xs"
@@ -214,38 +297,19 @@ function EntryFields(props: { workspaceSlug: string; entry: TTimesheetEntry; act
                     fallback={entry.logged_by.display_name?.[0]?.toUpperCase()}
                     src={getFileURL(entry.logged_by.avatar_url ?? "")}
                   />
-                  <span className="truncate">{personName(entry.logged_by)}</span>
+                  <span className="truncate">{logger}</span>
                 </span>
-              ),
-            },
-            { label: "Modified time", value: dateTime(entry.updated_at) },
-          ]}
-        />
-        <FieldRow
-          fields={[
-            { label: "Created time", value: dateTime(entry.created_at) },
-            {
-              label: "Project name",
-              value: (
-                <Link
-                  href={`/${workspaceSlug}/projects/${entry.project.id}/issues/`}
-                  className="text-accent-primary hover:underline"
-                >
-                  {entry.project.name}
-                </Link>
-              ),
-            },
-          ]}
-        />
-      </Section>
-
-      <Section icon={TextOutline} title="Description">
-        <FieldRow
-          fields={[
-            { label: "Description", value: entry.description ? <DescriptionText text={entry.description} /> : null },
-          ]}
-        />
-      </Section>
+              </Value>
+            </SidebarPropertyListItem>
+            <SidebarPropertyListItem icon={CalendarOutline} label="Created time">
+              <Value>{dateTime(entry.created_at)}</Value>
+            </SidebarPropertyListItem>
+            <SidebarPropertyListItem icon={HistoryOutline} label="Modified time">
+              <Value>{dateTime(entry.updated_at)}</Value>
+            </SidebarPropertyListItem>
+          </div>
+        </div>
+      </aside>
     </div>
   );
 }
@@ -309,8 +373,8 @@ export function TimesheetEntryDetail(props: { workspaceSlug: string; entryId: st
   ) : null;
 
   return (
-    <div className="h-full w-full overflow-y-auto">
-      <EntryFields workspaceSlug={workspaceSlug} entry={entry} actions={actions} />
+    <>
+      <EntryView workspaceSlug={workspaceSlug} entry={entry} actions={actions} />
       {entry.can_manage && (
         <>
           <LogWorkModal
@@ -341,6 +405,6 @@ export function TimesheetEntryDetail(props: { workspaceSlug: string; entryId: st
           />
         </>
       )}
-    </div>
+    </>
   );
 }
