@@ -110,3 +110,47 @@ class TestSetProjectCovers:
         self._run("--workspace", "some-other-workspace")
         project.refresh_from_db()
         assert not project.cover_image
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+class TestTheDataMigration:
+    """db 0151 (fill_empty_covers / clear_theme_covers): what the deploy does once on production."""
+
+    def _migration(self):
+        import importlib
+
+        return importlib.import_module("plane.db.migrations.0151_project_theme_covers")
+
+    def test_it_fills_empty_covers_workspace_by_workspace(self, workspace, create_user):
+        from django.apps import apps
+
+        from plane.db.models import Workspace
+
+        other = Workspace.objects.create(name="Other", owner=create_user, slug=f"other-{uuid4().hex[:6]}")
+        here = _project(workspace, create_user, "ARC Server")
+        there = _project(other, create_user, "MCP Server")
+        picked = _project(workspace, create_user, "Server two", cover_image="https://example.com/mine.jpg")
+        gone = _project(workspace, create_user, "Old server")
+        gone.delete()
+        before = Project.objects.get(pk=here.pk).updated_at
+
+        self._migration().fill(apps, None)
+
+        # each workspace's servers take turns on their own
+        assert Project.objects.get(pk=here.pk).cover_image == cover_path("server", 1)
+        assert Project.objects.get(pk=there.pk).cover_image == cover_path("server", 1)
+        assert Project.objects.get(pk=here.pk).updated_at == before
+        assert Project.objects.get(pk=picked.pk).cover_image == "https://example.com/mine.jpg"
+        assert not Project.all_objects.get(pk=gone.pk).cover_image
+
+    def test_rolling_it_back_clears_only_its_photos(self, workspace, create_user):
+        from django.apps import apps
+
+        themed = _project(workspace, create_user, "ARC Server")
+        picked = _project(workspace, create_user, "Website", cover_image="https://example.com/mine.jpg")
+        migration = self._migration()
+        migration.fill(apps, None)
+        migration.clear(apps, None)
+        assert not Project.objects.get(pk=themed.pk).cover_image
+        assert Project.objects.get(pk=picked.pk).cover_image == "https://example.com/mine.jpg"
