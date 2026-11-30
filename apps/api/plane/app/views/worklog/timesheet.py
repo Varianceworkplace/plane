@@ -47,8 +47,11 @@ from plane.utils.csv_utils import sanitize_csv_row
 
 from .base import (
     DEFAULT_PAGE_SIZE,
+    DELETE_NOT_ALLOWED,
     MAX_PAGE_SIZE,
     _uuid_list,
+    can_delete_worklog,
+    delete_worklog,
     format_duration,
     is_project_or_workspace_admin,
     serialize_user,
@@ -194,14 +197,18 @@ class TimesheetEntryEndpoint(BaseAPIView):
     Only an entry the list would show the viewer (their own, or of someone they may see); any other is "not found",
     never "forbidden", so nobody learns which entries exist."""
 
-    @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
-    def get(self, request, slug, pk):
+    def visible_entry(self, request, slug, pk):
+        """The entry if the viewer's Time Sheet would show it, else None."""
         scope = report_scope(request.user, slug, request)
         worklogs = visible_worklogs(request.user, slug, scope) | worklog_queryset(slug).filter(
             logged_by_id=request.user.id
         )
+        return worklogs.filter(pk=pk)
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
+    def get(self, request, slug, pk):
         worklog = (
-            worklogs.filter(pk=pk)
+            self.visible_entry(request, slug, pk)
             .annotate(work_at=Coalesce("started_at", "created_at"))
             .annotate(work_date=TruncDate("work_at", tzinfo=timesheet_timezone(request)))
             .select_related("issue__state")
@@ -211,12 +218,33 @@ class TimesheetEntryEndpoint(BaseAPIView):
             return Response(
                 {"error": "This time entry doesn't exist or you can't see it."}, status=status.HTTP_404_NOT_FOUND
             )
-        # Edit / Delete on the page: by the rule the task's worklog endpoints apply (their own time, or an admin of
-        # the project or the workspace); those endpoints check it again
+        # Edit on the page: the task's worklog endpoint's rule (their own time, or an admin of the project or the
+        # workspace), which it checks again; Delete: HR, Project Managers (their team's time) and workspace admins
         can_manage = worklog.logged_by_id == request.user.id or is_project_or_workspace_admin(
             request.user, slug, worklog.project_id
         )
-        return Response({**serialize_report_worklog(worklog), "can_manage": can_manage}, status=status.HTTP_200_OK)
+        return Response(
+            {
+                **serialize_report_worklog(worklog),
+                "can_manage": can_manage,
+                "can_delete": can_delete_worklog(request, worklog),
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
+    def delete(self, request, slug, pk):
+        """Deletes the entry from the Time Sheet: workspace level, as HR deletes time in projects they aren't a member
+        of. The same record and History line as deleting it from the task (base.delete_worklog)."""
+        worklog = self.visible_entry(request, slug, pk).select_related("logged_by").first()
+        if worklog is None:
+            return Response(
+                {"error": "This time entry doesn't exist or you can't see it."}, status=status.HTTP_404_NOT_FOUND
+            )
+        if not can_delete_worklog(request, worklog):
+            return Response({"error": DELETE_NOT_ALLOWED}, status=status.HTTP_403_FORBIDDEN)
+        delete_worklog(request, worklog)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 EXPORT_HEADERS = [

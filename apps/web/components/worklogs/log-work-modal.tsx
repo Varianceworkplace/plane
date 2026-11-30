@@ -375,15 +375,17 @@ export function DeleteWorklogModal(props: {
   issueId: string;
   worklog: TWorklog | null;
   onClose: (deleted: boolean) => void;
+  /** how to delete it, when not through the task (the Time Sheet deletes at workspace level) */
+  removeEntry?: (worklog: TWorklog) => Promise<void>;
 }) {
-  const { open, workspaceSlug, projectId, issueId, worklog, onClose } = props;
+  const { open, workspaceSlug, projectId, issueId, worklog, onClose, removeEntry } = props;
   const [deleting, setDeleting] = useState(false);
 
   const remove = async () => {
     if (!worklog || deleting) return;
     setDeleting(true);
     try {
-      await worklogService.remove(workspaceSlug, projectId, issueId, worklog.id);
+      await (removeEntry ? removeEntry(worklog) : worklogService.remove(workspaceSlug, projectId, issueId, worklog.id));
       setToast({ type: "success", title: "Worklog deleted", message: "" });
       onClose(true);
     } catch (err) {

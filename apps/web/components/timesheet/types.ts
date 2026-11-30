@@ -24,8 +24,10 @@ export type TTimesheet = {
 
 /** GET timesheet/<id>/: one entry, its date in the browser's timezone. */
 export type TTimesheetEntry = TWorklogReportEntry & {
-  /** may edit and delete it: their own time, or an admin of the project or the workspace */
+  /** may edit it: their own time, or an admin of the project or the workspace */
   can_manage?: boolean;
+  /** may delete it: HR, Project Managers (their team's time) and workspace admins */
+  can_delete?: boolean;
 };
 
 export type TTimesheetQuery = {

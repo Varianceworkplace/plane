@@ -124,6 +124,10 @@ export function PermissionGrid<S extends string>(props: {
         Projects › Edit and Delete only reach the projects the person created, whatever the scope: only a project&apos;s
         creator and workspace admins change it.
       </p>
+      <p className="text-caption-md-regular text-tertiary">
+        Worklogs and reports › Delete is the same for every role, whatever the scope: only HR (every entry), Project
+        Managers (their own and their team&apos;s time) and workspace admins delete time entries.
+      </p>
     </>
   );
 }

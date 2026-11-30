@@ -36,6 +36,16 @@ export class TimesheetService extends APIService {
       });
   }
 
+  /** Deletes an entry from the Time Sheet (HR, Project Managers for their team's time, workspace admins): workspace
+   * level, so HR can delete time in projects they aren't a member of. The task's History notes it. */
+  async remove(workspaceSlug: string, entryId: string): Promise<void> {
+    return this.delete(`/api/workspaces/${workspaceSlug}/timesheet/${entryId}/?${this.params({}).toString()}`)
+      .then(() => undefined)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
   /** One entry, every detail of it (only one the list would show the signed-in person; any other is not found). */
   async retrieve(workspaceSlug: string, entryId: string): Promise<TTimesheetEntry> {
     return this.get(`/api/workspaces/${workspaceSlug}/timesheet/${entryId}/?${this.params({}).toString()}`)

@@ -351,6 +351,21 @@ class AccessProfile:
             q |= Q(logged_by_id__in=self.led_member_ids)
         return q
 
+    def worklog_delete_people_ids(self):
+        """Whose time entries I may delete (a task's Worklogs and the Time Sheet: one record), a fixed rule whatever
+        the role grid's Worklogs › Delete says: workspace admins and HR everyone's (None); Project Managers their own
+        and their team's, the time they see (the people in the teams they lead, the levels below them in their
+        teams); anyone else nobody's, not even their own."""
+        if self.is_admin or "hr" in self.role_keys:
+            return None
+        if "pm" in self.role_keys:
+            return {self.user_id} | self.led_member_ids | self.junior_member_ids
+        return set()
+
+    def can_delete_worklog(self, worklog):
+        people = self.worklog_delete_people_ids()
+        return people is None or worklog.logged_by_id in people
+
     def worklog_people_ids(self):
         """The people whose time I may see (worklog_q("view")), or None for everyone. People whose time I see only
         in some projects (Member scope) count once they have time there."""

@@ -375,10 +375,11 @@ export const coreRoutes: RouteConfigEntry[] = [
               ":workspaceSlug/settings/projects/:projectId/access",
               "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/access/page.tsx"
             ),
-            // Project Features
+            // Project Features (Cycles, Views, Pages and Intake removed: their old links open General)
             route(
               ":workspaceSlug/settings/projects/:projectId/features/cycles",
-              "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/features/cycles/page.tsx"
+              "./routes/redirects/core/project-feature-settings.tsx",
+              { id: "project-feature-settings-cycles" }
             ),
             route(
               ":workspaceSlug/settings/projects/:projectId/features/modules",
@@ -386,15 +387,18 @@ export const coreRoutes: RouteConfigEntry[] = [
             ),
             route(
               ":workspaceSlug/settings/projects/:projectId/features/views",
-              "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/features/views/page.tsx"
+              "./routes/redirects/core/project-feature-settings.tsx",
+              { id: "project-feature-settings-views" }
             ),
             route(
               ":workspaceSlug/settings/projects/:projectId/features/pages",
-              "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/features/pages/page.tsx"
+              "./routes/redirects/core/project-feature-settings.tsx",
+              { id: "project-feature-settings-pages" }
             ),
             route(
               ":workspaceSlug/settings/projects/:projectId/features/intake",
-              "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/features/intake/page.tsx"
+              "./routes/redirects/core/project-feature-settings.tsx",
+              { id: "project-feature-settings-intake" }
             ),
             route(
               ":workspaceSlug/settings/projects/:projectId/features/time-tracking",

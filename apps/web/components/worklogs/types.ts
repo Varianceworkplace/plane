@@ -27,6 +27,9 @@ export type TWorklog = {
   ended_at: string | null;
   created_at: string;
   updated_at: string;
+  /** may the signed-in person delete it (HR, Project Managers for their team's time, workspace admins); sent with
+   * a task's worklogs */
+  can_delete?: boolean;
 };
 
 /** The signed-in member's start / stop timer (one per workspace). */

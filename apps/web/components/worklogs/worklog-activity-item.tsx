@@ -22,14 +22,17 @@ type Props = {
   workspaceSlug: string;
   worklog: TWorklog;
   ends: "top" | "bottom" | undefined;
-  canManage: boolean;
+  /** their own time, or an admin of the project or the workspace */
+  canEdit: boolean;
+  /** HR, Project Managers (their team's time) and workspace admins (the server's can_delete) */
+  canDelete: boolean;
   onEdit: (worklog: TWorklog) => void;
   onDelete: (worklog: TWorklog) => void;
 };
 
 /** One "X logged 1h 30m" row in the work item activity feed. Matches IssueActivityBlockComponent. */
 export function WorklogActivityItem(props: Props) {
-  const { workspaceSlug, worklog, ends, canManage, onEdit, onDelete } = props;
+  const { workspaceSlug, worklog, ends, canEdit, canDelete, onEdit, onDelete } = props;
   const { isMobile } = usePlatformOS();
 
   return (
@@ -64,7 +67,7 @@ export function WorklogActivityItem(props: Props) {
               <span className="whitespace-nowrap text-tertiary">{calculateTimeAgo(worklog.created_at)}</span>
             </Tooltip>
           </div>
-          {canManage && (
+          {(canEdit || canDelete) && (
             <Menu>
               <MenuTrigger
                 render={
@@ -77,8 +80,12 @@ export function WorklogActivityItem(props: Props) {
                 }
               />
               <MenuContent side="bottom" align="end">
-                <MenuItem label="Edit" icon={<Icon icon={EditOutline} />} onClick={() => onEdit(worklog)} />
-                <MenuItem label="Delete" icon={<Icon icon={DeleteOutline} />} onClick={() => onDelete(worklog)} />
+                {canEdit && (
+                  <MenuItem label="Edit" icon={<Icon icon={EditOutline} />} onClick={() => onEdit(worklog)} />
+                )}
+                {canDelete && (
+                  <MenuItem label="Delete" icon={<Icon icon={DeleteOutline} />} onClick={() => onDelete(worklog)} />
+                )}
               </MenuContent>
             </Menu>
           )}
