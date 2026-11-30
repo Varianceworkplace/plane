@@ -65,6 +65,46 @@
           }
         }
       },
+      "welcome_screen": {
+        "title": "Begrüßungsbildschirm",
+        "heading": "Begrüßungsbildschirm",
+        "description": "Wählen Sie die animierte Begrüßung, die alle im Arbeitsbereich sehen, wenn sie Variance Workplace zum ersten Mal am Tag öffnen. Mit „Keine“ gelangen alle direkt in die App.",
+        "in_use": "Aktiv",
+        "preview": "Vorschau",
+        "preview_named": "Vorschau: {name}",
+        "footnote": "Nur Arbeitsbereich-Admins können dies ändern. Jede Person sieht sie einmal am Tag, auch wenn sie sich ab- und wieder anmeldet oder ein anderes Gerät verwendet.",
+        "none": {
+          "name": "Keine",
+          "description": "Kein Begrüßungsbildschirm. Nach der Anmeldung geht es direkt in die App.",
+          "thumbnail": "Keine Animation"
+        },
+        "designs": {
+          "sunrise": {
+            "name": "Sonnenaufgang",
+            "description": "Die Sonne geht über blauen Hügeln auf, dann erscheint eine herzliche Begrüßung."
+          },
+          "aurora": {
+            "name": "Polarlicht",
+            "description": "Polarlichter ziehen über einen Sternenhimmel, Ihr Logo zeichnet sich selbst und seine Glühbirne leuchtet auf."
+          },
+          "golden_lake": {
+            "name": "Goldener See",
+            "description": "Ein filmreifer Sonnenaufgang über nebligen Bergen und einem spiegelglatten See, die Begrüßung auf einer Milchglas-Karte."
+          },
+          "city_morning": {
+            "name": "Stadtmorgen",
+            "description": "Die Stadt erwacht, der Variance-Turm leuchtet Etage für Etage auf und sein Logo-Schild geht an."
+          }
+        },
+        "toast": {
+          "saved_title": "Begrüßungsbildschirm aktualisiert",
+          "saved_message": "Alle sehen „{name}“, wenn sie Variance Workplace zum ersten Mal am Tag öffnen.",
+          "off_title": "Begrüßungsbildschirm deaktiviert",
+          "off_message": "Nach der Anmeldung geht es direkt in die App.",
+          "error_title": "Nicht gespeichert",
+          "error_message": "Der Begrüßungsbildschirm konnte nicht geändert werden. Bitte versuchen Sie es erneut."
+        }
+      },
       "billing_and_plans": {
         "heading": "Abrechnung und Pläne",
         "description": "Wählen Sie Ihren Plan, verwalten Sie Abonnements und führen Sie bei Bedarf ein Upgrade durch.",

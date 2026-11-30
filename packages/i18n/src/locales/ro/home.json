@@ -72,6 +72,18 @@
       "trial_ends_in_days": "Perioada de probă se încheie în {days, plural, one {# zi} other {# zile}}",
       "start_subscription": "Începe abonamentul",
       "explore_business_features": "Explorează funcțiile Business"
+    },
+    "welcome_screen": {
+      "greeting": {
+        "morning": "Bună dimineața, {name}",
+        "afternoon": "Bună ziua, {name}",
+        "evening": "Bună seara, {name}",
+        "morning_plain": "Bună dimineața",
+        "afternoon_plain": "Bună ziua",
+        "evening_plain": "Bună seara"
+      },
+      "headline": "Bun venit în Variance Workplace!",
+      "tagline": "{date} · Vă dorim o zi excelentă."
     }
   }
 }

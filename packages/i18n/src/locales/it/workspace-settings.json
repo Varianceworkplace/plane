@@ -65,6 +65,46 @@
           }
         }
       },
+      "welcome_screen": {
+        "title": "Schermata di benvenuto",
+        "heading": "Schermata di benvenuto",
+        "description": "Scelga il benvenuto animato che tutti nello spazio di lavoro vedono la prima volta che aprono Variance Workplace ogni giorno. Scelga «Nessuna» per andare direttamente all’app.",
+        "in_use": "In uso",
+        "preview": "Anteprima",
+        "preview_named": "Anteprima di {name}",
+        "footnote": "Solo gli amministratori dello spazio di lavoro possono modificarla. Ognuno lo vede una volta al giorno, anche se esce e rientra o usa un altro dispositivo.",
+        "none": {
+          "name": "Nessuna",
+          "description": "Nessuna schermata di benvenuto. Dopo l’accesso si va direttamente all’app.",
+          "thumbnail": "Nessuna animazione"
+        },
+        "designs": {
+          "sunrise": {
+            "name": "Alba",
+            "description": "Il sole sorge su colline azzurre, poi appare un caloroso benvenuto."
+          },
+          "aurora": {
+            "name": "Aurora",
+            "description": "L’aurora boreale scorre in un cielo stellato; il Suo logo si disegna da solo e la sua lampadina si accende."
+          },
+          "golden_lake": {
+            "name": "Lago dorato",
+            "description": "Un’alba cinematografica su montagne nebbiose e un lago a specchio, con il benvenuto su una scheda in vetro smerigliato."
+          },
+          "city_morning": {
+            "name": "Mattina in città",
+            "description": "La città si risveglia, la torre Variance si illumina piano dopo piano e la sua insegna con il logo si accende."
+          }
+        },
+        "toast": {
+          "saved_title": "Schermata di benvenuto aggiornata",
+          "saved_message": "Tutti vedranno «{name}» la prima volta che aprono Variance Workplace ogni giorno.",
+          "off_title": "Schermata di benvenuto disattivata",
+          "off_message": "Dopo l’accesso si andrà direttamente all’app.",
+          "error_title": "Non salvato",
+          "error_message": "Impossibile modificare la schermata di benvenuto. Riprovi."
+        }
+      },
       "billing_and_plans": {
         "heading": "Fatturazione e piani",
         "description": "Scegli il tuo piano, gestisci gli abbonamenti e aggiorna facilmente man mano che le tue esigenze crescono.",

@@ -103,6 +103,7 @@ DELETE = {
     ("AccessGrant", "member"),
     ("ProjectJoinRequest", "member"),
     ("Profile", "user"),
+    ("WelcomeScreenView", "member"),  # the day they last saw the welcome screen
 }
 
 # shared work: goes to the new owner

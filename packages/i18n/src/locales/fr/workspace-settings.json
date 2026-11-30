@@ -65,6 +65,46 @@
           }
         }
       },
+      "welcome_screen": {
+        "title": "Écran d’accueil",
+        "heading": "Écran d’accueil",
+        "description": "Choisissez l’accueil animé que chacun voit dans l’espace de travail la première fois qu’il ouvre Variance Workplace dans la journée. Choisissez « Aucun » pour accéder directement à l’application.",
+        "in_use": "Utilisé",
+        "preview": "Aperçu",
+        "preview_named": "Aperçu de {name}",
+        "footnote": "Seuls les administrateurs de l’espace de travail peuvent modifier ce réglage. Chacun le voit une fois par jour, même après une déconnexion puis une reconnexion ou sur un autre appareil.",
+        "none": {
+          "name": "Aucun",
+          "description": "Pas d’écran d’accueil. Après la connexion, chacun accède directement à l’application.",
+          "thumbnail": "Aucune animation"
+        },
+        "designs": {
+          "sunrise": {
+            "name": "Lever de soleil",
+            "description": "Le soleil se lève sur des collines bleues, puis un accueil chaleureux apparaît."
+          },
+          "aurora": {
+            "name": "Aurore boréale",
+            "description": "Des aurores boréales ondulent dans un ciel étoilé ; votre logo se dessine et son ampoule s’allume."
+          },
+          "golden_lake": {
+            "name": "Lac doré",
+            "description": "Un lever de soleil cinématographique sur des montagnes brumeuses et un lac miroir, avec l’accueil sur une carte en verre dépoli."
+          },
+          "city_morning": {
+            "name": "Matin en ville",
+            "description": "La ville s’éveille, la tour Variance s’illumine étage par étage et son enseigne s’allume."
+          }
+        },
+        "toast": {
+          "saved_title": "Écran d’accueil mis à jour",
+          "saved_message": "Tout le monde verra « {name} » la première fois qu’il ouvrira Variance Workplace dans la journée.",
+          "off_title": "Écran d’accueil désactivé",
+          "off_message": "Chacun accédera directement à l’application après s’être connecté.",
+          "error_title": "Non enregistré",
+          "error_message": "Impossible de modifier l’écran d’accueil. Veuillez réessayer."
+        }
+      },
       "billing_and_plans": {
         "heading": "Facturation & Plans",
         "description": "Choisissez votre forfait, gérez vos abonnements et passez facilement à une version supérieure au fur et à mesure que vos besoins évoluent.",

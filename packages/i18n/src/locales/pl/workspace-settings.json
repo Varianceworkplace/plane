@@ -65,6 +65,46 @@
           }
         }
       },
+      "welcome_screen": {
+        "title": "Ekran powitalny",
+        "heading": "Ekran powitalny",
+        "description": "Animowane powitanie, które wszyscy w przestrzeni roboczej zobaczą przy pierwszym otwarciu Variance Workplace danego dnia. Opcja „Brak” prowadzi od razu do aplikacji.",
+        "in_use": "W użyciu",
+        "preview": "Podgląd",
+        "preview_named": "Podgląd: {name}",
+        "footnote": "Zmieniać to mogą tylko administratorzy przestrzeni roboczej. Każdy zobaczy powitanie raz dziennie, nawet po wylogowaniu i ponownym zalogowaniu lub na innym urządzeniu.",
+        "none": {
+          "name": "Brak",
+          "description": "Bez ekranu powitalnego. Po zalogowaniu od razu otwiera się aplikacja.",
+          "thumbnail": "Bez animacji"
+        },
+        "designs": {
+          "sunrise": {
+            "name": "Wschód słońca",
+            "description": "Słońce wschodzi nad niebieskimi wzgórzami, a potem pojawia się ciepłe powitanie."
+          },
+          "aurora": {
+            "name": "Zorza polarna",
+            "description": "Zorza polarna płynie po gwiaździstym niebie, logo rysuje się samo, a jego żarówka się zapala."
+          },
+          "golden_lake": {
+            "name": "Złote jezioro",
+            "description": "Filmowy wschód słońca nad zamglonymi górami i jeziorem gładkim jak lustro, z powitaniem na karcie z matowego szkła."
+          },
+          "city_morning": {
+            "name": "Poranek w mieście",
+            "description": "Miasto budzi się, wieża Variance rozświetla się piętro po piętrze, a jej szyld z logo się zapala."
+          }
+        },
+        "toast": {
+          "saved_title": "Zaktualizowano ekran powitalny",
+          "saved_message": "Wszyscy zobaczą „{name}” przy pierwszym otwarciu Variance Workplace każdego dnia.",
+          "off_title": "Wyłączono ekran powitalny",
+          "off_message": "Po zalogowaniu od razu otworzy się aplikacja.",
+          "error_title": "Nie zapisano",
+          "error_message": "Nie udało się zmienić ekranu powitalnego. Prosimy spróbować ponownie."
+        }
+      },
       "billing_and_plans": {
         "heading": "Rozliczenia i plany",
         "description": "Wybierz plan, zarządzaj subskrypcjami i łatwo dokonaj uaktualnienia w miarę rozwoju Twoich potrzeb.",

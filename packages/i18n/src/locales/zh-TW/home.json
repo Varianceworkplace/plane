@@ -72,6 +72,18 @@
       "trial_ends_in_days": "試用將在{days}天後結束",
       "start_subscription": "開始訂閱",
       "explore_business_features": "探索Business功能"
+    },
+    "welcome_screen": {
+      "greeting": {
+        "morning": "早安，{name}",
+        "afternoon": "午安，{name}",
+        "evening": "晚上好，{name}",
+        "morning_plain": "早安",
+        "afternoon_plain": "午安",
+        "evening_plain": "晚上好"
+      },
+      "headline": "歡迎來到 Variance Workplace！",
+      "tagline": "{date} · 祝您今天一切順利。"
     }
   }
 }

@@ -72,6 +72,18 @@
       "trial_ends_in_days": "Trial ends in {days, plural, one {# day} other {# days}}",
       "start_subscription": "Start subscription",
       "explore_business_features": "Explore Business features"
+    },
+    "welcome_screen": {
+      "greeting": {
+        "morning": "დილა მშვიდობისა, {name}",
+        "afternoon": "შუადღე მშვიდობისა, {name}",
+        "evening": "საღამო მშვიდობისა, {name}",
+        "morning_plain": "დილა მშვიდობისა",
+        "afternoon_plain": "შუადღე მშვიდობისა",
+        "evening_plain": "საღამო მშვიდობისა"
+      },
+      "headline": "მოგესალმებით Variance Workplace-ში!",
+      "tagline": "{date} · გისურვებთ წარმატებულ დღეს."
     }
   }
 }

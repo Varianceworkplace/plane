@@ -34,6 +34,7 @@ from plane.app.permissions import (
 # Module imports
 from plane.app.serializers import WorkSpaceSerializer, WorkspaceThemeSerializer
 from plane.app.views.base import BaseAPIView, BaseViewSet
+from plane.app.views.workspace.welcome_screen import add_welcome_screen_due
 from plane.db.models import (
     Issue,
     IssueActivity,
@@ -153,6 +154,11 @@ class WorkSpaceViewSet(BaseViewSet):
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
+    # PUT replaces the whole workspace (name, slug, role-based access...): workspace admins only, like PATCH
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
+
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def partial_update(self, request, *args, **kwargs):
         return super().partial_update(request, *args, **kwargs)
@@ -207,6 +213,8 @@ class UserWorkSpacesEndpoint(BaseAPIView):
             fields=fields if fields else None,
             many=True,
         ).data
+        # whether the welcome screen plays for this person today, known before the app shows anything
+        add_welcome_screen_due(request.user, workspaces)
 
         return Response(workspaces, status=status.HTTP_200_OK)
 

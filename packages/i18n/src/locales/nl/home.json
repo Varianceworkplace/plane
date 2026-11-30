@@ -72,6 +72,18 @@
       "trial_ends_in_days": "Proefperiode eindigt over {days, plural, one {# dag} other {# dagen}}",
       "start_subscription": "Abonnement starten",
       "explore_business_features": "Business-functies ontdekken"
+    },
+    "welcome_screen": {
+      "greeting": {
+        "morning": "Goedemorgen, {name}",
+        "afternoon": "Goedemiddag, {name}",
+        "evening": "Goedenavond, {name}",
+        "morning_plain": "Goedemorgen",
+        "afternoon_plain": "Goedemiddag",
+        "evening_plain": "Goedenavond"
+      },
+      "headline": "Welkom bij Variance Workplace!",
+      "tagline": "{date} · Maak er een mooie dag van."
     }
   }
 }

@@ -72,6 +72,18 @@
       "trial_ends_in_days": "Skúšobná verzia končí za {days, plural, one {# deň} few {# dni} other {# dní}}",
       "start_subscription": "Začať predplatné",
       "explore_business_features": "Preskúmať funkcie Business"
+    },
+    "welcome_screen": {
+      "greeting": {
+        "morning": "Dobré ráno, {name}",
+        "afternoon": "Dobré popoludnie, {name}",
+        "evening": "Dobrý večer, {name}",
+        "morning_plain": "Dobré ráno",
+        "afternoon_plain": "Dobré popoludnie",
+        "evening_plain": "Dobrý večer"
+      },
+      "headline": "Vitajte vo Variance Workplace!",
+      "tagline": "{date} · Prajeme úspešný deň."
     }
   }
 }

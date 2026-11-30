@@ -13,6 +13,7 @@ import type {
   IWorkspace,
   IWorkspaceSidebarNavigation,
   IWorkspaceUserPropertiesResponse,
+  TWelcomeScreenDesign,
 } from "@plane/types";
 // services
 import { WorkspaceService } from "@/services/workspace.service";
@@ -45,6 +46,8 @@ export interface IWorkspaceRootStore {
   createWorkspace: (data: Partial<IWorkspace>) => Promise<IWorkspace>;
   updateWorkspace: (workspaceSlug: string, data: Partial<IWorkspace>) => Promise<IWorkspace>;
   updateWorkspaceLogo: (workspaceSlug: string, logoURL: string) => void;
+  updateWelcomeScreenDesign: (workspaceSlug: string, design: TWelcomeScreenDesign | null) => Promise<void>;
+  markWelcomeScreenSeen: (workspaceSlug: string) => Promise<void>;
   deleteWorkspace: (workspaceSlug: string) => Promise<void>;
   fetchSidebarNavigationPreferences: (workspaceSlug: string) => Promise<void>;
   updateSidebarPreference: (
@@ -104,6 +107,8 @@ export class BaseWorkspaceRootStore implements IWorkspaceRootStore {
       createWorkspace: action,
       updateWorkspace: action,
       updateWorkspaceLogo: action,
+      updateWelcomeScreenDesign: action,
+      markWelcomeScreenSeen: action,
       deleteWorkspace: action,
       fetchSidebarNavigationPreferences: action,
       updateSidebarPreference: action,
@@ -236,6 +241,39 @@ export class BaseWorkspaceRootStore implements IWorkspaceRootStore {
     runInAction(() => {
       set(this.workspaces[workspaceId], ["logo_url"], logoURL);
     });
+  };
+
+  /**
+   * pick the welcome screen everyone in the workspace sees after signing in (`null` for none)
+   * @param workspaceSlug
+   * @param design
+   */
+  updateWelcomeScreenDesign = async (workspaceSlug: string, design: TWelcomeScreenDesign | null) => {
+    const response = await this.workspaceService.updateWelcomeScreen(workspaceSlug, design);
+    const workspaceId = this.getWorkspaceBySlug(workspaceSlug)?.id;
+    if (!workspaceId) return;
+    runInAction(() => {
+      set(this.workspaces[workspaceId], ["welcome_screen_design"], response?.design ?? "");
+    });
+  };
+
+  /**
+   * the welcome screen has started: not due any more in this app, and the server records today
+   * (a reload, another tab or another device the same day then doesn't play it again)
+   * @param workspaceSlug
+   */
+  markWelcomeScreenSeen = async (workspaceSlug: string) => {
+    const workspaceId = this.getWorkspaceBySlug(workspaceSlug)?.id;
+    if (workspaceId) {
+      runInAction(() => {
+        set(this.workspaces[workspaceId], ["welcome_screen_due"], false);
+      });
+    }
+    try {
+      await this.workspaceService.claimWelcomeScreen(workspaceSlug);
+    } catch {
+      // not recorded: the next visit today may play it again, nothing worse
+    }
   };
 
   /**

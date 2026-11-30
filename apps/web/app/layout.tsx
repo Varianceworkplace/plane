@@ -8,6 +8,7 @@ import { Outlet, redirect } from "react-router";
 // plane imports
 import { cn } from "@plane/utils";
 // local
+import { EarlyWelcomeScreen } from "@/components/welcome-screen/early";
 import { ensureTrailingSlash } from "./compat/next/helper";
 import { AppProvider } from "./provider";
 import type { Route } from "./+types/layout";
@@ -33,6 +34,8 @@ export default function AppShellLayout() {
           <Outlet />
         </main>
       </div>
+      {/* Variance: the welcome screen straight after sign-in, before the workspace has loaded */}
+      <EarlyWelcomeScreen />
     </AppProvider>
   );
 }

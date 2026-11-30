@@ -65,6 +65,46 @@
           }
         }
       },
+      "welcome_screen": {
+        "title": "欢迎屏幕",
+        "heading": "欢迎屏幕",
+        "description": "选择工作区中所有人每天首次打开 Variance Workplace 时看到的动画欢迎屏幕。选择“无”可直接进入应用。",
+        "in_use": "使用中",
+        "preview": "预览",
+        "preview_named": "预览{name}",
+        "footnote": "只有工作区管理员可以更改此设置。每人每天只会看到一次，即使退出后重新登录或使用其他设备也是如此。",
+        "none": {
+          "name": "无",
+          "description": "不显示欢迎屏幕。登录后直接进入应用。",
+          "thumbnail": "无动画"
+        },
+        "designs": {
+          "sunrise": {
+            "name": "日出",
+            "description": "太阳从蓝色山丘后升起，随后出现温暖的欢迎语。"
+          },
+          "aurora": {
+            "name": "极光",
+            "description": "极光在星空中流动，您的徽标逐笔绘出，灯泡随之点亮。"
+          },
+          "golden_lake": {
+            "name": "金色湖泊",
+            "description": "电影般的日出映照在云雾缭绕的群山和镜面般的湖泊上，欢迎语显示在磨砂玻璃卡片上。"
+          },
+          "city_morning": {
+            "name": "城市清晨",
+            "description": "城市苏醒，Variance 大楼逐层亮起，标志招牌随之点亮。"
+          }
+        },
+        "toast": {
+          "saved_title": "欢迎屏幕已更新",
+          "saved_message": "所有人每天首次打开 Variance Workplace 时都会看到“{name}”。",
+          "off_title": "欢迎屏幕已关闭",
+          "off_message": "登录后将直接进入应用。",
+          "error_title": "未保存",
+          "error_message": "无法更改欢迎屏幕，请重试。"
+        }
+      },
       "billing_and_plans": {
         "heading": "账单与计划",
         "description": "选择您的计划、管理订阅，并随着需求增长轻松升级。",

@@ -72,6 +72,18 @@
       "trial_ends_in_days": "Testversion endet in {days, plural, one {# Tag} other {# Tagen}}",
       "start_subscription": "Abonnement starten",
       "explore_business_features": "Business-Funktionen entdecken"
+    },
+    "welcome_screen": {
+      "greeting": {
+        "morning": "Guten Morgen, {name}",
+        "afternoon": "Guten Tag, {name}",
+        "evening": "Guten Abend, {name}",
+        "morning_plain": "Guten Morgen",
+        "afternoon_plain": "Guten Tag",
+        "evening_plain": "Guten Abend"
+      },
+      "headline": "Willkommen bei Variance Workplace!",
+      "tagline": "{date} · Auf einen erfolgreichen Tag."
     }
   }
 }

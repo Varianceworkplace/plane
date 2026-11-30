@@ -7,6 +7,7 @@ from django.contrib.auth import login
 from django.conf import settings
 
 # Module imports
+from plane.utils.exception_logger import log_exception
 from plane.utils.host import base_host
 from plane.utils.ip_address import get_client_ip
 
@@ -25,4 +26,13 @@ def user_login(request, user, is_app=False, is_admin=False, is_space=False):
     }
     request.session["device_info"] = device_info
     request.session.save()
+
+    # Variance: whether the welcome screen plays on landing, for the redirect (WelcomeScreenHintMiddleware)
+    if is_app:
+        try:
+            from plane.app.views.workspace.welcome_screen import welcome_screen_hint
+
+            request.welcome_screen_hint = welcome_screen_hint(user)
+        except Exception as e:  # the welcome must never stand in the way of signing in
+            log_exception(e)
     return

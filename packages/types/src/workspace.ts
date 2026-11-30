@@ -34,7 +34,25 @@ export interface IWorkspace {
   total_projects?: number;
   role: number;
   timezone: string;
+  /** The welcome screen everyone sees after signing in; "" means none. Changed only through the welcome-screen API. */
+  readonly welcome_screen_design?: TWelcomeScreenDesign | "";
+  /** Only in the person's workspace list: the welcome screen plays for them now (first visit of their day). */
+  readonly welcome_screen_due?: boolean;
 }
+
+/** The animated welcome screens a workspace admin can pick (Settings › Welcome screen). */
+export type TWelcomeScreenDesign = "sunrise" | "aurora" | "golden-lake" | "city-morning";
+
+/** Asked when the app opens: `show` only for the person's first visit of the day (the server records it). */
+export type TWelcomeScreenClaim = {
+  design: TWelcomeScreenDesign | null;
+  show: boolean;
+};
+
+export type TWorkspaceWelcomeScreen = {
+  design: TWelcomeScreenDesign | null;
+  designs: { key: TWelcomeScreenDesign; label: string }[];
+};
 
 export interface IWorkspaceLite {
   readonly id: string;

@@ -65,6 +65,46 @@
           }
         }
       },
+      "welcome_screen": {
+        "title": "歡迎畫面",
+        "heading": "歡迎畫面",
+        "description": "選擇工作區中所有人每天首次開啟 Variance Workplace 時看到的動畫歡迎畫面。選擇「無」即可直接進入應用程式。",
+        "in_use": "使用中",
+        "preview": "預覽",
+        "preview_named": "預覽{name}",
+        "footnote": "只有工作區管理員可以變更此設定。每人每天只會看到一次，即使登出後重新登入或使用其他裝置也是如此。",
+        "none": {
+          "name": "無",
+          "description": "不顯示歡迎畫面。登入後直接進入應用程式。",
+          "thumbnail": "無動畫"
+        },
+        "designs": {
+          "sunrise": {
+            "name": "日出",
+            "description": "太陽從藍色山丘後升起，隨後出現溫暖的歡迎語。"
+          },
+          "aurora": {
+            "name": "極光",
+            "description": "極光在星空中流動，您的標誌逐筆繪出，燈泡隨之點亮。"
+          },
+          "golden_lake": {
+            "name": "金色湖泊",
+            "description": "電影般的日出映照在雲霧繚繞的群山與鏡面般的湖泊上，歡迎語顯示在霧面玻璃卡片上。"
+          },
+          "city_morning": {
+            "name": "城市清晨",
+            "description": "城市甦醒，Variance 大樓逐層亮起，標誌招牌隨之點亮。"
+          }
+        },
+        "toast": {
+          "saved_title": "歡迎畫面已更新",
+          "saved_message": "所有人每天首次開啟 Variance Workplace 時都會看到「{name}」。",
+          "off_title": "歡迎畫面已關閉",
+          "off_message": "登入後將直接進入應用程式。",
+          "error_title": "未儲存",
+          "error_message": "無法變更歡迎畫面，請再試一次。"
+        }
+      },
       "billing_and_plans": {
         "heading": "計費與方案",
         "description": "選擇您的方案、管理訂閱，並在需求增加時輕鬆升級。",

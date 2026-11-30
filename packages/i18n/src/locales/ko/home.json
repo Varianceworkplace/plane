@@ -72,6 +72,18 @@
       "trial_ends_in_days": "체험판 종료까지 {days}일 남음",
       "start_subscription": "구독 시작",
       "explore_business_features": "Business 기능 살펴보기"
+    },
+    "welcome_screen": {
+      "greeting": {
+        "morning": "좋은 아침입니다, {name}님",
+        "afternoon": "좋은 오후입니다, {name}님",
+        "evening": "좋은 저녁입니다, {name}님",
+        "morning_plain": "좋은 아침입니다",
+        "afternoon_plain": "좋은 오후입니다",
+        "evening_plain": "좋은 저녁입니다"
+      },
+      "headline": "Variance Workplace에 오신 것을 환영합니다!",
+      "tagline": "{date} · 오늘도 좋은 하루 보내세요."
     }
   }
 }
