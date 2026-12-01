@@ -13,6 +13,8 @@ export type TSticky = {
   description?: object | undefined;
   description_html?: string | undefined;
   id: string;
+  /** pinned stickies stay at the top of the list */
+  is_pinned?: boolean;
   logo_props: TLogoProps | undefined;
   name?: string;
   sort_order: number | undefined;

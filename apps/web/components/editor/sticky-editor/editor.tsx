@@ -40,6 +40,14 @@ interface StickyEditorWrapperProps extends Omit<
   parentClassName?: string;
   handleColorChange: (data: Partial<TSticky>) => Promise<void>;
   handleDelete: () => void;
+  currentColor?: string | null;
+  isPinned?: boolean;
+  handleTogglePin?: () => void;
+  handleConvertToTask?: () => void;
+}
+
+function isMutableRefObject<T>(value: React.ForwardedRef<T>): value is React.MutableRefObject<T | null> {
+  return !!value && typeof value === "object" && "current" in value;
 }
 
 export const StickyEditor = React.forwardRef(function StickyEditor(
@@ -53,6 +61,10 @@ export const StickyEditor = React.forwardRef(function StickyEditor(
     projectId,
     handleDelete,
     handleColorChange,
+    currentColor,
+    isPinned,
+    handleTogglePin,
+    handleConvertToTask,
     showToolbarInitially = true,
     showToolbar = true,
     parentClassName = "",
@@ -74,9 +86,6 @@ export const StickyEditor = React.forwardRef(function StickyEditor(
   });
   // editor config
   const { getEditorFileHandlers } = useEditorConfig();
-  function isMutableRefObject<T>(ref: React.ForwardedRef<T>): ref is React.MutableRefObject<T | null> {
-    return !!ref && typeof ref === "object" && "current" in ref;
-  }
   // derived values
   const editorRef = isMutableRefObject<EditorRefApi>(ref) ? ref.current : null;
 
@@ -108,8 +117,8 @@ export const StickyEditor = React.forwardRef(function StickyEditor(
       />
       {showToolbar && (
         <div
-          className={cn("h-[60px] origin-top px-4 transition-all duration-300 ease-out", {
-            "max-h-[60px] scale-y-100 opacity-100": isFocused,
+          className={cn("h-[52px] origin-top px-3 transition-all duration-300 ease-out", {
+            "max-h-[52px] scale-y-100 opacity-100": isFocused,
             "invisible max-h-0 scale-y-0 opacity-0": !isFocused,
           })}
         >
@@ -124,6 +133,10 @@ export const StickyEditor = React.forwardRef(function StickyEditor(
             }}
             handleDelete={handleDelete}
             handleColorChange={handleColorChange}
+            currentColor={currentColor}
+            isPinned={isPinned}
+            handleTogglePin={handleTogglePin}
+            handleConvertToTask={handleConvertToTask}
             editorRef={editorRef}
           />
         </div>

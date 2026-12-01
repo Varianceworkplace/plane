@@ -17,6 +17,8 @@ export interface IStickyStore {
   workspaceStickies: Record<string, string[]>; // workspaceId -> stickyIds
   stickies: Record<string, TSticky>; // stickyId -> sticky
   searchQuery: string;
+  /** background colours the Stickies page is filtered by (empty: all) */
+  colorFilter: string[];
   activeStickyId: string | undefined;
   recentStickyId: string | undefined;
   showAddNewSticky: boolean;
@@ -26,6 +28,7 @@ export interface IStickyStore {
   // actions
   toggleShowNewSticky: (value: boolean) => void;
   updateSearchQuery: (query: string) => void;
+  updateColorFilter: (colors: string[]) => void;
   fetchWorkspaceStickies: (workspaceSlug: string) => void;
   createSticky: (workspaceSlug: string, sticky: Partial<TSticky>) => Promise<void>;
   updateSticky: (workspaceSlug: string, id: string, updates: Partial<TSticky>) => Promise<void>;
@@ -48,6 +51,7 @@ export class StickyStore implements IStickyStore {
   stickies: Record<string, TSticky> = {};
   recentStickyId: string | undefined = undefined;
   searchQuery = "";
+  colorFilter: string[] = [];
   activeStickyId: string | undefined = undefined;
   showAddNewSticky = false;
   paginationInfo: TPaginationInfo | undefined = undefined;
@@ -66,8 +70,10 @@ export class StickyStore implements IStickyStore {
       workspaceStickies: observable,
       stickies: observable,
       searchQuery: observable,
+      colorFilter: observable,
       // actions
       updateSearchQuery: action,
+      updateColorFilter: action,
       updateSticky: action,
       deleteSticky: action,
       fetchNextWorkspaceStickies: action,
@@ -81,11 +87,12 @@ export class StickyStore implements IStickyStore {
     this.stickyService = new StickyService();
   }
 
+  // pinned stickies first, then the person's own order (as the API lists them)
   getWorkspaceStickyIds = computedFn((workspaceSlug: string) =>
     orderBy(
-      (this.workspaceStickies[workspaceSlug] || []).map((stickyId) => this.stickies[stickyId]),
-      ["sort_order"],
-      ["desc"]
+      (this.workspaceStickies[workspaceSlug] || []).map((stickyId) => this.stickies[stickyId]).filter(Boolean),
+      [(sticky) => (sticky.is_pinned ? 1 : 0), "sort_order"],
+      ["desc", "desc"]
     ).map((sticky) => sticky.id)
   );
 
@@ -95,6 +102,10 @@ export class StickyStore implements IStickyStore {
 
   updateSearchQuery = (query: string) => {
     this.searchQuery = query;
+  };
+
+  updateColorFilter = (colors: string[]) => {
+    this.colorFilter = colors;
   };
 
   updateActiveStickyId = (id: string | undefined) => {
@@ -117,7 +128,9 @@ export class StickyStore implements IStickyStore {
       const response = await this.stickyService.getStickies(
         workspaceSlug,
         this.paginationInfo.next_cursor,
-        this.searchQuery
+        this.searchQuery,
+        undefined,
+        this.colorFilter
       );
 
       runInAction(() => {
@@ -154,7 +167,9 @@ export class StickyStore implements IStickyStore {
       const response = await this.stickyService.getStickies(
         workspaceSlug,
         `${STICKIES_PER_PAGE}:0:0`,
-        this.searchQuery
+        this.searchQuery,
+        undefined,
+        this.colorFilter
       );
 
       runInAction(() => {
@@ -199,6 +214,8 @@ export class StickyStore implements IStickyStore {
           const currentStickyKey = key as keyof TSticky;
           set(this.stickies[id], key, updates[currentStickyKey] || undefined);
         });
+        // the server stamps the change too; show "Updated just now" without waiting for a reload
+        set(this.stickies[id], "updated_at", new Date().toISOString());
       });
       this.recentStickyId = id;
       await this.stickyService.updateSticky(workspaceSlug, id, updates);
@@ -233,18 +250,23 @@ export class StickyStore implements IStickyStore {
     edge: InstructionType
   ) => {
     const previousSortOrder = this.stickies[stickyId].sort_order;
+    const previousPinned = this.stickies[stickyId].is_pinned;
     try {
       let resultSequence = 10000;
-      const workspaceStickies = this.workspaceStickies[workspaceSlug] || [];
-      const stickies = workspaceStickies.map((id) => this.stickies[id]);
-      const sortedStickies = orderBy(stickies, "sort_order", "desc").map((sticky) => sticky.id);
+      // the order on screen: pinned first, then sort order
+      const sortedStickies = this.getWorkspaceStickyIds(workspaceSlug);
       const destinationSequence = this.stickies[destinationId]?.sort_order || undefined;
+      // dropped among pinned stickies it becomes pinned, among the others unpinned
+      const isPinned = !!this.stickies[destinationId]?.is_pinned;
 
       if (destinationSequence) {
         const destinationIndex = sortedStickies.findIndex((id) => id === destinationId);
 
         if (edge === "reorder-above") {
-          const prevSequence = this.stickies[sortedStickies[destinationIndex - 1]]?.sort_order || undefined;
+          // the sticky above, if it's in the same group (pinned or not)
+          const prevId = sortedStickies[destinationIndex - 1];
+          const prevSequence =
+            prevId && !!this.stickies[prevId]?.is_pinned === isPinned ? this.stickies[prevId]?.sort_order : undefined;
           if (prevSequence) {
             resultSequence = (destinationSequence + prevSequence) / 2;
           } else {
@@ -260,16 +282,19 @@ export class StickyStore implements IStickyStore {
         this.stickies[stickyId] = {
           ...this.stickies[stickyId],
           sort_order: resultSequence,
+          is_pinned: isPinned,
         };
       });
 
       await this.stickyService.updateSticky(workspaceSlug, stickyId, {
         sort_order: resultSequence,
+        is_pinned: isPinned,
       });
     } catch (error) {
       console.error("Failed to move sticky");
       runInAction(() => {
         this.stickies[stickyId].sort_order = previousSortOrder;
+        this.stickies[stickyId].is_pinned = previousPinned;
       });
       throw error;
     }

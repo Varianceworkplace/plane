@@ -27,13 +27,16 @@ export class StickyService extends APIService {
     workspaceSlug: string,
     cursor: string,
     query?: string,
-    per_page?: number
+    per_page?: number,
+    colors?: string[]
   ): Promise<{ results: TSticky[]; total_pages: number }> {
     return this.get(`/api/workspaces/${workspaceSlug}/stickies/`, {
       params: {
         cursor,
         per_page: per_page || STICKIES_PER_PAGE,
         query,
+        // only stickies with these background colours
+        background_color: colors?.length ? colors.join(",") : undefined,
       },
     })
       .then((res) => res?.data)

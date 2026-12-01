@@ -27,10 +27,22 @@ type TProps = {
   showToolbar?: boolean;
   handleChange: (data: Partial<TSticky>) => Promise<void>;
   handleDelete: () => void;
+  handleTogglePin?: () => void;
+  handleConvertToTask?: () => void;
 };
 
 export function StickyInput(props: TProps) {
-  const { stickyData, workspaceSlug, handleUpdate, stickyId, handleDelete, handleChange, showToolbar } = props;
+  const {
+    stickyData,
+    workspaceSlug,
+    handleUpdate,
+    stickyId,
+    handleDelete,
+    handleChange,
+    showToolbar,
+    handleTogglePin,
+    handleConvertToTask,
+  } = props;
   // refs
   const editorRef = useRef<EditorRefApi>(null);
   // navigation
@@ -86,7 +98,7 @@ export function StickyInput(props: TProps) {
               return "Click to type here";
             }}
             containerClassName={cn(
-              "vertical-scrollbar scrollbar-sm max-h-[540px] min-h-[256px] w-full overflow-y-scroll p-4 text-14",
+              "vertical-scrollbar scrollbar-sm max-h-[540px] min-h-[220px] w-full overflow-y-scroll px-4 pt-1 pb-3 text-14",
               {
                 "max-h-[588px]": isStickiesPage,
               }
@@ -97,6 +109,10 @@ export function StickyInput(props: TProps) {
             parentClassName="border-none p-0"
             handleDelete={handleDelete}
             handleColorChange={handleChange}
+            currentColor={stickyData?.background_color}
+            isPinned={!!stickyData?.is_pinned}
+            handleTogglePin={handleTogglePin}
+            handleConvertToTask={handleConvertToTask}
             ref={editorRef}
           />
         )}

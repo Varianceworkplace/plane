@@ -36,6 +36,8 @@ export type EmojiPickerProps = {
   side?: Side;
   align?: Align;
   showEmojiTab?: boolean;
+  /** false shows emojis only (no Icon tab), e.g. for putting an emoji into text */
+  showIconTab?: boolean;
 };
 
 export function EmojiPicker(props: EmojiPickerProps) {
@@ -57,6 +59,7 @@ export function EmojiPicker(props: EmojiPickerProps) {
     side = "bottom",
     align = "start",
     showEmojiTab = true,
+    showIconTab = true,
   } = props;
   // plane hooks
   const { t } = useTranslation();
@@ -120,21 +123,23 @@ export function EmojiPicker(props: EmojiPickerProps) {
               ),
             }
           : null,
-        {
-          key: "icon",
-          label: "Icon",
-          content: (
-            <IconRoot
-              defaultColor={defaultIconColor}
-              onChange={handleIconChange}
-              searchPlaceholder={resolvedSearchPlaceholder}
-              searchDisabled={searchDisabled}
-              iconType={iconType}
-              searchQuery={searchQuery}
-              onSearchQueryChange={setSearchQuery}
-            />
-          ),
-        },
+        showIconTab || !showEmojiTab
+          ? {
+              key: "icon",
+              label: "Icon",
+              content: (
+                <IconRoot
+                  defaultColor={defaultIconColor}
+                  onChange={handleIconChange}
+                  searchPlaceholder={resolvedSearchPlaceholder}
+                  searchDisabled={searchDisabled}
+                  iconType={iconType}
+                  searchQuery={searchQuery}
+                  onSearchQueryChange={setSearchQuery}
+                />
+              ),
+            }
+          : null,
       ].filter((tab): tab is NonNullable<typeof tab> => !!tab),
     [
       defaultIconColor,
@@ -145,6 +150,7 @@ export function EmojiPicker(props: EmojiPickerProps) {
       handleEmojiChange,
       handleIconChange,
       showEmojiTab,
+      showIconTab,
     ]
   );
 
@@ -177,7 +183,11 @@ export function EmojiPicker(props: EmojiPickerProps) {
         }}
       >
         <div className={cn("flex min-h-0 flex-col", dropdownClassName)}>
-          <Tabs variant="contained" stretch="full" defaultValue={showEmojiTab ? defaultOpen : "icon"}>
+          <Tabs
+            variant="contained"
+            stretch="full"
+            defaultValue={!showEmojiTab ? "icon" : showIconTab ? defaultOpen : "emoji"}
+          >
             {tabs.length > 1 && (
               <TabsList>
                 {tabs.map((tab) => (

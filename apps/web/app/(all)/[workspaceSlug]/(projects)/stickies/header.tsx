@@ -13,6 +13,7 @@ import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { Header } from "@plane/blocks/layout";
 // components
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
+import { StickyColorFilter } from "@/components/stickies/modal/color-filter";
 import { StickySearch } from "@/components/stickies/modal/search";
 import { useStickyOperations } from "@/components/stickies/sticky/use-operations";
 // hooks
@@ -44,6 +45,7 @@ export const WorkspaceStickyHeader = observer(function WorkspaceStickyHeader() {
 
         <Header.RightItem>
           <StickySearch />
+          <StickyColorFilter />
           <Button
             variant="primary"
             size="md"
