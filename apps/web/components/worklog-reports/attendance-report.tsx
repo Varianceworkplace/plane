@@ -14,7 +14,7 @@ import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { Loader } from "@plane/blocks/skeleton";
 import { cn } from "@plane/utils";
 // components
-import { formatWorklogDuration, getWorklogUserName } from "@/components/worklogs/helpers";
+import { formatWorklogDuration, getPersonFullName } from "@/components/worklogs/helpers";
 // local imports
 import {
   fromReportDate,
@@ -150,7 +150,7 @@ export const AttendanceReport = observer(function AttendanceReport({ workspaceSl
     return (attendance?.employees ?? []).filter(
       (employee) =>
         !query ||
-        `${getWorklogUserName(employee)} ${employee.email} ${employee.display_name}`.toLowerCase().includes(query)
+        `${getPersonFullName(employee)} ${employee.email} ${employee.display_name}`.toLowerCase().includes(query)
     );
   }, [attendance, search]);
   const totals = attendance?.totals;
@@ -158,7 +158,7 @@ export const AttendanceReport = observer(function AttendanceReport({ workspaceSl
 
   const openDay = (employee: TAttendanceEmployee, date: string) =>
     setSelection({
-      user: { id: employee.id, name: getWorklogUserName(employee) },
+      user: { id: employee.id, name: getPersonFullName(employee) },
       range: { from_date: date, to_date: date },
     });
 
@@ -182,7 +182,7 @@ export const AttendanceReport = observer(function AttendanceReport({ workspaceSl
         { label: "Avg / day", align: "right", flex: 1.2 },
       ],
       rows: attendance.employees.map((employee) => [
-        getWorklogUserName(employee),
+        getPersonFullName(employee),
         employee.summary.present,
         employee.summary.absent,
         employee.summary.week_off,
@@ -200,7 +200,7 @@ export const AttendanceReport = observer(function AttendanceReport({ workspaceSl
         { label: "Week", align: "right" as const, flex: 1.2 },
       ],
       rows: attendance.employees.map((employee) => [
-        getWorklogUserName(employee),
+        getPersonFullName(employee),
         ...week.map((day) => attendanceCellText(employee.days[day.date])),
         formatWorklogDuration(week.reduce((sum, day) => sum + employee.days[day.date].minutes, 0)),
       ]),
@@ -410,7 +410,7 @@ export const AttendanceReport = observer(function AttendanceReport({ workspaceSl
                                 <button
                                   type="button"
                                   className="hover:underline"
-                                  aria-label={`${getWorklogUserName(employee)}, ${label}`}
+                                  aria-label={`${getPersonFullName(employee)}, ${label}`}
                                   onClick={() => openDay(employee, day.date)}
                                 >
                                   {text}

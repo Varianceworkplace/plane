@@ -11,7 +11,7 @@ import { STATE_GROUPS } from "@plane/constants";
 import { Loader } from "@plane/blocks/skeleton";
 import { cn } from "@plane/utils";
 // components
-import { formatWorklogDuration, getWorklogUserName } from "@/components/worklogs/helpers";
+import { formatWorklogDuration, getPersonFullName } from "@/components/worklogs/helpers";
 // local imports
 import type { TChartRow, TReportChart } from "./analytics-charts";
 import { ReportChartGrid, shortLabel } from "./analytics-charts";
@@ -76,8 +76,8 @@ const employeeHourRows = (analytics: TWorklogAnalytics): TChartRow[] =>
     .slice(0, MAX_ROWS)
     .map((person) => ({
       key: person.id,
-      name: shortLabel(getWorklogUserName(person)),
-      title: getWorklogUserName(person),
+      name: shortLabel(getPersonFullName(person)),
+      title: getPersonFullName(person),
       worked: toHours(person.worked_duration),
     }));
 

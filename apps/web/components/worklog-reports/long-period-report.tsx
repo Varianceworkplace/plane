@@ -16,7 +16,7 @@ import { STATE_GROUPS } from "@plane/constants";
 import { Loader } from "@plane/blocks/skeleton";
 import { cn } from "@plane/utils";
 // components
-import { formatWorklogDuration, getWorklogUserName, pad } from "@/components/worklogs/helpers";
+import { formatWorklogDuration, getPersonFullName, pad } from "@/components/worklogs/helpers";
 // local imports
 import type { TChartRow, TReportChart } from "./analytics-charts";
 import { ReportChartGrid, shortLabel } from "./analytics-charts";
@@ -136,7 +136,7 @@ export const monthlyCharts = (analytics: TWorklogAnalytics): TReportChart[] => {
   const people = expectedRows(
     analytics.employees.map((person) => ({
       id: person.id,
-      name: getWorklogUserName(person),
+      name: getPersonFullName(person),
       expected: person.expected_duration,
       worked: person.worked_duration,
     }))

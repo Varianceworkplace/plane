@@ -11,7 +11,7 @@ import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { Loader } from "@plane/blocks/skeleton";
 import { cn } from "@plane/utils";
 // components
-import { formatWorklogDuration, getWorklogUserName } from "@/components/worklogs/helpers";
+import { formatWorklogDuration, getPersonFullName } from "@/components/worklogs/helpers";
 // local imports
 import {
   EMPTY_WORKLOG_REPORT_FILTERS,
@@ -68,7 +68,7 @@ function ProjectWiseReport({ summary, filters, onFiltersChange, onSelect }: Repo
       const user = summary.users.find((u) => u.id === userId);
       if (user)
         onSelect({
-          user: { id: user.id, name: getWorklogUserName(user) },
+          user: { id: user.id, name: getPersonFullName(user) },
           project: project ? { id: project.id, name: project.name } : undefined,
         });
     },
@@ -209,7 +209,7 @@ function UserWiseReport({ summary, onSelect }: ReportBodyProps) {
       const project = projectId ? summary.projects.find((p) => p.id === projectId) : undefined;
       if (user)
         onSelect({
-          user: { id: user.id, name: getWorklogUserName(user) },
+          user: { id: user.id, name: getPersonFullName(user) },
           project: project ? { id: project.id, name: project.name } : undefined,
         });
     },
@@ -268,7 +268,7 @@ function UserWiseReport({ summary, onSelect }: ReportBodyProps) {
                               type="button"
                               className="hover:underline"
                               onClick={() => select(user.id, p.id)}
-                              aria-label={`${getWorklogUserName(user)} in ${p.name}`}
+                              aria-label={`${getPersonFullName(user)} in ${p.name}`}
                             >
                               {formatWorklogDuration(minutes)}
                             </button>
@@ -316,8 +316,8 @@ const summaryPdfParts = (
     const rows: TChartRow[] = project
       ? summary.users.map((user) => ({
           key: user.id,
-          name: shortLabel(getWorklogUserName(user)),
-          title: getWorklogUserName(user),
+          name: shortLabel(getPersonFullName(user)),
+          title: getPersonFullName(user),
           hours: hours(user.projects.find((p) => p.id === project.id)?.total_duration ?? 0),
         }))
       : summary.projects.map((p) => ({
@@ -360,8 +360,8 @@ const summaryPdfParts = (
   const rows = summary.users.map<TChartRow>((user) => {
     const row: TChartRow = {
       key: user.id,
-      name: shortLabel(getWorklogUserName(user)),
-      title: getWorklogUserName(user),
+      name: shortLabel(getPersonFullName(user)),
+      title: getPersonFullName(user),
     };
     for (const p of user.projects) row[p.id] = hours(p.total_duration);
     return row;
@@ -388,7 +388,7 @@ const summaryPdfParts = (
         { label: "Share", align: "right" },
       ],
       rows: summary.users.map((user) => [
-        getWorklogUserName(user),
+        getPersonFullName(user),
         user.projects.length,
         user.worklog_count,
         formatWorklogDuration(user.total_duration),

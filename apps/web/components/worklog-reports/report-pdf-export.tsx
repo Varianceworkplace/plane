@@ -9,7 +9,7 @@ import { setToast } from "@plane/blocks/toast";
 import { STATE_GROUPS } from "@plane/constants";
 import { renderFormattedDate } from "@plane/utils";
 // components
-import { formatWorklogDuration, getWorklogUserName } from "@/components/worklogs/helpers";
+import { formatWorklogDuration, getPersonFullName } from "@/components/worklogs/helpers";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
@@ -87,7 +87,7 @@ export const useReportPdfExport = (workspaceSlug: string, filters: TWorklogRepor
         "Users",
         filters.logged_by.map((id) => {
           const member = getWorkspaceMemberDetails(id)?.member;
-          return member ? getWorklogUserName(member) : undefined;
+          return member ? getPersonFullName(member) : undefined;
         })
       ),
       ...named("Departments", pick(filters.team, options?.departments)),
@@ -118,7 +118,7 @@ export const useReportPdfExport = (workspaceSlug: string, filters: TWorklogRepor
           columns: RECORD_COLUMNS,
           rows: detail.results.map((entry) => [
             (entry.work_date && renderFormattedDate(entry.work_date)) || "",
-            wrapAtDots(getWorklogUserName(entry.logged_by)),
+            wrapAtDots(getPersonFullName(entry.logged_by)),
             entry.project.identifier,
             `${entry.project.identifier}-${entry.issue.sequence_id} ${entry.issue.name}`,
             entry.state?.name ?? "",

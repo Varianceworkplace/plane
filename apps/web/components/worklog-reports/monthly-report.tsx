@@ -14,7 +14,7 @@ import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { Loader } from "@plane/blocks/skeleton";
 import { cn } from "@plane/utils";
 // components
-import { formatWorklogDuration, getWorklogUserName } from "@/components/worklogs/helpers";
+import { formatWorklogDuration, getPersonFullName } from "@/components/worklogs/helpers";
 // local imports
 import {
   formatReportMonth,
@@ -137,7 +137,7 @@ export const MonthlyWorklogReport = observer(function MonthlyWorklogReport({ wor
 
   const months = useMemo(() => monthly?.months ?? [], [monthly]);
   const series = useMemo(
-    () => (monthly?.users ?? []).map((user) => ({ key: user.id, label: getWorklogUserName(user) })),
+    () => (monthly?.users ?? []).map((user) => ({ key: user.id, label: getPersonFullName(user) })),
     [monthly]
   );
   const chartData = useMemo(
@@ -162,7 +162,7 @@ export const MonthlyWorklogReport = observer(function MonthlyWorklogReport({ wor
     issue?: { id: string; name: string }
   ) =>
     setSelection({
-      user: { id: user.id, name: getWorklogUserName(user) },
+      user: { id: user.id, name: getPersonFullName(user) },
       project: project ? { id: project.id, name: project.name } : undefined,
       issue,
       range: month ? getMonthRange(month, filters) : undefined,
@@ -211,7 +211,7 @@ export const MonthlyWorklogReport = observer(function MonthlyWorklogReport({ wor
           ],
           rows: [
             ...monthly.users.map((user) => [
-              getWorklogUserName(user),
+              getPersonFullName(user),
               ...months.map((month) => formatWorklogDuration(user.months[month] ?? 0)),
               formatWorklogDuration(user.total_duration),
             ]),
@@ -330,7 +330,7 @@ export const MonthlyWorklogReport = observer(function MonthlyWorklogReport({ wor
                             <span className="flex min-w-0 items-center gap-1.5">
                               <Toggle
                                 open={userOpen}
-                                label={`${userOpen ? "Hide" : "Show"} ${getWorklogUserName(user)}'s projects`}
+                                label={`${userOpen ? "Hide" : "Show"} ${getPersonFullName(user)}'s projects`}
                                 onClick={() => setCollapsedUsers((set) => toggle(set, user.id))}
                               />
                               <UserCell user={user} />

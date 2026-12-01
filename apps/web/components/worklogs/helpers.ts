@@ -48,6 +48,10 @@ export const formatWorklogSpan = (startedAt: string, endedAt: string): string =>
 export const getWorklogUserName = (user: { display_name: string; first_name?: string; last_name?: string }) =>
   user.display_name || `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim();
 
+/** "First Last" (the username when the profile has no name): how Reports show people. */
+export const getPersonFullName = (user: { display_name: string; first_name?: string; last_name?: string }) =>
+  `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim() || user.display_name;
+
 export const issueWorklogsKey = (issueId: string) => `ISSUE_WORKLOGS_${issueId}`;
 
 export const issueTimeEstimateKey = (issueId: string) => `ISSUE_TIME_ESTIMATE_${issueId}`;
