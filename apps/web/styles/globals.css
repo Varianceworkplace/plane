@@ -38,6 +38,29 @@
   --sticky-sand-background: #463a2b;
 }
 
+/* sticky text colours: the editor's eight, tuned per theme so coloured text reads clearly on every sticky
+ * background (at least 4.5:1). Scoped to stickies; elsewhere the editor keeps its own colours. */
+.variance-sticky {
+  --editor-colors-gray-text: #3f4146;
+  --editor-colors-peach-text: #ad2624;
+  --editor-colors-pink-text: #a91f4f;
+  --editor-colors-orange-text: #8c4606;
+  --editor-colors-green-text: #06623d;
+  --editor-colors-light-blue-text: #08627c;
+  --editor-colors-dark-blue-text: #1b4fb5;
+  --editor-colors-purple-text: #5b2fc4;
+}
+[data-theme*="dark"] .variance-sticky {
+  --editor-colors-gray-text: #c2c5cc;
+  --editor-colors-peach-text: #ff9a98;
+  --editor-colors-pink-text: #ff98b9;
+  --editor-colors-orange-text: #ffb877;
+  --editor-colors-green-text: #5ee3ab;
+  --editor-colors-light-blue-text: #7fdcf5;
+  --editor-colors-dark-blue-text: #9dbdff;
+  --editor-colors-purple-text: #c5adff;
+}
+
 /* stickies: a new one pops in */
 @keyframes sticky-pop-in {
   0% {

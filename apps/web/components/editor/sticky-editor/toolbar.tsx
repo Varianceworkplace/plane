@@ -99,15 +99,16 @@ export function StickyEditorToolbar(props: Props) {
           <ColorPalette
             current={currentColor}
             handleUpdate={handleColorChange}
+            editorRef={editorRef}
             onPicked={() => setShowColorPalette(false)}
           />
         )}
-        <Tooltip label="Background colour">
+        <Tooltip label="Colours">
           <button
             type="button"
             onClick={() => setShowColorPalette(!showColorPalette)}
             className={ICON_BUTTON}
-            aria-label="Background colour"
+            aria-label="Background and text colour"
             aria-expanded={showColorPalette}
           >
             <PaletteOutline className="size-4" />

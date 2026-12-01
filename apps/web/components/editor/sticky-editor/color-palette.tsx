@@ -4,8 +4,11 @@
  * See the LICENSE file for details.
  */
 
+import { useState } from "react";
 import { Check } from "lucide-react";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
+import { COLORS_LIST } from "@plane/editor";
+import type { EditorRefApi } from "@plane/editor";
 import type { TSticky } from "@plane/types";
 import { cn } from "@plane/utils";
 
@@ -80,14 +83,68 @@ export function StickyColorSwatches(props: TSwatchesProps) {
   );
 }
 
+/**
+ * Text colours: the editor's eight. Inside a sticky they're tuned per theme so they read clearly on every sticky
+ * background (.variance-sticky in styles/globals.css).
+ */
+export const STICKY_TEXT_COLORS = COLORS_LIST.map(({ key, label, textColor }) => ({ key, label, textColor }));
+
+type TTextColorsProps = {
+  editorRef: EditorRefApi | null;
+  /** the sticky's background, so each swatch shows how the text will look */
+  background: string;
+  onPicked?: () => void;
+};
+
+/** Colours the selected text (or what's typed next); Default takes the colour off. */
+export function StickyTextColors(props: TTextColorsProps) {
+  const { editorRef, background, onPicked } = props;
+  const [active] = useState<string | undefined>(
+    () =>
+      STICKY_TEXT_COLORS.find((color) => editorRef?.isMenuItemActive({ itemKey: "text-color", color: color.key }))?.key
+  );
+  const apply = (key: string | undefined) => {
+    editorRef?.executeMenuItemCommand({ itemKey: "text-color", color: key });
+    onPicked?.();
+  };
+  const options = [{ key: undefined, label: "Default", textColor: undefined }, ...STICKY_TEXT_COLORS];
+
+  return (
+    <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="Text colour">
+      {options.map((color) => {
+        const isSelected = color.key === active;
+        return (
+          <Tooltip key={color.key ?? "default"} label={color.label}>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
+              aria-label={`Text colour: ${color.label}`}
+              onClick={() => apply(color.key)}
+              className={cn(
+                "grid size-6 place-items-center rounded-md border border-strong text-13 leading-none font-bold text-primary transition-transform duration-150 hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
+                { "ring-2 ring-accent-strong": isSelected }
+              )}
+              style={{ backgroundColor: background, color: color.textColor }}
+            >
+              A
+            </button>
+          </Tooltip>
+        );
+      })}
+    </div>
+  );
+}
+
 type TProps = {
   current: string | null | undefined;
   handleUpdate: (data: Partial<TSticky>) => Promise<void>;
+  editorRef?: EditorRefApi | null;
   onPicked?: () => void;
 };
 
 export function ColorPalette(props: TProps) {
-  const { current, handleUpdate, onPicked } = props;
+  const { current, handleUpdate, editorRef = null, onPicked } = props;
   return (
     <div className="absolute bottom-full left-0 z-20 mb-2 rounded-lg border border-subtle bg-surface-1 p-3 shadow-raised-200">
       <div className="mb-2 text-12 font-medium text-tertiary">Background colour</div>
@@ -98,6 +155,17 @@ export function ColorPalette(props: TProps) {
           onPicked?.();
         }}
       />
+      {editorRef && (
+        <>
+          <div className="mt-3 mb-0.5 text-12 font-medium text-tertiary">Text colour</div>
+          <div className="mb-2 text-11 text-placeholder">For the selected text</div>
+          <StickyTextColors
+            editorRef={editorRef}
+            background={getStickyColor(current).backgroundColor}
+            onPicked={onPicked}
+          />
+        </>
+      )}
     </div>
   );
 }
