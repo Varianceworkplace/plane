@@ -107,7 +107,7 @@ export const StickyNote = observer(function StickyNote(props: TProps) {
       )}
       <div
         className={cn(
-          "group/sticky flex h-fit w-full flex-col overflow-y-scroll rounded-md shadow-raised-100 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-raised-200",
+          "variance-sticky group/sticky flex h-fit w-full flex-col overflow-y-scroll rounded-md shadow-raised-100 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-raised-200",
           { "sticky-pop-in": popIn, "ring-1 ring-accent-strong": isPinned },
           className
         )}
