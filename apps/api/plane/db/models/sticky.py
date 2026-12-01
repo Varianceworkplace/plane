@@ -28,6 +28,8 @@ class Sticky(BaseModel):
     workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="stickies")
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="stickies")
     sort_order = models.FloatField(default=65535)
+    # pinned stickies stay at the top of the person's list
+    is_pinned = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "Sticky"

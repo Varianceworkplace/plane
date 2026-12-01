@@ -40,9 +40,14 @@ class WorkspaceStickyViewSet(BaseViewSet):
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def list(self, request, slug):
         query = request.query_params.get("query", False)
-        stickies = self.get_queryset().order_by("-sort_order")
+        # pinned first, then the person's own order
+        stickies = self.get_queryset().order_by("-is_pinned", "-sort_order")
         if query:
             stickies = stickies.filter(description_stripped__icontains=query)
+        # filter by background colour: ?background_color=yellow or a comma-separated list
+        colors = [c.strip() for c in request.query_params.get("background_color", "").split(",") if c.strip()]
+        if colors:
+            stickies = stickies.filter(background_color__in=colors)
 
         return self.paginate(
             request=request,

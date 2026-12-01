@@ -9,8 +9,11 @@
  * @plane/editor/styles (imported above), which is their single source of truth.
  * Only the un-themed :root fallback below is kept: the editor package declares
  * background colors solely under [data-theme*="light"] / [data-theme*="dark"],
- * so without this they are undefined until a theme lands on the element. */
-:root {
+ * so without this they are undefined until a theme lands on the element.
+ * :where() keeps this fallback at zero specificity. A plain :root ties with
+ * [data-theme*="dark"] and, coming later, won: stickies stayed pastel in dark mode
+ * while the text turned light. */
+:where(:root) {
   --editor-colors-gray-background: #d6d6d8;
   --editor-colors-peach-background: #ffd5d7;
   --editor-colors-pink-background: #fdd4e3;
@@ -19,6 +22,44 @@
   --editor-colors-light-blue-background: #c5eff9;
   --editor-colors-dark-blue-background: #c9dafb;
   --editor-colors-purple-background: #e3d8fd;
+}
+
+/* extra sticky colours (stickies only; the eight above are shared with the editor).
+ * Each has a light and a dark version so the note's text stays readable in both themes. */
+:where(:root),
+[data-theme*="light"] {
+  --sticky-yellow-background: #fff1a8;
+  --sticky-lime-background: #e2f3b3;
+  --sticky-sand-background: #eee2cd;
+}
+[data-theme*="dark"] {
+  --sticky-yellow-background: #4b4320;
+  --sticky-lime-background: #36451f;
+  --sticky-sand-background: #463a2b;
+}
+
+/* stickies: a new one pops in */
+@keyframes sticky-pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.sticky-pop-in {
+  animation: sticky-pop-in 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sticky-pop-in {
+    animation: none;
+  }
 }
 
 .shadow-custom {

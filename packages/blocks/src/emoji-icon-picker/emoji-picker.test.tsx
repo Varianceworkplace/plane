@@ -46,3 +46,35 @@ describe("EmojiPicker popover", () => {
     expect(panel == null || panel.hasAttribute("data-closed")).toBe(true);
   });
 });
+
+describe("EmojiPicker tabs", () => {
+  it("shows the Emoji and Icon tabs by default", () => {
+    render(<EmojiPicker isOpen handleToggle={vi.fn()} onChange={vi.fn()} label={<span>Pick</span>} />);
+    expect(screen.getByRole("tab", { name: "Emoji" })).toBeDefined();
+    expect(screen.getByRole("tab", { name: "Icon" })).toBeDefined();
+  });
+
+  it("shows emojis only when the Icon tab is turned off", () => {
+    render(
+      <EmojiPicker isOpen handleToggle={vi.fn()} onChange={vi.fn()} label={<span>Pick</span>} showIconTab={false} />
+    );
+    expect(screen.getByTestId("emoji-grid")).toBeDefined();
+    expect(screen.queryByTestId("icon-grid")).toBeNull();
+    // a single tab needs no tab list
+    expect(screen.queryByRole("tab")).toBeNull();
+  });
+
+  it("still shows the Icon tab when emojis are turned off, even if asked to hide icons", () => {
+    render(
+      <EmojiPicker
+        isOpen
+        handleToggle={vi.fn()}
+        onChange={vi.fn()}
+        label={<span>Pick</span>}
+        showEmojiTab={false}
+        showIconTab={false}
+      />
+    );
+    expect(screen.getByTestId("icon-grid")).toBeDefined();
+  });
+});
