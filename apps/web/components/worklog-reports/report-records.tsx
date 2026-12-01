@@ -15,7 +15,7 @@ import { StateGroupIcon } from "@plane/blocks/icons";
 import { Loader } from "@plane/blocks/skeleton";
 import { cn, renderFormattedDate } from "@plane/utils";
 // components
-import { formatWorklogDuration, getWorklogUserName } from "@/components/worklogs/helpers";
+import { formatWorklogDuration, getPersonFullName } from "@/components/worklogs/helpers";
 // local imports
 import { useWorklogReportDetail } from "./helpers";
 import { HEAD_CELL, ROW_CLASSNAME, Section, TABLE_CLASSNAME, TABLE_HEAD, UserCell } from "./report-parts";
@@ -186,7 +186,7 @@ export function WorklogReportRecords(props: { workspaceSlug: string; filters: TW
                       {formatWorklogDuration(entry.duration)}
                     </td>
                     <td className="truncate px-3 py-2.5 text-secondary">
-                      {entry.assignees?.length ? entry.assignees.map(getWorklogUserName).join(", ") : "–"}
+                      {entry.assignees?.length ? entry.assignees.map(getPersonFullName).join(", ") : "–"}
                     </td>
                     <td className="px-3 py-2.5 text-secondary">
                       <span className="line-clamp-2" title={entry.description}>

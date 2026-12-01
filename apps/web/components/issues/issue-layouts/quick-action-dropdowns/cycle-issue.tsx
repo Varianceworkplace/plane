@@ -128,31 +128,39 @@ export const CycleIssueQuickActions = observer(function CycleIssueQuickActions(p
 
   return (
     <>
-      {/* Modals */}
-      <ArchiveIssueModal
-        data={issue}
-        isOpen={archiveIssueModal}
-        handleClose={() => setArchiveIssueModal(false)}
-        onSubmit={handleArchive}
-      />
-      <DeleteIssueModal
-        data={issue}
-        isOpen={deleteIssueModal}
-        handleClose={() => setDeleteIssueModal(false)}
-        onSubmit={handleDelete}
-      />
-      <CreateUpdateIssueModal
-        isOpen={createUpdateIssueModal}
-        onClose={() => {
-          setCreateUpdateIssueModal(false);
-          setIssueToEdit(undefined);
-        }}
-        data={issueToEdit ?? duplicateIssuePayload}
-        onSubmit={async (data) => {
-          if (issueToEdit && handleUpdate) await handleUpdate(data);
-        }}
-        storeType={EIssuesStoreType.CYCLE}
-      />
+      {/* Modals: their clicks stay here, so the row's link (which cancels clicks to navigate) never swallows
+          a dialog's Update / Delete / Archive button */}
+      <div
+        className="contents"
+        role="presentation"
+        onClick={stopQuickActionPropagation}
+        onKeyDown={stopQuickActionPropagation}
+      >
+        <ArchiveIssueModal
+          data={issue}
+          isOpen={archiveIssueModal}
+          handleClose={() => setArchiveIssueModal(false)}
+          onSubmit={handleArchive}
+        />
+        <DeleteIssueModal
+          data={issue}
+          isOpen={deleteIssueModal}
+          handleClose={() => setDeleteIssueModal(false)}
+          onSubmit={handleDelete}
+        />
+        <CreateUpdateIssueModal
+          isOpen={createUpdateIssueModal}
+          onClose={() => {
+            setCreateUpdateIssueModal(false);
+            setIssueToEdit(undefined);
+          }}
+          data={issueToEdit ?? duplicateIssuePayload}
+          onSubmit={async (data) => {
+            if (issueToEdit && handleUpdate) await handleUpdate(data);
+          }}
+          storeType={EIssuesStoreType.CYCLE}
+        />
+      </div>
 
       <ContextMenu parentRef={parentRef} items={CONTEXT_MENU_ITEMS} />
       <Menu>

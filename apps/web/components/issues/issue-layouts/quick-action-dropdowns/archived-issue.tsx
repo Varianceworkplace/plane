@@ -94,13 +94,21 @@ export const ArchivedIssueQuickActions = observer(function ArchivedIssueQuickAct
   });
   return (
     <>
-      {/* Modals */}
-      <DeleteIssueModal
-        data={issue}
-        isOpen={deleteIssueModal}
-        handleClose={() => setDeleteIssueModal(false)}
-        onSubmit={handleDelete}
-      />
+      {/* Modals: their clicks stay here, so the row's link (which cancels clicks to navigate) never swallows
+          a dialog's Update / Delete / Archive button */}
+      <div
+        className="contents"
+        role="presentation"
+        onClick={stopQuickActionPropagation}
+        onKeyDown={stopQuickActionPropagation}
+      >
+        <DeleteIssueModal
+          data={issue}
+          isOpen={deleteIssueModal}
+          handleClose={() => setDeleteIssueModal(false)}
+          onSubmit={handleDelete}
+        />
+      </div>
 
       <ContextMenu parentRef={parentRef} items={CONTEXT_MENU_ITEMS} />
       <Menu>

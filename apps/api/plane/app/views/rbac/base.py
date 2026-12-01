@@ -325,7 +325,8 @@ class MyAccessEndpoint(BaseAPIView):
             found = set()
             if "team" in scopes:
                 found |= profile.team_project_ids("create")
-            if scopes & {"own", "member"}:
+            # Team reaches what Member does too (plane.utils.rbac.AccessProfile.can_create_work_item)
+            if scopes & {"own", "member", "team"}:
                 found |= profile.create_member_project_ids
             return ids(found)
 

@@ -6,7 +6,7 @@
 
 import useSWR from "swr";
 // components
-import { pad } from "@/components/worklogs/helpers";
+import { getPersonFullName, pad } from "@/components/worklogs/helpers";
 // services
 import { WorklogReportService } from "@/services/worklog-report.service";
 // local imports
@@ -216,7 +216,8 @@ export const groupEntriesByDate = (entries: TWorklogReportEntry[]) => {
 export const buildUserChartData = (users: TWorklogReportUser[]) =>
   users.map((user) => ({
     key: user.id,
-    name: user.display_name,
+    // the bar's label: first and last name (the username when the profile has none), as the other report charts
+    name: getPersonFullName(user),
     hours: minutesToHours(user.total_duration),
     minutes: user.total_duration,
     ...Object.fromEntries(user.projects.map((project) => [project.id, minutesToHours(project.total_duration)])),

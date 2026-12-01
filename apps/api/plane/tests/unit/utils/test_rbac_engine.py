@@ -212,6 +212,23 @@ class TestWorkItems:
         assert not pm_a.can_create_work_item(projects["b"].id)
         assert hr.can_create_work_item(projects["open"].id)
 
+    @pytest.mark.django_db
+    def test_a_pm_who_leads_no_team_creates_in_the_projects_they_are_a_member_of(self, org):
+        """Team scope is wider than Member: it reaches the projects a person is a member of too (production, 1 Dec:
+        no PM led a team, so none could create work items anywhere)."""
+        from plane.db.models import ProjectMember
+
+        TeamMember.objects.filter(member=org["people"]["pm_b"], is_lead=True).delete(soft=False)
+        projects = org["projects"]
+        pm_b = _profile(org, "pm_b")
+        assert not pm_b.led_team_ids
+        assert pm_b.can_create_work_item(projects["b"].id)  # a member of Beta
+        assert not pm_b.can_create_work_item(projects["open"].id)  # not a member
+        ProjectMember.objects.create(
+            workspace=org["workspace"], project=projects["open"], member=org["people"]["pm_b"], role=15
+        )
+        assert _profile(org, "pm_b").can_create_work_item(projects["open"].id)
+
 
 @pytest.mark.unit
 class TestProjects:

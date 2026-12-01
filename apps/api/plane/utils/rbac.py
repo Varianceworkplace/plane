@@ -432,7 +432,9 @@ class AccessProfile:
             return True
         if "team" in scopes and project_id in self.team_project_ids("create"):
             return True
-        return bool(scopes & {"own", "member"}) and project_id in self.create_member_project_ids
+        # scopes widen from own to all: Team reaches every project Member does too (a PM who leads no team still
+        # creates work items in the projects they're a member of)
+        return bool(scopes & {"own", "member", "team"}) and project_id in self.create_member_project_ids
 
     @property
     def create_member_project_ids(self):

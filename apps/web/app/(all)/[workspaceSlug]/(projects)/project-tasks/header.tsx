@@ -26,6 +26,7 @@ import { WorkItemSearchBox } from "@/components/issues/work-item-search-box";
 import { WorkItemFiltersToggle } from "@/components/work-item-filters/filters-toggle";
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
+import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { useIssues } from "@/hooks/store/use-issues";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 
@@ -40,6 +41,11 @@ export const ProjectTasksHeader = observer(function ProjectTasksHeader() {
   const { t } = useTranslation();
   const { isMobile } = usePlatformOS();
   const { toggleCreateIssueModal } = useCommandPalette();
+  // as the sidebar's New project task: only with a project the person may create work items in (role-based access),
+  // else the create dialog has no project and wouldn't open
+  const { canCreateWorkItem } = useUserPermissions();
+  const { projectsWithCreatePermissions } = useUser();
+  const canCreate = Object.keys(projectsWithCreatePermissions ?? {}).some((id) => canCreateWorkItem(id, workspaceSlug));
   const {
     issuesFilter: { filters, updateFilters, searchQuery, updateSearchQuery, dateFilter, updateDateFilter },
     issues: { getGroupIssueCount },
@@ -136,10 +142,25 @@ export const ProjectTasksHeader = observer(function ProjectTasksHeader() {
             />
           </FiltersDropdown>
         </div>
-        <Button variant="primary" size="md" stretch="auto" type="button" onClick={() => toggleCreateIssueModal(true)}>
-          <div className="block sm:hidden">{t("issue.label", { count: 1 })}</div>
-          <div className="hidden sm:block">{t("issue.add.label")}</div>
-        </Button>
+        <Tooltip
+          label="You can't add project tasks: you aren't a member of any project you're allowed to add tasks to."
+          disabled={canCreate || isMobile}
+          side="bottom"
+        >
+          <span>
+            <Button
+              variant="primary"
+              size="md"
+              stretch="auto"
+              type="button"
+              disabled={!canCreate}
+              onClick={() => toggleCreateIssueModal(true)}
+            >
+              <div className="block sm:hidden">{t("issue.label", { count: 1 })}</div>
+              <div className="hidden sm:block">{t("issue.add.label")}</div>
+            </Button>
+          </span>
+        </Tooltip>
       </Header.RightItem>
     </Header>
   );

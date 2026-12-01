@@ -201,39 +201,47 @@ export const WorkItemDetailQuickActions = observer(function WorkItemDetailQuickA
 
   return (
     <>
-      {/* Modals */}
-      <ArchiveIssueModal
-        data={issue}
-        isOpen={archiveIssueModal}
-        handleClose={() => {
-          setArchiveIssueModal(false);
-          if (toggleArchiveIssueModal) toggleArchiveIssueModal(false);
-        }}
-        onSubmit={handleArchive}
-      />
-      <DeleteIssueModal
-        data={issue}
-        isOpen={deleteIssueModal}
-        handleClose={() => {
-          setDeleteIssueModal(false);
-          if (toggleDeleteIssueModal) toggleDeleteIssueModal(false);
-        }}
-        onSubmit={handleDelete}
-      />
-      <CreateUpdateIssueModal
-        isOpen={createUpdateIssueModal}
-        onClose={() => {
-          setCreateUpdateIssueModal(false);
-          setIssueToEdit(undefined);
-          if (toggleEditIssueModal) toggleEditIssueModal(false);
-        }}
-        data={issueToEdit ?? duplicateIssuePayload}
-        onSubmit={async (data) => {
-          if (issueToEdit && handleUpdate) await handleUpdate(data);
-        }}
-        storeType={EIssuesStoreType.PROJECT}
-        fetchIssueDetails={false}
-      />
+      {/* Modals: their clicks stay here, so the row's link (which cancels clicks to navigate) never swallows
+          a dialog's Update / Delete / Archive button */}
+      <div
+        className="contents"
+        role="presentation"
+        onClick={stopQuickActionPropagation}
+        onKeyDown={stopQuickActionPropagation}
+      >
+        <ArchiveIssueModal
+          data={issue}
+          isOpen={archiveIssueModal}
+          handleClose={() => {
+            setArchiveIssueModal(false);
+            if (toggleArchiveIssueModal) toggleArchiveIssueModal(false);
+          }}
+          onSubmit={handleArchive}
+        />
+        <DeleteIssueModal
+          data={issue}
+          isOpen={deleteIssueModal}
+          handleClose={() => {
+            setDeleteIssueModal(false);
+            if (toggleDeleteIssueModal) toggleDeleteIssueModal(false);
+          }}
+          onSubmit={handleDelete}
+        />
+        <CreateUpdateIssueModal
+          isOpen={createUpdateIssueModal}
+          onClose={() => {
+            setCreateUpdateIssueModal(false);
+            setIssueToEdit(undefined);
+            if (toggleEditIssueModal) toggleEditIssueModal(false);
+          }}
+          data={issueToEdit ?? duplicateIssuePayload}
+          onSubmit={async (data) => {
+            if (issueToEdit && handleUpdate) await handleUpdate(data);
+          }}
+          storeType={EIssuesStoreType.PROJECT}
+          fetchIssueDetails={false}
+        />
+      </div>
 
       <ContextMenu parentRef={parentRef} items={CONTEXT_MENU_ITEMS} />
       <Menu>

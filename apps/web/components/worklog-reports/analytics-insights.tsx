@@ -10,7 +10,7 @@ import { STATE_GROUPS } from "@plane/constants";
 import type { TStateGroups } from "@plane/types";
 import { renderFormattedDate } from "@plane/utils";
 // components
-import { getWorklogUserName } from "@/components/worklogs/helpers";
+import { getPersonFullName } from "@/components/worklogs/helpers";
 // local imports
 import type { TChartRow, TDonutSlice, TProgressItem, TReportChart } from "./analytics-charts";
 import { ReportChartGrid, shortLabel } from "./analytics-charts";
@@ -67,8 +67,8 @@ export const buildProductivityRows = (employees: TWorklogAnalytics["employees"])
     .slice(0, MAX_ROWS)
     .map((person) => ({
       key: person.id,
-      name: shortLabel(getWorklogUserName(person)),
-      title: getWorklogUserName(person),
+      name: shortLabel(getPersonFullName(person)),
+      title: getPersonFullName(person),
       productivity: person.productivity ?? 0,
     }));
 
@@ -98,7 +98,7 @@ export const projectWiseCharts = (
       pending: project.tasks_pending,
     }));
 
-  const names = new Map(analytics.employees.map((person) => [person.id, getWorklogUserName(person)]));
+  const names = new Map(analytics.employees.map((person) => [person.id, getPersonFullName(person)]));
   const totals = new Map<string, number>();
   for (const project of analytics.projects)
     for (const person of project.people) totals.set(person.id, (totals.get(person.id) ?? 0) + person.worked_duration);
@@ -185,7 +185,7 @@ export const projectWiseCharts = (
 
 /** Task completion, completed vs pending, productivity and expected vs worked hours per person. */
 export const userWiseCharts = (analytics: TWorklogAnalytics): TReportChart[] => {
-  const people = analytics.employees.map((person) => ({ ...person, name: getWorklogUserName(person) }));
+  const people = analytics.employees.map((person) => ({ ...person, name: getPersonFullName(person) }));
   const completionRows = people
     .filter((person) => person.tasks_assigned > 0)
     // oxlint-disable-next-line unicorn/no-array-sort -- sorts a filtered copy

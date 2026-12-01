@@ -11,7 +11,7 @@ import { Menu, MenuContent, MenuItem } from "@makeplane/propel/components/menu";
 import { SplitButton } from "@makeplane/propel/components/split-button";
 import { getFileURL } from "@plane/utils";
 // components
-import { getWorklogUserName } from "@/components/worklogs/helpers";
+import { getPersonFullName } from "@/components/worklogs/helpers";
 import type { TWorklogUser } from "@/components/worklogs/types";
 
 // wide tables scroll sideways on narrow screens instead of being cut off
@@ -34,8 +34,8 @@ export const ROW_CLASSNAME =
 export function UserCell({ user }: { user: TWorklogUser }) {
   return (
     <span className="flex min-w-0 items-center gap-2">
-      <Avatar size="xs" src={getFileURL(user.avatar_url ?? "")} alt={getWorklogUserName(user)} />
-      <span className="truncate font-medium">{getWorklogUserName(user)}</span>
+      <Avatar size="xs" src={getFileURL(user.avatar_url ?? "")} alt={getPersonFullName(user)} />
+      <span className="truncate font-medium">{getPersonFullName(user)}</span>
     </span>
   );
 }
