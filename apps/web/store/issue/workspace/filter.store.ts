@@ -52,8 +52,10 @@ export interface IWorkspaceIssuesFilter extends TBaseFilterStore {
   // the date filter next to it, per view (sent as date_field / date_from / date_to)
   dateFilter: { [viewId: string]: TWorkItemDateFilter | undefined };
   updateDateFilter: (workspaceSlug: string, viewId: string, filter: TWorkItemDateFilter | undefined) => void;
-  // the people the view's tasks are assigned to, per view (sent as `assignees`; empty: everyone)
+  // the people the view's tasks are assigned to, per view (sent as `assignees`; empty: everyone). Until it's
+  // changed, a view shows the signed-in person's tasks (getAssigneeFilter)
   assigneeFilter: { [viewId: string]: string[] | undefined };
+  getAssigneeFilter: (viewId: string) => string[];
   updateAssigneeFilter: (workspaceSlug: string, viewId: string, memberIds: string[]) => void;
   //helper action
   getIssueFilters: (viewId: string | undefined) => IIssueFilters | undefined;
@@ -158,8 +160,8 @@ export class WorkspaceIssuesFilter extends IssueFilterHelperStore implements IWo
       const search = this.searchQuery[viewId]?.trim();
       if (search) filterParams = { ...filterParams, search };
       filterParams = { ...filterParams, ...getWorkItemDateFilterParams(this.dateFilter[viewId]) };
-      const assignees = this.assigneeFilter[viewId];
-      if (assignees?.length) filterParams = { ...filterParams, assignees: assignees.join(",") };
+      const assignees = this.getAssigneeFilter(viewId);
+      if (assignees.length) filterParams = { ...filterParams, assignees: assignees.join(",") };
 
       if (STATIC_VIEW_TYPES.includes(viewId)) {
         const currentUserId = this.rootIssueStore.currentUserId;
@@ -233,9 +235,17 @@ export class WorkspaceIssuesFilter extends IssueFilterHelperStore implements IWo
     void this.rootIssueStore.workspaceIssues.fetchIssuesWithExistingPagination(workspaceSlug, viewId, "mutation");
   };
 
+  /** The view's assignee filter: the signed-in person until it's changed (user's request, 2 Dec 2026). */
+  getAssigneeFilter = (viewId: string): string[] => {
+    const chosen = this.assigneeFilter[viewId];
+    if (chosen !== undefined) return chosen;
+    const me = this.rootIssueStore.currentUserId;
+    return me ? [me] : [];
+  };
+
   /** Show only the tasks assigned to any of these people; an empty list shows everyone's again. */
   updateAssigneeFilter = (workspaceSlug: string, viewId: string, memberIds: string[]) => {
-    const before = this.assigneeFilter[viewId] ?? [];
+    const before = this.getAssigneeFilter(viewId);
     if (before.length === memberIds.length && before.every((id) => memberIds.includes(id))) return;
     set(this.assigneeFilter, [viewId], memberIds);
     void this.rootIssueStore.workspaceIssues.fetchIssuesWithExistingPagination(workspaceSlug, viewId, "mutation");

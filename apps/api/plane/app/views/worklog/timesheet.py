@@ -6,7 +6,8 @@
 Time Sheet (sidebar › Time Sheet): time entries one by one, as in Workplace's Time Sheet list.
 
 Whose time a person sees is the same rule as Reports (report.visible_worklogs; with role-based access on,
-plane.utils.rbac.AccessProfile.worklog_q("view")):
+plane.utils.rbac.AccessProfile.worklog_q("view", "timesheet"): the role editor's Timesheet › View, whose entries
+the Time Sheet lists and exports; Not allowed: their own only):
   * everyone: their own time, always;
   * Project Managers: the people in the teams they lead;
   * in a team, the levels above see the levels below (Senior > Mid-level > Junior; the team's leads see everyone in
@@ -83,7 +84,7 @@ def timesheet_people(request, slug, scope, worklogs):
     """The people whose time the viewer may see: None = everyone in the workspace."""
     profile = scope.get("rbac")
     if profile is not None:
-        ids = profile.worklog_people_ids()
+        ids = profile.worklog_people_ids("timesheet")
     else:
         ids = None if scope["is_workspace_admin"] else {request.user.id}
     if ids is None:
@@ -98,7 +99,9 @@ def timesheet_entries(request, slug):
     (an id, or "all"). ?ids= narrows to those entries (an export of the rows picked); ids the viewer may not see
     are simply not there."""
     scope = report_scope(request.user, slug, request)
-    worklogs = visible_worklogs(request.user, slug, scope) | worklog_queryset(slug).filter(logged_by_id=request.user.id)
+    worklogs = visible_worklogs(request.user, slug, scope, "timesheet") | worklog_queryset(slug).filter(
+        logged_by_id=request.user.id
+    )
     people = timesheet_people(request, slug, scope, worklogs)
 
     person = (request.GET.get("person") or "").strip() or str(request.user.id)
@@ -200,7 +203,7 @@ class TimesheetEntryEndpoint(BaseAPIView):
     def visible_entry(self, request, slug, pk):
         """The entry if the viewer's Time Sheet would show it, else None."""
         scope = report_scope(request.user, slug, request)
-        worklogs = visible_worklogs(request.user, slug, scope) | worklog_queryset(slug).filter(
+        worklogs = visible_worklogs(request.user, slug, scope, "timesheet") | worklog_queryset(slug).filter(
             logged_by_id=request.user.id
         )
         return worklogs.filter(pk=pk)

@@ -9,7 +9,8 @@ import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { TimesheetHeader } from "./header";
 
-// open to every workspace member: everyone sees at least their own time (the server decides whose else)
+// open to every workspace member: everyone sees at least their own time; whose else is the server's (the role
+// editor's Timesheet › View)
 export default function TimesheetLayout() {
   return (
     <>

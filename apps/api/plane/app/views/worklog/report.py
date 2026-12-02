@@ -103,10 +103,12 @@ def report_scope(user, slug, request=None):
     }
 
 
-def visible_worklogs(user, slug, scope):
+def visible_worklogs(user, slug, scope, module="worklogs"):
+    """The time entries the person may see: by Worklogs and reports › View, or the Time Sheet's own (module
+    "timesheet") with role-based access on."""
     worklogs = worklog_queryset(slug)
     if scope.get("rbac") is not None:
-        return worklogs.filter(scope["rbac"].worklog_q("view"))
+        return worklogs.filter(scope["rbac"].worklog_q("view", module))
     if scope["is_workspace_admin"]:
         return worklogs
     return worklogs.filter(

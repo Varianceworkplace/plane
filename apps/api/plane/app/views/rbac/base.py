@@ -30,6 +30,7 @@ from plane.app.views.base import BaseAPIView
 from plane.db.models import (
     RBAC_ACTIONS,
     RBAC_MODULES,
+    module_actions,
     RBAC_SCOPES,
     AccessGrant,
     Project,
@@ -112,6 +113,8 @@ def parse_permissions(value, scopes=RBAC_SCOPES):
         module, action, scope = item.get("module"), item.get("action"), item.get("scope")
         if module not in RBAC_MODULES or action not in RBAC_ACTIONS or scope not in scopes:
             return None, f"Unknown permission: {module} / {action} / {scope}."
+        if action not in module_actions(module):
+            return None, f"{RBAC_MODULES[module]} has no {action} permission."
         if (module, action) in seen:
             return None, f"{RBAC_MODULES[module]}: {action} is listed twice."
         seen.add((module, action))
@@ -262,7 +265,10 @@ class AccessControlEndpoint(BaseAPIView):
             {
                 "is_rbac_enabled": workspace.is_rbac_enabled,
                 "can_switch": is_workspace_admin(request.user, workspace),
-                "modules": [{"key": key, "label": label} for key, label in RBAC_MODULES.items()],
+                # each module's actions: the role editor shows the others as not applicable
+                "modules": [
+                    {"key": key, "label": label, "actions": module_actions(key)} for key, label in RBAC_MODULES.items()
+                ],
                 "actions": RBAC_ACTIONS,
                 "scopes": RBAC_SCOPES,
                 # a team member's seniority, lowest first (timesheets: the levels above see the levels below)
