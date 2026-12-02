@@ -8,7 +8,14 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
-import { Dialog, DialogActions, DialogContent, DialogMain, DialogTitle } from "@makeplane/propel/components/dialog";
+import {
+  Dialog,
+  DialogActions,
+  DialogBody,
+  DialogContent,
+  DialogMain,
+  DialogTitle,
+} from "@makeplane/propel/components/dialog";
 import { Field, FieldLabel } from "@makeplane/propel/components/field";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -312,77 +319,81 @@ export function SaveTimerModal(props: {
           <DialogTitle>Save time log</DialogTitle>
         </div>
         <DialogMain>
-          <form
-            className="flex flex-col gap-4 px-5 py-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void save();
-            }}
-          >
-            <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 rounded-md border-[0.5px] border-subtle bg-layer-1 px-4 py-3 text-body-xs-regular">
-              {details.map(([label, value]) => (
-                <div key={label} className="contents">
-                  <dt className="text-tertiary">{label}</dt>
-                  <dd className={label === "Total time" ? "font-medium text-primary" : "truncate text-primary"}>
-                    {value}
-                  </dd>
+          {/* the fields scroll inside the dialog when the window is short (zoom, small screens); title and
+              buttons stay in view */}
+          <DialogBody render={<div className="vertical-scrollbar scrollbar-sm" />}>
+            <form
+              className="flex flex-col gap-4 px-5 py-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void save();
+              }}
+            >
+              <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 rounded-md border-[0.5px] border-subtle bg-layer-1 px-4 py-3 text-body-xs-regular">
+                {details.map(([label, value]) => (
+                  <div key={label} className="contents">
+                    <dt className="text-tertiary">{label}</dt>
+                    <dd className={label === "Total time" ? "font-medium text-primary" : "truncate text-primary"}>
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <Field name="description" invalid={!!error}>
+                <div className="flex flex-col gap-1.5">
+                  <FieldLabel size="md" inset={false} required>
+                    Description / notes
+                  </FieldLabel>
+                  <TextAreaGroup resize="none">
+                    <TextArea
+                      size="lg"
+                      surface="field"
+                      autoResize
+                      maxRows={10}
+                      placeholder="Describe the work completed or the changes made to this project task"
+                      value={description}
+                      onChange={(e) => {
+                        setDescription(e.target.value);
+                        setError("");
+                      }}
+                    />
+                  </TextAreaGroup>
+                  {error && <span className="text-caption-md-regular text-danger-primary">{error}</span>}
                 </div>
-              ))}
-            </dl>
-            <Field name="description" invalid={!!error}>
-              <div className="flex flex-col gap-1.5">
-                <FieldLabel size="md" inset={false} required>
-                  Description / notes
-                </FieldLabel>
-                <TextAreaGroup resize="none">
-                  <TextArea
-                    size="lg"
-                    surface="field"
-                    autoResize
-                    maxRows={10}
-                    placeholder="Describe the work completed or the changes made to this project task"
-                    value={description}
-                    onChange={(e) => {
-                      setDescription(e.target.value);
-                      setError("");
-                    }}
-                  />
-                </TextAreaGroup>
-                {error && <span className="text-caption-md-regular text-danger-primary">{error}</span>}
-              </div>
-            </Field>
-            <Field name="status" invalid={!!statusError}>
-              <div className="flex flex-col gap-1.5">
-                <FieldLabel size="md" inset={false} required>
-                  Status
-                </FieldLabel>
-                <div className="rounded-md border-[0.5px] border-subtle">
-                  <Select<TClosingStatus>
-                    getValues={() => CLOSING_STATUSES}
-                    value={closingStatus}
-                    onChange={(key) => {
-                      setClosingStatus(CLOSING_STATUSES.find((option) => option.key === key) ?? null);
-                      setStatusError("");
-                    }}
-                    // names the picker for screen readers: "Status, On Hold"
-                    placeholder="Status"
-                    getOptionValue={(option) => option.key}
-                    getOptionLabel={(option) => option.label}
-                    showSearch={false}
-                    pinSelected={false}
-                  >
-                    <Select.Trigger<TClosingStatus> variant="select-md" className="w-full" aria-label="Status">
-                      <span className="truncate text-left">
-                        {closingStatus?.label ?? <span className="text-placeholder">Select a status</span>}
-                      </span>
-                    </Select.Trigger>
-                  </Select>
+              </Field>
+              <Field name="status" invalid={!!statusError}>
+                <div className="flex flex-col gap-1.5">
+                  <FieldLabel size="md" inset={false} required>
+                    Status
+                  </FieldLabel>
+                  <div className="rounded-md border-[0.5px] border-subtle">
+                    <Select<TClosingStatus>
+                      getValues={() => CLOSING_STATUSES}
+                      value={closingStatus}
+                      onChange={(key) => {
+                        setClosingStatus(CLOSING_STATUSES.find((option) => option.key === key) ?? null);
+                        setStatusError("");
+                      }}
+                      // names the picker for screen readers: "Status, On Hold"
+                      placeholder="Status"
+                      getOptionValue={(option) => option.key}
+                      getOptionLabel={(option) => option.label}
+                      showSearch={false}
+                      pinSelected={false}
+                    >
+                      <Select.Trigger<TClosingStatus> variant="select-md" className="w-full" aria-label="Status">
+                        <span className="truncate text-left">
+                          {closingStatus?.label ?? <span className="text-placeholder">Select a status</span>}
+                        </span>
+                      </Select.Trigger>
+                    </Select>
+                  </div>
+                  {statusError && <span className="text-caption-md-regular text-danger-primary">{statusError}</span>}
                 </div>
-                {statusError && <span className="text-caption-md-regular text-danger-primary">{statusError}</span>}
-              </div>
-            </Field>
-            <button type="submit" className="hidden" tabIndex={-1} />
-          </form>
+              </Field>
+              <button type="submit" className="hidden" tabIndex={-1} />
+            </form>
+          </DialogBody>
         </DialogMain>
         <DialogActions>
           <div className="flex w-full flex-wrap items-center justify-end gap-3">

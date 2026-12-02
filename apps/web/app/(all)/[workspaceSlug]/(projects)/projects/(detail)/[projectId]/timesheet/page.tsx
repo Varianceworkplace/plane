@@ -20,12 +20,13 @@ import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
-import { ProjectWorklogsRoot } from "@/components/worklogs/project/project-worklogs-root";
+import { TimesheetRoot } from "@/components/timesheet/timesheet-root";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
 
-function ProjectWorklogsPage() {
+/** A project's Timesheet (its sidebar › Timesheet): every time entry of the project the person may see. */
+function ProjectTimesheetPage() {
   const { workspaceSlug: routeSlug, projectId: routeProjectId } = useParams();
   const workspaceSlug = routeSlug?.toString() ?? "";
   const projectId = routeProjectId?.toString() ?? "";
@@ -67,7 +68,7 @@ function ProjectWorklogsPage() {
           )}
         </div>
       );
-    return <ProjectWorklogsRoot workspaceSlug={workspaceSlug} projectId={projectId} />;
+    return <TimesheetRoot workspaceSlug={workspaceSlug} projectId={projectId} />;
   };
 
   return (
@@ -81,8 +82,8 @@ function ProjectWorklogsPage() {
                 <Breadcrumbs.Item
                   component={
                     <BreadcrumbLink
-                      label="Worklogs"
-                      href={`/${workspaceSlug}/projects/${projectId}/worklogs/`}
+                      label="Time Sheet"
+                      href={`/${workspaceSlug}/projects/${projectId}/timesheet/`}
                       icon={<TimeTrackingOutline className="h-4 w-4 text-tertiary" />}
                       isLast
                     />
@@ -95,11 +96,11 @@ function ProjectWorklogsPage() {
         }
       />
       <ContentWrapper>
-        <PageHead title={project?.name ? `${project.name} - Worklogs` : undefined} />
+        <PageHead title={project?.name ? `${project.name} - Time Sheet` : undefined} />
         {body()}
       </ContentWrapper>
     </>
   );
 }
 
-export default observer(ProjectWorklogsPage);
+export default observer(ProjectTimesheetPage);

@@ -267,10 +267,10 @@ export const coreRoutes: RouteConfigEntry[] = [
             ":workspaceSlug/projects/:projectId/milestones/:milestoneId",
             "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/milestones/(detail)/[milestoneId]/page.tsx"
           ),
-          // Worklogs
+          // Timesheet: the project's time entries (its Worklogs page before 2 Dec 2026)
           route(
-            ":workspaceSlug/projects/:projectId/worklogs",
-            "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/worklogs/page.tsx"
+            ":workspaceSlug/projects/:projectId/timesheet",
+            "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/timesheet/page.tsx"
           ),
           // Summary
           route(
@@ -477,6 +477,9 @@ export const coreRoutes: RouteConfigEntry[] = [
   // API tokens redirect: /:workspaceSlug/settings/api-tokens
   // → /settings/profile/general (Personal Access Tokens were removed)
   route(":workspaceSlug/settings/api-tokens", "routes/redirects/core/api-tokens.tsx"),
+
+  // Worklogs redirect: /:workspaceSlug/projects/:projectId/worklogs → the project's Timesheet
+  route(":workspaceSlug/projects/:projectId/worklogs", "routes/redirects/core/project-worklogs.tsx"),
 
   // Inbox redirect: /:workspaceSlug/projects/:projectId/inbox
   // → /:workspaceSlug/projects/:projectId/intake

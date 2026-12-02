@@ -7,7 +7,14 @@
 import { useEffect, useRef, useState } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
-import { Dialog, DialogActions, DialogContent, DialogMain, DialogTitle } from "@makeplane/propel/components/dialog";
+import {
+  Dialog,
+  DialogActions,
+  DialogBody,
+  DialogContent,
+  DialogMain,
+  DialogTitle,
+} from "@makeplane/propel/components/dialog";
 import { Field, FieldLabel } from "@makeplane/propel/components/field";
 import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { TextArea, TextAreaGroup } from "@makeplane/propel/components/text-area";
@@ -269,154 +276,158 @@ export function LogWorkModal(props: Props) {
           <DialogTitle>{isEdit ? "Edit worklog" : "Log work"}</DialogTitle>
         </div>
         <DialogMain>
-          <form
-            className="flex flex-col gap-4 px-5 py-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void save();
-            }}
-          >
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {renderMoment(
-                "Start",
-                "started_at",
-                startDate,
-                startTime,
-                (date) => updateRange({ startDate: date }),
-                (time) => updateRange({ startTime: time })
-              )}
-              {renderMoment(
-                "End",
-                "ended_at",
-                endDate,
-                endTime,
-                (date) => updateRange({ endDate: date }),
-                (time) => updateRange({ endTime: time })
-              )}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <div className="grid grid-cols-2 gap-3">
-                <Field name="hours" invalid={!!errors.duration}>
-                  <div className="flex flex-col gap-1.5">
-                    <FieldLabel size="md" inset={false}>
-                      Hours
-                    </FieldLabel>
-                    <InputGroup size="md">
-                      <Input
-                        size="md"
-                        inputMode="numeric"
-                        placeholder="0"
-                        value={hours}
-                        onChange={(e) => {
-                          setHours(e.target.value.replace(/[^\d]/g, ""));
-                          setErrors((prev) => ({ ...prev, duration: undefined }));
-                        }}
-                      />
-                    </InputGroup>
-                  </div>
-                </Field>
-                <Field name="minutes" invalid={!!errors.duration}>
-                  <div className="flex flex-col gap-1.5">
-                    <FieldLabel size="md" inset={false}>
-                      Minutes
-                    </FieldLabel>
-                    <InputGroup size="md">
-                      <Input
-                        size="md"
-                        inputMode="numeric"
-                        placeholder="0"
-                        value={minutes}
-                        onChange={(e) => {
-                          setMinutes(e.target.value.replace(/[^\d]/g, ""));
-                          setErrors((prev) => ({ ...prev, duration: undefined }));
-                        }}
-                      />
-                    </InputGroup>
-                  </div>
-                </Field>
-              </div>
-              {errors.duration ? (
-                <span className="text-caption-md-regular text-danger-primary">{errors.duration}</span>
-              ) : hasSeconds && !durationChanged && worklog ? (
-                <span className="text-caption-md-regular text-tertiary">
-                  {`Logged by the timer: ${formatWorklogDuration(worklog.duration)}. It stays exact unless you change the hours or minutes.`}
-                </span>
-              ) : (
-                <span className="text-caption-md-regular text-tertiary">
-                  {span !== null
-                    ? `${formatWorklogDuration(span)} between start and end. Lower it if you took breaks.`
-                    : "Filled in from the start and end times."}
-                </span>
-              )}
-            </div>
-            <Field name="description" invalid={!!errors.description}>
-              <div className="flex flex-col gap-1.5">
-                <FieldLabel size="md" inset={false} required>
-                  Note
-                </FieldLabel>
-                <TextAreaGroup resize="none">
-                  <TextArea
-                    size="lg"
-                    surface="field"
-                    autoResize
-                    maxRows={8}
-                    aria-label="Note"
-                    placeholder="What did you work on?"
-                    value={description}
-                    onChange={(e) => {
-                      setDescription(e.target.value);
-                      setErrors((prev) => ({ ...prev, description: undefined }));
-                    }}
-                  />
-                </TextAreaGroup>
-                {errors.description && (
-                  <span className="text-caption-md-regular text-danger-primary">{errors.description}</span>
+          {/* the fields scroll inside the dialog when the window is short (zoom, small screens); title and
+              buttons stay in view */}
+          <DialogBody render={<div className="vertical-scrollbar scrollbar-sm" />}>
+            <form
+              className="flex flex-col gap-4 px-5 py-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void save();
+              }}
+            >
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {renderMoment(
+                  "Start",
+                  "started_at",
+                  startDate,
+                  startTime,
+                  (date) => updateRange({ startDate: date }),
+                  (time) => updateRange({ startTime: time })
+                )}
+                {renderMoment(
+                  "End",
+                  "ended_at",
+                  endDate,
+                  endTime,
+                  (date) => updateRange({ endDate: date }),
+                  (time) => updateRange({ endTime: time })
                 )}
               </div>
-            </Field>
-            {!isEdit && (
-              <Field name="status" invalid={!!errors.status}>
+              <div className="flex flex-col gap-1.5">
+                <div className="grid grid-cols-2 gap-3">
+                  <Field name="hours" invalid={!!errors.duration}>
+                    <div className="flex flex-col gap-1.5">
+                      <FieldLabel size="md" inset={false}>
+                        Hours
+                      </FieldLabel>
+                      <InputGroup size="md">
+                        <Input
+                          size="md"
+                          inputMode="numeric"
+                          placeholder="0"
+                          value={hours}
+                          onChange={(e) => {
+                            setHours(e.target.value.replace(/[^\d]/g, ""));
+                            setErrors((prev) => ({ ...prev, duration: undefined }));
+                          }}
+                        />
+                      </InputGroup>
+                    </div>
+                  </Field>
+                  <Field name="minutes" invalid={!!errors.duration}>
+                    <div className="flex flex-col gap-1.5">
+                      <FieldLabel size="md" inset={false}>
+                        Minutes
+                      </FieldLabel>
+                      <InputGroup size="md">
+                        <Input
+                          size="md"
+                          inputMode="numeric"
+                          placeholder="0"
+                          value={minutes}
+                          onChange={(e) => {
+                            setMinutes(e.target.value.replace(/[^\d]/g, ""));
+                            setErrors((prev) => ({ ...prev, duration: undefined }));
+                          }}
+                        />
+                      </InputGroup>
+                    </div>
+                  </Field>
+                </div>
+                {errors.duration ? (
+                  <span className="text-caption-md-regular text-danger-primary">{errors.duration}</span>
+                ) : hasSeconds && !durationChanged && worklog ? (
+                  <span className="text-caption-md-regular text-tertiary">
+                    {`Logged by the timer: ${formatWorklogDuration(worklog.duration)}. It stays exact unless you change the hours or minutes.`}
+                  </span>
+                ) : (
+                  <span className="text-caption-md-regular text-tertiary">
+                    {span !== null
+                      ? `${formatWorklogDuration(span)} between start and end. Lower it if you took breaks.`
+                      : "Filled in from the start and end times."}
+                  </span>
+                )}
+              </div>
+              <Field name="description" invalid={!!errors.description}>
                 <div className="flex flex-col gap-1.5">
                   <FieldLabel size="md" inset={false} required>
-                    Status
+                    Note
                   </FieldLabel>
-                  <div
-                    className={
-                      errors.status
-                        ? "rounded-md border-[0.5px] border-danger-strong"
-                        : "rounded-md border-[0.5px] border-subtle"
-                    }
-                  >
-                    <Select<TClosingStatus>
-                      getValues={() => CLOSING_STATUSES}
-                      value={closingStatus}
-                      onChange={(key) => {
-                        setClosingStatus(CLOSING_STATUSES.find((option) => option.key === key) ?? null);
-                        setErrors((prev) => ({ ...prev, status: undefined }));
+                  <TextAreaGroup resize="none">
+                    <TextArea
+                      size="lg"
+                      surface="field"
+                      autoResize
+                      maxRows={8}
+                      aria-label="Note"
+                      placeholder="What did you work on?"
+                      value={description}
+                      onChange={(e) => {
+                        setDescription(e.target.value);
+                        setErrors((prev) => ({ ...prev, description: undefined }));
                       }}
-                      placeholder="Status"
-                      getOptionValue={(option) => option.key}
-                      getOptionLabel={(option) => option.label}
-                      showSearch={false}
-                      pinSelected={false}
-                    >
-                      <Select.Trigger<TClosingStatus> variant="select-md" className="w-full" aria-label="Status">
-                        <span className="truncate text-left">
-                          {closingStatus?.label ?? <span className="text-placeholder">Select a status</span>}
-                        </span>
-                      </Select.Trigger>
-                    </Select>
-                  </div>
-                  {errors.status ? (
-                    <span className="text-caption-md-regular text-danger-primary">{errors.status}</span>
-                  ) : (
-                    <span className="text-caption-md-regular text-tertiary">The task moves to this status.</span>
+                    />
+                  </TextAreaGroup>
+                  {errors.description && (
+                    <span className="text-caption-md-regular text-danger-primary">{errors.description}</span>
                   )}
                 </div>
               </Field>
-            )}
-            <button type="submit" className="hidden" tabIndex={-1} />
-          </form>
+              {!isEdit && (
+                <Field name="status" invalid={!!errors.status}>
+                  <div className="flex flex-col gap-1.5">
+                    <FieldLabel size="md" inset={false} required>
+                      Status
+                    </FieldLabel>
+                    <div
+                      className={
+                        errors.status
+                          ? "rounded-md border-[0.5px] border-danger-strong"
+                          : "rounded-md border-[0.5px] border-subtle"
+                      }
+                    >
+                      <Select<TClosingStatus>
+                        getValues={() => CLOSING_STATUSES}
+                        value={closingStatus}
+                        onChange={(key) => {
+                          setClosingStatus(CLOSING_STATUSES.find((option) => option.key === key) ?? null);
+                          setErrors((prev) => ({ ...prev, status: undefined }));
+                        }}
+                        placeholder="Status"
+                        getOptionValue={(option) => option.key}
+                        getOptionLabel={(option) => option.label}
+                        showSearch={false}
+                        pinSelected={false}
+                      >
+                        <Select.Trigger<TClosingStatus> variant="select-md" className="w-full" aria-label="Status">
+                          <span className="truncate text-left">
+                            {closingStatus?.label ?? <span className="text-placeholder">Select a status</span>}
+                          </span>
+                        </Select.Trigger>
+                      </Select>
+                    </div>
+                    {errors.status ? (
+                      <span className="text-caption-md-regular text-danger-primary">{errors.status}</span>
+                    ) : (
+                      <span className="text-caption-md-regular text-tertiary">The task moves to this status.</span>
+                    )}
+                  </div>
+                </Field>
+              )}
+              <button type="submit" className="hidden" tabIndex={-1} />
+            </form>
+          </DialogBody>
         </DialogMain>
         <DialogActions>
           <Button stretch="auto" variant="secondary" size="md" label="Cancel" onClick={() => onClose(false)} />

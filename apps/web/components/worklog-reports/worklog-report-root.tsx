@@ -449,7 +449,9 @@ export const WorklogReportRoot = observer(function WorklogReportRoot(props: Prop
         <WorklogReportFilters
           filters={filters}
           onChange={setFilters}
-          projectMode={reportType === "project-wise" ? "single" : "multiple"}
+          // several projects on every report, Project-wise too (user's request, 2 Dec 2026): one shows its hours by
+          // user, more show those projects side by side
+          projectMode="multiple"
           scope={summary?.scope}
         />
         <ReportExportMenu disabled={!summary?.total_count} formats={["csv", "xlsx", "pdf"]} onExport={download} />

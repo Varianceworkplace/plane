@@ -175,8 +175,9 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   const isTaskForm = !isDraft && !!workspaceSlug && !!projectId && !!getProjectById(projectId)?.is_task_details_enabled;
 
   const isDisabled = isSubmitting || isApplyingTemplate;
-  // a saved work item can move to another project (not a draft, nor a copy being made)
-  const isProjectLocked = (!!data?.id && isDraft) || !!data?.sourceIssueId || isProjectSelectionDisabled;
+  // a saved work item can move to another project, and a copy can be made in another one (user's requests,
+  // 2 Dec 2026); drafts keep theirs
+  const isProjectLocked = (!!data?.id && isDraft) || isProjectSelectionDisabled;
 
   // a project task has no "Create more": it saves and closes, so a toggle left on elsewhere doesn't carry over
   useEffect(() => {
@@ -199,9 +200,10 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   const { getIndex } = getTabIndex(ETabIndices.ISSUE_FORM, isMobile);
 
   /**
-   * A saved work item given another project ("Related to"): its status and labels become the new project's of the
-   * same name (status: else the same kind), the parent goes unless it's in that project, and the old project's
-   * cycle, module and estimate are dropped. Saving moves it (IssueModalBase).
+   * A saved work item, or a copy being made, given another project ("Related to"): its status and labels become the
+   * new project's of the same name (status: else the same kind), the parent goes unless it's in that project, and
+   * the old project's cycle, module and estimate are dropped. Saving moves the work item (IssueModalBase), or creates
+   * the copy there.
    */
   const matchFieldsToProject = async (targetProjectId: string) => {
     const slug = workspaceSlug?.toString();
@@ -238,7 +240,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   //reset few fields on projectId change
   useEffect(() => {
     if (isDirty) {
-      if (data?.id && !isDraft && projectId) {
+      // a saved task being moved, or a copy being made: keep what's filled in, matched to the new project
+      if ((data?.id || data?.sourceIssueId) && !isDraft && projectId) {
         void matchFieldsToProject(projectId);
       } else if (workItemTemplateId) {
         // reset work item template id

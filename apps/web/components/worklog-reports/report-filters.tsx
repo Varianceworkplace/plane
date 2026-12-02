@@ -74,8 +74,8 @@ function NamedOptionFilter(props: {
 type Props = {
   filters: TWorklogReportFilters;
   onChange: (filters: TWorklogReportFilters) => void;
-  /** Project-wise reports look at one project at a time; a project's own Worklogs page has no picker */
-  projectMode: "single" | "multiple" | "hidden";
+  /** "hidden": no project picker (Attendance counts a person's whole day) */
+  projectMode: "multiple" | "hidden";
   scope: TWorklogReportScope | undefined;
   /** quarterly and yearly reports pick their range with their own period picker */
   showDates?: boolean;
@@ -164,16 +164,7 @@ export const WorklogReportFilters = observer(function WorklogReportFilters(props
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {projectMode === "hidden" ? null : projectMode === "single" ? (
-        <ProjectSelect
-          variant="pill-md"
-          getValues={getProjects}
-          value={projectOptions.find((p) => p.id === filters.project[0]) ?? null}
-          onChange={(id) => update({ project: id && id !== filters.project[0] ? [id] : [] })}
-          placeholder="All projects"
-          searchPlaceholder="Search projects"
-        />
-      ) : (
+      {projectMode === "hidden" ? null : (
         <ProjectSelect
           multiple
           variant="pill-md"

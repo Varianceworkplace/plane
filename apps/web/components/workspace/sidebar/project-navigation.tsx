@@ -151,10 +151,11 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         sortOrder: 7,
       },
       {
-        i18n_key: "sidebar.worklogs",
-        key: "worklogs",
-        name: "Worklogs",
-        href: `/${slug}/projects/${id}/worklogs`,
+        // the project's time entries (Worklogs before 2 Dec 2026)
+        i18n_key: "sidebar.timesheet",
+        key: "timesheet",
+        name: "Timesheet",
+        href: `/${slug}/projects/${id}/timesheet`,
         icon: TimeTrackingOutline,
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
         shouldRender: project?.is_time_tracking_enabled ?? false,
