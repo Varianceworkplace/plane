@@ -81,7 +81,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
   const projectId = routerProjectId?.toString();
   // hooks
   const { sidebarCollapsed: isSidebarCollapsed } = useAppTheme();
-  const { getProjectIdentifierById, currentProjectNextSequenceId } = useProject();
+  const { getProjectIdentifierById, getProjectById, currentProjectNextSequenceId } = useProject();
   const {
     getIsIssuePeeked,
     peekIssue,
@@ -134,6 +134,9 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
   if (!issue) return null;
 
   const projectIdentifier = getProjectIdentifierById(issue.project_id);
+  // lists across projects (Projects › Project Tasks): the task's project after its name; a project's own list doesn't
+  // repeat it (user's request, 2 Dec 2026)
+  const projectName = !routerProjectId && issue.project_id ? getProjectById(issue.project_id)?.name : undefined;
   const isIssueSelected = selectionHelpers.getIsEntitySelected(issue.id);
   const isIssueActive = selectionHelpers.getIsEntityActive(issue.id);
   const isSubIssue = nestingLevel !== 0;
@@ -158,8 +161,14 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
   // Calculate width for: projectIdentifier + "-" + dynamic sequence number digits
   // Use next_work_item_sequence from backend (static value from project endpoint)
   const maxSequenceId = currentProjectNextSequenceId ?? 1;
+  // lists across projects: one width for every row's number (up to "ABCDEFG-99999"), so the name columns line up
   const keyMinWidth = displayProperties?.key
-    ? calculateIdentifierWidth(projectIdentifier?.length ?? 0, maxSequenceId)
+    ? projectName
+      ? Math.max(
+          calculateIdentifierWidth(projectIdentifier?.length ?? 0, maxSequenceId),
+          calculateIdentifierWidth(7, 99999)
+        )
+      : calculateIdentifierWidth(projectIdentifier?.length ?? 0, maxSequenceId)
     : 0;
 
   const workItemLink = generateWorkItemLink({
@@ -267,9 +276,32 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
               )}
             </div>
 
-            <Tooltip label={issue.name} layout="stacked" align="start" disabled={isCurrentBlockDragging || isMobile}>
-              <p className="cursor-pointer truncate text-body-xs-medium text-primary">{issue.name}</p>
-            </Tooltip>
+            {/* lists across projects: two columns, the task's name and its project's, the same width on every row and
+                cut short with "…" (whole on hover); a project's own list keeps the name alone */}
+            {projectName ? (
+              <div className="flex min-w-0 flex-1 items-center">
+                <div className="w-[clamp(160px,22vw,480px)] min-w-0 shrink pr-3">
+                  <Tooltip
+                    label={issue.name}
+                    layout="stacked"
+                    align="start"
+                    disabled={isCurrentBlockDragging || isMobile}
+                  >
+                    <p className="cursor-pointer truncate text-body-xs-medium text-primary">{issue.name}</p>
+                  </Tooltip>
+                </div>
+                <span
+                  className="w-[clamp(100px,13vw,260px)] min-w-0 shrink-0 truncate border-l border-subtle pl-3 text-body-xs-regular text-secondary"
+                  title={projectName}
+                >
+                  {projectName}
+                </span>
+              </div>
+            ) : (
+              <Tooltip label={issue.name} layout="stacked" align="start" disabled={isCurrentBlockDragging || isMobile}>
+                <p className="cursor-pointer truncate text-body-xs-medium text-primary">{issue.name}</p>
+              </Tooltip>
+            )}
           </div>
           {!issue?.tempId && (
             <div

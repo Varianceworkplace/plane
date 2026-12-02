@@ -107,16 +107,8 @@ const ACTIVITY_TABS: TActivityTabConfig[] = [
     hideDefault: true,
     emptyText: "No updates yet",
   },
-  {
-    key: "worklogs",
-    label: "Worklogs",
-    filters: [],
-    showWorklogs: true,
-    showCommentBox: false,
-    hideDefault: true,
-    emptyText: "No worklogs yet",
-  },
-  // the task's time entries as Time Sheet rows (TaskTimesheet); Transition was dropped (user's request, 2 Dec 2026)
+  // the task's time entries as Time Sheet rows (TaskTimesheet), manual and timer ones alike; the Worklogs and
+  // Transition tabs were dropped (user's requests, 2 Dec 2026). All and History still show them among the activity.
   {
     key: "timesheet",
     label: "Timesheet",
@@ -214,10 +206,10 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
   const canManageWorklog = (worklog: TWorklog) =>
     !disabled && (worklog.logged_by.id === currentUser?.id || isProjectAdmin || isWorkspaceAdmin);
   // tabs (no worklogs or timesheet on intake work items)
-  const tabs = isIntakeIssue
-    ? ACTIVITY_TABS.filter((tab) => tab.key !== "worklogs" && tab.key !== "timesheet")
-    : ACTIVITY_TABS;
-  const activeTab = tabs.find((tab) => tab.key === storedTab) ?? tabs[0];
+  const tabs = isIntakeIssue ? ACTIVITY_TABS.filter((tab) => tab.key !== "timesheet") : ACTIVITY_TABS;
+  // the Worklogs tab people last had open is the Timesheet tab now
+  const shownTab = storedTab === "worklogs" ? "timesheet" : storedTab;
+  const activeTab = tabs.find((tab) => tab.key === shownTab) ?? tabs[0];
   const showCommentBox = !disabled && activeTab.showCommentBox;
 
   const renderCommentCreationBox = useMemo(
@@ -341,11 +333,14 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
         issueId={issueId}
         worklog={worklogModal.worklog}
         onClose={(saved, issueStateId) => {
+          const loggedNew = saved && !worklogModal.worklog;
           setWorklogModal({ open: false, worklog: null });
           if (!saved) return;
           // the time, and the move to On Hold / Completed picked with it, everywhere the task shows
           showSavedTime(projectId, issueId, issueStateId);
           if (issueStateId) void fetchActivities(workspaceSlug, projectId, issueId);
+          // time logged by hand shows up where the task's time entries are listed
+          if (loggedNew && !isIntakeIssue) setActiveTab("timesheet");
         }}
       />
       <DeleteWorklogModal

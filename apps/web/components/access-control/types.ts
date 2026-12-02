@@ -235,4 +235,5 @@ export const RBAC_SIDEBAR_MODULES: Record<string, string> = {
 };
 
 /** Project pages role-based access hides when a person may not view their module there: page key -> module. */
-export const RBAC_PROJECT_PAGE_MODULES: Record<string, string> = { milestones: "milestones", worklogs: "worklogs" };
+// (a project's Timesheet isn't hidden: everyone sees at least their own time there)
+export const RBAC_PROJECT_PAGE_MODULES: Record<string, string> = { milestones: "milestones" };

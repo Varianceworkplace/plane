@@ -84,13 +84,28 @@ const personName = (user: TWorklogUser) =>
  * whom (their own; a PM's team; the levels below theirs in their teams; everyone for HR and admins) and refuses
  * anyone else, so the person picker only lists who it allows.
  */
-export const TimesheetRoot = observer(function TimesheetRoot(props: { workspaceSlug: string }) {
-  const { workspaceSlug } = props;
+export const TimesheetRoot = observer(function TimesheetRoot(props: {
+  workspaceSlug: string;
+  /**
+   * A project's Timesheet (its sidebar › Timesheet): only that project's entries, everyone's the person may see
+   * unless they pick someone; no project filter (user's request, 2 Dec 2026)
+   */
+  projectId?: string;
+}) {
+  const { workspaceSlug, projectId: fixedProjectId } = props;
   const { data: currentUser } = useUser();
   const { workspaceProjectIds, getProjectById } = useProject();
   const router = useAppRouter();
   const [searchParams, setSearchParams] = useSearchParams();
-  const query = useMemo(() => readQuery(searchParams), [searchParams]);
+  const addressQuery = useMemo(() => readQuery(searchParams), [searchParams]);
+  // what's asked of the server: in a project, that project and (unless someone is picked) everyone
+  const query = useMemo<TTimesheetQuery>(
+    () =>
+      fixedProjectId
+        ? { ...addressQuery, project: fixedProjectId, person: addressQuery.person ?? EVERYONE }
+        : addressQuery,
+    [addressQuery, fixedProjectId]
+  );
   const [search, setSearch] = useState(query.search ?? "");
   // the rows picked on this page, for Export Entry (none picked: every entry the filters show)
   const [selected, setSelected] = useState<string[]>([]);
@@ -105,9 +120,17 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: { workspaceS
 
   // a filter change replaces the address rather than adding a step to the browser's history
   const setQuery = (next: TTimesheetQuery) => setSearchParams(writeQuery(next), { replace: true });
-  const update = (patch: TTimesheetQuery) => setQuery({ ...query, ...patch, page: patch.page ?? 1 });
+  const update = (patch: TTimesheetQuery) => {
+    const next = { ...addressQuery, ...patch, page: patch.page ?? 1 };
+    // a project's Timesheet keeps its project out of the address (it's the page's own)
+    if (fixedProjectId) delete next.project;
+    setQuery(next);
+  };
   const listQuery = searchParams.toString();
-  useEffect(() => rememberTimesheetListQuery(listQuery), [listQuery]);
+  // the workspace Time Sheet is where an entry's breadcrumb goes back to
+  useEffect(() => {
+    if (!fixedProjectId) rememberTimesheetListQuery(listQuery);
+  }, [listQuery, fixedProjectId]);
   const openEntry = (entryId: string, newTab: boolean) => {
     const href = timesheetEntryHref(workspaceSlug, entryId);
     if (newTab) window.open(href, "_blank", "noopener");
@@ -153,7 +176,7 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: { workspaceS
 
   const fromDate = fromReportDate(query.from_date);
   const toDate = fromReportDate(query.to_date);
-  const hasFilters = !!(query.project || query.from_date || query.to_date || query.search);
+  const hasFilters = !!((!fixedProjectId && query.project) || query.from_date || query.to_date || query.search);
   const page = data?.page ?? 1;
   const pages = data ? Math.max(1, Math.ceil(data.total_count / PER_PAGE)) : 1;
   const columns = 8;
@@ -175,7 +198,10 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: { workspaceS
             <Select<TPersonOption>
               getValues={() => personOptions}
               value={selectedPerson}
-              onChange={(id) => update({ person: id === currentUser?.id ? undefined : id })}
+              // the default is the person themselves, in a project everyone
+              onChange={(id) =>
+                update({ person: (fixedProjectId ? id === EVERYONE : id === currentUser?.id) ? undefined : id })
+              }
               // names the picker for screen readers: "Whose time, <person>"
               placeholder="Whose time"
               getOptionValue={(option) => option.id}
@@ -189,14 +215,16 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: { workspaceS
             </Select>
           </div>
         )}
-        <ProjectSelect
-          variant="pill-md"
-          getValues={getProjects}
-          value={projectOptions.find((project) => project.id === query.project) ?? null}
-          onChange={(id) => update({ project: id && id !== query.project ? id : undefined })}
-          placeholder="All projects"
-          searchPlaceholder="Search projects"
-        />
+        {!fixedProjectId && (
+          <ProjectSelect
+            variant="pill-md"
+            getValues={getProjects}
+            value={projectOptions.find((project) => project.id === query.project) ?? null}
+            onChange={(id) => update({ project: id && id !== query.project ? id : undefined })}
+            placeholder="All projects"
+            searchPlaceholder="Search projects"
+          />
+        )}
         <DateSelect
           variant="pill-md"
           value={fromDate}
@@ -241,7 +269,7 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: { workspaceS
             aria-label="Clear filters"
             onClick={() => {
               setSearch("");
-              setQuery({ person: query.person, page: 1 });
+              setQuery({ person: addressQuery.person, page: 1 });
             }}
           />
         )}
