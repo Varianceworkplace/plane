@@ -32,6 +32,7 @@ import { refreshWorkItemTime, useIssueWorklogs } from "@/components/worklogs/hel
 import { DeleteWorklogModal, LogWorkModal } from "@/components/worklogs/log-work-modal";
 import { WorklogTimerControl } from "@/components/worklogs/timer-control";
 import type { TWorklog } from "@/components/worklogs/types";
+import { TaskTimesheet } from "@/components/worklogs/task-timesheet";
 import { useShowSavedTime } from "@/components/worklogs/use-show-saved-time";
 import { WorklogActivityItem } from "@/components/worklogs/worklog-activity-item";
 // hooks
@@ -52,7 +53,7 @@ type TIssueActivity = {
   isIntakeIssue?: boolean;
 };
 
-type TActivityTab = "all" | "activity" | "comments" | "updates" | "worklogs" | "transition" | "history";
+type TActivityTab = "all" | "activity" | "comments" | "updates" | "worklogs" | "timesheet" | "history";
 
 type TActivityTabConfig = {
   key: TActivityTab;
@@ -115,14 +116,15 @@ const ACTIVITY_TABS: TActivityTabConfig[] = [
     hideDefault: true,
     emptyText: "No worklogs yet",
   },
+  // the task's time entries as Time Sheet rows (TaskTimesheet); Transition was dropped (user's request, 2 Dec 2026)
   {
-    key: "transition",
-    label: "Transition",
-    filters: [STATE],
+    key: "timesheet",
+    label: "Timesheet",
+    filters: [],
     showWorklogs: false,
     showCommentBox: false,
     hideDefault: true,
-    emptyText: "No state transitions yet",
+    emptyText: "No timesheet entries yet",
   },
   {
     key: "history",
@@ -211,8 +213,10 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
     );
   const canManageWorklog = (worklog: TWorklog) =>
     !disabled && (worklog.logged_by.id === currentUser?.id || isProjectAdmin || isWorkspaceAdmin);
-  // tabs (no worklogs on intake work items)
-  const tabs = isIntakeIssue ? ACTIVITY_TABS.filter((tab) => tab.key !== "worklogs") : ACTIVITY_TABS;
+  // tabs (no worklogs or timesheet on intake work items)
+  const tabs = isIntakeIssue
+    ? ACTIVITY_TABS.filter((tab) => tab.key !== "worklogs" && tab.key !== "timesheet")
+    : ACTIVITY_TABS;
   const activeTab = tabs.find((tab) => tab.key === storedTab) ?? tabs[0];
   const showCommentBox = !disabled && activeTab.showCommentBox;
 
@@ -287,35 +291,46 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
       {/* rendering activity */}
       <div className="space-y-3">
         <div className="min-h-[200px]">
-          <div className="space-y-3">
-            {showCommentBox && sortOrder === E_SORT_ORDER.DESC && renderCommentCreationBox}
-            <IssueActivityCommentRoot
-              projectId={projectId}
+          {activeTab.key === "timesheet" ? (
+            <TaskTimesheet
               workspaceSlug={workspaceSlug}
-              isIntakeIssue={isIntakeIssue}
-              issueId={issueId}
-              selectedFilters={activeTab.filters ?? selectedFilters ?? defaultActivityFilters}
-              hideDefaultActivity={activeTab.hideDefault}
-              emptyState={<p className="py-6 text-center text-body-xs-regular text-tertiary">{activeTab.emptyText}</p>}
-              activityOperations={activityOperations}
-              showAccessSpecifier={!!project.anchor}
-              disabled={disabled}
-              sortOrder={sortOrder || E_SORT_ORDER.ASC}
-              worklogs={activeTab.showWorklogs ? (worklogs ?? []) : []}
-              renderWorklog={(worklog, ends) => (
-                <WorklogActivityItem
-                  workspaceSlug={workspaceSlug}
-                  worklog={worklog}
-                  ends={ends}
-                  canEdit={canManageWorklog(worklog)}
-                  canDelete={!disabled && !!worklog.can_delete}
-                  onEdit={(item) => setWorklogModal({ open: true, worklog: item })}
-                  onDelete={(item) => setDeleteWorklog(item)}
-                />
-              )}
+              worklogs={worklogs}
+              newestFirst={sortOrder === E_SORT_ORDER.DESC}
+              currentUserId={currentUser?.id}
             />
-            {showCommentBox && sortOrder === E_SORT_ORDER.ASC && renderCommentCreationBox}
-          </div>
+          ) : (
+            <div className="space-y-3">
+              {showCommentBox && sortOrder === E_SORT_ORDER.DESC && renderCommentCreationBox}
+              <IssueActivityCommentRoot
+                projectId={projectId}
+                workspaceSlug={workspaceSlug}
+                isIntakeIssue={isIntakeIssue}
+                issueId={issueId}
+                selectedFilters={activeTab.filters ?? selectedFilters ?? defaultActivityFilters}
+                hideDefaultActivity={activeTab.hideDefault}
+                emptyState={
+                  <p className="py-6 text-center text-body-xs-regular text-tertiary">{activeTab.emptyText}</p>
+                }
+                activityOperations={activityOperations}
+                showAccessSpecifier={!!project.anchor}
+                disabled={disabled}
+                sortOrder={sortOrder || E_SORT_ORDER.ASC}
+                worklogs={activeTab.showWorklogs ? (worklogs ?? []) : []}
+                renderWorklog={(worklog, ends) => (
+                  <WorklogActivityItem
+                    workspaceSlug={workspaceSlug}
+                    worklog={worklog}
+                    ends={ends}
+                    canEdit={canManageWorklog(worklog)}
+                    canDelete={!disabled && !!worklog.can_delete}
+                    onEdit={(item) => setWorklogModal({ open: true, worklog: item })}
+                    onDelete={(item) => setDeleteWorklog(item)}
+                  />
+                )}
+              />
+              {showCommentBox && sortOrder === E_SORT_ORDER.ASC && renderCommentCreationBox}
+            </div>
+          )}
         </div>
       </div>
 
@@ -325,9 +340,12 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
         projectId={projectId}
         issueId={issueId}
         worklog={worklogModal.worklog}
-        onClose={(saved) => {
+        onClose={(saved, issueStateId) => {
           setWorklogModal({ open: false, worklog: null });
-          if (saved) void refreshWorkItemTime(mutate, issueId);
+          if (!saved) return;
+          // the time, and the move to On Hold / Completed picked with it, everywhere the task shows
+          showSavedTime(projectId, issueId, issueStateId);
+          if (issueStateId) void fetchActivities(workspaceSlug, projectId, issueId);
         }}
       />
       <DeleteWorklogModal

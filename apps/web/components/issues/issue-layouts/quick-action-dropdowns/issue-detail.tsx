@@ -164,10 +164,12 @@ export const WorkItemDetailQuickActions = observer(function WorkItemDetailQuickA
     // oxlint-disable-next-line oxc/no-map-spread
     .map((item) => {
       // Customize edit action for work item
+      // "Edit project task": the Update dialog, on the task's page and in its side preview (user's request, 2 Dec 2026);
+      // the menu item's own rule (role-based access too) decides who sees it
       if (item.key === "edit") {
         return {
           ...item,
-          shouldRender: isEditingAllowed && !isPeekMode,
+          title: "Edit project task",
         };
       }
       // Customize delete action for work item

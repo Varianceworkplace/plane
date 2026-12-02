@@ -387,6 +387,10 @@ class AccessProfile:
 
         assignees = IssueAssignee.all_objects.filter(issue_id=OuterRef("pk"), deleted_at__isnull=True)
         own = Exists(assignees.filter(assignee_id=self.user_id)) | (~Exists(assignees) & Q(created_by_id=self.user_id))
+        if action in ("view", "edit"):
+            # a task I created and gave to someone else stays mine to see and change (its assignee too); deleting
+            # it still follows the rules above (user's decision, 2 Dec 2026)
+            own |= Q(created_by_id=self.user_id)
         if self.team_ids:
             # a task assigned to my team is mine as well
             own |= Q(assignee_team_id__in=self.team_ids)
@@ -528,6 +532,8 @@ def desired_project_roles(workspace_id, profiles=None):
     * Member in their teams' projects (owned by or assigned to a team they're in) and where a task of their team
       is (Plane hides other people's work items from guests; the latter doesn't let them create work items there).
     * Guest where a project is only shared to view.
+    * Member where a project task is assigned to them, so its link, worklogs and comments work for the assignee
+      (sync-made memberships don't widen their role's rules: AccessProfile.member_project_ids leaves them out).
 
     Workspace admins and workspace guests are left to Plane's own rules; Employees get nothing else here (they see
     projects through the project list and ask to join).
@@ -544,6 +550,17 @@ def desired_project_roles(workspace_id, profiles=None):
         )
     )
     desired = {}
+    from plane.db.models import IssueAssignee
+
+    assigned = {}
+    for user_id, project_id in IssueAssignee.objects.filter(
+        workspace_id=workspace_id,
+        deleted_at__isnull=True,
+        issue__deleted_at__isnull=True,
+        issue__is_draft=False,
+        issue__project__is_ticket_project=False,
+    ).values_list("assignee_id", "issue__project_id"):
+        assigned.setdefault(user_id, set()).add(project_id)
 
     def give(project_ids, user_id, role):
         for project_id in project_ids:
@@ -567,6 +584,7 @@ def desired_project_roles(workspace_id, profiles=None):
         give(work_ids, user.id, ROLE_MEMBER)
         if profile.scopes("work_items", "view"):
             give(live_ids & (profile.team_work_project_ids | profile.team_task_project_ids), user.id, ROLE_MEMBER)
+        give(live_ids & assigned.get(user.id, set()), user.id, ROLE_MEMBER)
         give(projects.filter(profile.project_q("edit")).values_list("id", flat=True), user.id, ROLE_ADMIN)
     return desired
 

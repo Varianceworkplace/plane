@@ -822,3 +822,42 @@ def test_history_shows_the_times_as_the_deleting_browser_did(setup):
     india = ZoneInfo("Asia/Kolkata")
     expected = f"{entry.started_at.astimezone(india):%I:%M %p} – {entry.ended_at.astimezone(india):%I:%M %p}"
     assert expected in IssueActivity.objects.get(issue=setup["issue"], field="worklog").old_value
+
+
+# ---------------------------------------------------------------- Log work's Status (user's request, 2 Dec 2026)
+
+
+@pytest.mark.contract
+def test_logging_time_with_a_status_moves_the_task_there(setup):
+    issue = setup["issue"]
+    State.objects.create(name="Completed", project=setup["project"], workspace=setup["workspace"], group="completed")
+
+    worklog = _log(setup, status="completed")
+
+    issue.refresh_from_db()
+    assert issue.state.name == "Completed"
+    assert worklog["issue_state_id"] == str(issue.state_id)
+
+
+@pytest.mark.contract
+def test_on_hold_is_added_to_a_project_without_one(setup):
+    _log(setup, status="on_hold")
+    setup["issue"].refresh_from_db()
+    assert setup["issue"].state.name == "On Hold"
+
+
+@pytest.mark.contract
+def test_without_a_status_the_task_keeps_its_own(setup):
+    before = setup["issue"].state_id
+    _log(setup)
+    setup["issue"].refresh_from_db()
+    assert setup["issue"].state_id == before
+
+
+@pytest.mark.contract
+def test_an_unknown_status_is_refused_and_nothing_is_logged(setup):
+    payload = {"duration": 30, "description": "x", "status": "done", **_times(30)}
+    response = setup["clients"]["member"].post(_url(setup), payload, format="json")
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert "status" in response.json()
+    assert not IssueWorkLog.objects.filter(issue=setup["issue"]).exists()

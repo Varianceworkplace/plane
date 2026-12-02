@@ -360,6 +360,8 @@ export class BaseUserPermissionStore implements IBaseUserPermissionStore {
     const teamId = issue.assignee_team_id ?? "";
     // own: assigned to me or to a team I'm in, or unassigned and created by me
     if (me && (assignees.includes(me) || (!assignees.length && issue.created_by === me))) return true;
+    // a task I created stays mine to see and change after I assign it to someone else (the server's rule)
+    if ((rbacAction === "view" || rbacAction === "edit") && me && issue.created_by === me) return true;
     if (teamId && team_ids?.includes(teamId)) return true;
     if (scopes.includes("member") && member_project_ids.includes(projectId)) return true;
     if (scopes.includes("team")) {

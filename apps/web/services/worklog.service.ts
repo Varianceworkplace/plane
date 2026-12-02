@@ -35,7 +35,12 @@ export class WorklogService extends APIService {
       });
   }
 
-  async create(workspaceSlug: string, projectId: string, issueId: string, data: TWorklogPayload): Promise<TWorklog> {
+  async create(
+    workspaceSlug: string,
+    projectId: string,
+    issueId: string,
+    data: TWorklogPayload
+  ): Promise<TWorklog & { issue_state_id?: string }> {
     return this.post(this.issueBase(workspaceSlug, projectId, issueId), data)
       .then((response) => response?.data)
       .catch((error) => {

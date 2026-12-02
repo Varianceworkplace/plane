@@ -299,11 +299,21 @@ class IssueWorkLogEndpoint(BaseAPIView):
             return Response({"error": "Work item not found."}, status=status.HTTP_404_NOT_FOUND)
 
         data, errors = parse_worklog_payload(request.data)
+        # how logging the time leaves the task, as when saving the timer: ?status on_hold or completed (the Log work
+        # dialog asks for it; other callers may leave it out and the task keeps its status)
+        closing = request.data.get("status")
+        if closing is not None and closing not in CLOSING_STATUSES:
+            errors["status"] = "Pick a status: On Hold or Completed."
         if errors:
             return Response(errors, status=status.HTTP_400_BAD_REQUEST)
-        worklog = IssueWorkLog.objects.create(project=project, issue=issue, logged_by=request.user, **data)
+        with transaction.atomic():
+            worklog = IssueWorkLog.objects.create(project=project, issue=issue, logged_by=request.user, **data)
+            if closing:
+                move_to_status(request, issue, closing_state(project, closing))
         worklog = worklog_queryset(slug).get(pk=worklog.pk)
-        return Response(serialize_worklog(worklog), status=status.HTTP_201_CREATED)
+        return Response(
+            {**serialize_worklog(worklog), "issue_state_id": str(issue.state_id)}, status=status.HTTP_201_CREATED
+        )
 
 
 class IssueWorkLogDetailEndpoint(BaseAPIView):

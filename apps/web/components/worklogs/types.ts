@@ -84,4 +84,6 @@ export type TWorklogPayload = {
   /** ISO datetimes: when the work started and finished */
   started_at?: string;
   ended_at?: string;
+  /** a new entry: how logging it leaves the task (its On Hold or Completed status), as when saving the timer */
+  status?: "on_hold" | "completed";
 };
