@@ -101,11 +101,14 @@ export const TopNavPowerK = observer(() => {
     return () => {
       setTopNavInputRef(null);
     };
-  }, [setTopNavInputRef]);
+  }, [setTopNavInputRef, inputRef]);
 
-  const handleClear = () => {
-    setSearchTerm("");
-    inputRef.current?.focus();
+  /** The X: closes the search popup (and clears what was typed), whether or not anything was searched. */
+  const handleCloseClick = (e: React.MouseEvent) => {
+    // not the search box's own click, which would focus the input and open it again
+    e.stopPropagation();
+    closePanel();
+    inputRef.current?.blur();
   };
 
   // Handle command selection
@@ -203,7 +206,7 @@ export const TopNavPowerK = observer(() => {
         return;
       }
     },
-    [searchTerm, activePage, context, shouldShowContextBasedActions, setActivePage, closePanel]
+    [searchTerm, activePage, context, shouldShowContextBasedActions, setActivePage, closePanel, isOpen, containerRef]
   );
 
   return (
@@ -213,15 +216,14 @@ export const TopNavPowerK = observer(() => {
           "w-[554px]": isOpen,
         })}
       >
-        <div
+        {/* a label: a click anywhere in the box focuses the input (the X inside is its own button) */}
+        <label
           className={cn(
             "flex h-7 w-full items-center rounded-lg border border-subtle-1 bg-layer-2 p-2 transition-colors duration-200",
             {
               "bg-layer-1": isOpen,
             }
           )}
-          onClick={() => inputRef.current?.focus()}
-          role="button"
         >
           <SearchOutline className="mr-2 size-3.5 shrink-0 text-placeholder" />
           <input
@@ -238,12 +240,20 @@ export const TopNavPowerK = observer(() => {
             placeholder="Search commands..."
             className="placeholder-text-placeholder min-w-0 flex-1 bg-transparent text-13 text-primary outline-none"
           />
-          {searchTerm && (
-            <button type="button" onClick={handleClear} className="ml-2 shrink-0">
-              <CloseOutline className="size-3.5 text-placeholder hover:text-primary" />
+          {(isOpen || searchTerm) && (
+            <button
+              type="button"
+              // keeps the input from losing focus first, which would close the popup before the click lands
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={handleCloseClick}
+              aria-label="Close search"
+              title="Close (Esc)"
+              className="ml-2 flex size-5 shrink-0 items-center justify-center rounded-sm text-placeholder hover:bg-layer-transparent-hover hover:text-primary"
+            >
+              <CloseOutline className="size-3.5" />
             </button>
           )}
-        </div>
+        </label>
       </div>
       <div
         className={cn(

@@ -125,7 +125,8 @@ export const MemberSelect = observer(function MemberSelect(props: MemberSelectWe
   const toOption = useCallback(
     (id: string): MemberOption => {
       const member = getUserDetails(id);
-      const name = member?.display_name ?? "";
+      // people by their first and last name (the username only when the profile has none), as in Reports
+      const name = `${member?.first_name ?? ""} ${member?.last_name ?? ""}`.trim() || member?.display_name || "";
       return {
         id,
         display_name: id === currentUser?.id ? `${name} (${youLabel})` : name,

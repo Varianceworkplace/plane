@@ -329,6 +329,8 @@ export const useWorkItemDetailMenuItems = (props: MenuItemFactoryProps): TContex
 
   return useMemo(
     () => [
+      // the task's own page and its side preview open the same Update dialog as the lists (IssueDetailQuickActions)
+      factory.createEditMenuItem(),
       factory.createCopyMenuItem(props.workspaceSlug),
       factory.createOpenInNewTabMenuItem(),
       factory.createArchiveMenuItem(),

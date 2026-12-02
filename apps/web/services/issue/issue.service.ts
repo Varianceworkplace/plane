@@ -231,6 +231,25 @@ export class IssueService extends APIService {
       });
   }
 
+  /**
+   * Moves a project task, with its sub-tasks, to another project ("Related to" in its Update dialog): it gets the new
+   * project's next task number, and its status and labels are matched there by name.
+   */
+  async moveToProject(
+    workspaceSlug: string,
+    projectId: string,
+    issueId: string,
+    targetProjectId: string
+  ): Promise<{ id: string; project_id: string; sequence_id: number; state_id: string; identifier: string }> {
+    return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/${issueId}/move-project/`, {
+      project_id: targetProjectId,
+    })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
   async deleteIssue(workspaceSlug: string, projectId: string, issuesId: string): Promise<any> {
     return this.delete(`/api/workspaces/${workspaceSlug}/projects/${projectId}/${this.serviceType}/${issuesId}/`)
       .then((response) => response?.data)

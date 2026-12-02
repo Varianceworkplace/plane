@@ -51,6 +51,7 @@ import {
 import { TaskDetailsFormSection } from "@/components/task-details/form-section";
 import { useIssueModal } from "@/hooks/context/use-issue-modal";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { useLabel } from "@/hooks/store/use-label";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUser } from "@/hooks/store/user";
@@ -82,6 +83,9 @@ export interface IssueFormProps {
   showActionButtons?: boolean;
   dataResetProperties?: any[];
 }
+
+/** a status or label name as matched across projects */
+const comparableName = (name: string | undefined) => name?.trim().toLowerCase();
 
 export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormProps) {
   const { t } = useTranslation();
@@ -140,7 +144,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
     issue: { getIssueById },
   } = useIssueDetail();
   const { fetchCycles } = useProjectIssueProperties();
-  const { getStateById } = useProjectState();
+  const { getStateById, fetchProjectStates } = useProjectState();
+  const { getLabelById, fetchProjectLabels } = useLabel();
   const { data: currentUser } = useUser();
 
   // a new work item starts assigned to the person creating it; they can pick someone else or clear it, and an
@@ -170,6 +175,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   const isTaskForm = !isDraft && !!workspaceSlug && !!projectId && !!getProjectById(projectId)?.is_task_details_enabled;
 
   const isDisabled = isSubmitting || isApplyingTemplate;
+  // a saved work item can move to another project (not a draft, nor a copy being made)
+  const isProjectLocked = (!!data?.id && isDraft) || !!data?.sourceIssueId || isProjectSelectionDisabled;
 
   // a project task has no "Create more": it saves and closes, so a toggle left on elsewhere doesn't carry over
   useEffect(() => {
@@ -191,10 +198,49 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
 
   const { getIndex } = getTabIndex(ETabIndices.ISSUE_FORM, isMobile);
 
+  /**
+   * A saved work item given another project ("Related to"): its status and labels become the new project's of the
+   * same name (status: else the same kind), the parent goes unless it's in that project, and the old project's
+   * cycle, module and estimate are dropped. Saving moves it (IssueModalBase).
+   */
+  const matchFieldsToProject = async (targetProjectId: string) => {
+    const slug = workspaceSlug?.toString();
+    if (!slug || !targetProjectId) return;
+    const [states, labels] = await Promise.all([
+      fetchProjectStates(slug, targetProjectId).catch(() => []),
+      fetchProjectLabels(slug, targetProjectId).catch(() => []),
+    ]);
+    if (getValues("project_id") !== targetProjectId) return; // changed again meanwhile
+    const dirty = { shouldDirty: true };
+    const current = getStateById(getValues("state_id") ?? "");
+    const sameKind = states.filter((state) => state.group === current?.group);
+    const state =
+      states.find((candidate) => current && comparableName(candidate.name) === comparableName(current.name)) ??
+      sameKind.find((candidate) => candidate.default) ??
+      sameKind[0] ??
+      states.find((candidate) => candidate.default) ??
+      states[0];
+    setValue("state_id", state?.id ?? null, dirty);
+    const labelNames = new Set((getValues("label_ids") ?? []).map((id) => comparableName(getLabelById(id)?.name)));
+    setValue(
+      "label_ids",
+      labels.filter((label) => labelNames.has(comparableName(label.name))).map((label) => label.id),
+      dirty
+    );
+    const parentId = getValues("parent_id");
+    if (parentId && getIssueById(parentId)?.project_id !== targetProjectId) setValue("parent_id", null, dirty);
+    // the server drops these with the move; not sent
+    setValue("cycle_id", null);
+    setValue("module_ids", []);
+    setValue("estimate_point", null);
+  };
+
   //reset few fields on projectId change
   useEffect(() => {
     if (isDirty) {
-      if (workItemTemplateId) {
+      if (data?.id && !isDraft && projectId) {
+        void matchFieldsToProject(projectId);
+      } else if (workItemTemplateId) {
         // reset work item template id
         setWorkItemTemplateId(null);
         reset({ ...formDefaults, project_id: projectId });
@@ -450,7 +496,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                 <div className="flex items-center gap-x-1">
                   <IssueProjectSelect
                     control={control}
-                    disabled={!!data?.id || !!data?.sourceIssueId || isProjectSelectionDisabled}
+                    disabled={isProjectLocked}
                     handleFormChange={handleFormChange}
                   />
                 </div>
@@ -473,7 +519,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                   issueId={data?.id}
                   titleField={titleInput}
                   descriptionField={descriptionEditor}
-                  isProjectSelectionDisabled={!!data?.id || !!data?.sourceIssueId || isProjectSelectionDisabled}
+                  isProjectSelectionDisabled={isProjectLocked}
                   handleFormChange={handleFormChange}
                 />
               ) : (

@@ -505,6 +505,39 @@ def rbac_switch_changed(sender, instance, created, **kwargs):
         schedule_project_access_sync(instance.id)
 
 
+@receiver(post_save, sender="db.IssueAssignee")
+def assignee_added(sender, instance, created, **kwargs):
+    """With role-based access on, a person assigned a project task becomes a member of its project (role Member,
+    made by the sync), so the task's link, worklogs and comments work for them. The full sync keeps it
+    (plane.utils.rbac.desired_project_roles) while the task stays assigned to them. Tickets keep their own rules."""
+    if not created or instance.deleted_at or not instance.assignee_id:
+        return
+    make_assignee_project_member(instance.workspace_id, instance.project_id, instance.assignee_id)
+
+
+def make_assignee_project_member(workspace_id, project_id, person):
+    """A project task's assignee as a member of its project (role Member, made by the sync), when role-based access
+    is on: on assigning (assignee_added) and when the task moves to another project (plane.app.views.issue.move)."""
+    from plane.db.models import Project, ProjectMember, ProjectUserProperty, Workspace, WorkspaceMember
+
+    if not Workspace.objects.filter(pk=workspace_id, is_rbac_enabled=True).exists():
+        return
+    if Project.all_objects.filter(pk=project_id, is_ticket_project=True).exists():
+        return
+    if not WorkspaceMember.objects.filter(workspace_id=workspace_id, member_id=person, is_active=True).exists():
+        return
+    member = 15  # ROLE.MEMBER
+    row = ProjectMember.objects.filter(project_id=project_id, member_id=person).first()
+    if row is None:
+        ProjectMember.objects.create(
+            workspace_id=workspace_id, project_id=project_id, member_id=person, role=member, rbac_managed=True
+        )
+        ProjectUserProperty.objects.get_or_create(workspace_id=workspace_id, project_id=project_id, user_id=person)
+    elif not row.is_active:
+        row.is_active, row.rbac_managed, row.role = True, True, max(row.role or 0, member)
+        row.save(update_fields=["is_active", "rbac_managed", "role"])
+
+
 @receiver(post_save, sender="db.Issue")
 def team_task_changed(sender, instance, created, **kwargs):
     # the team's members get (or lose) access to the task's project

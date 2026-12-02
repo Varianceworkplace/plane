@@ -13,6 +13,7 @@ import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { TextArea, TextAreaGroup } from "@makeplane/propel/components/text-area";
 import { CalendarOutline } from "@makeplane/propel/icons";
 import { DateSelect } from "@plane/blocks/property-select";
+import { Select } from "@plane/blocks/select";
 import { setToast } from "@plane/blocks/toast";
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
@@ -27,10 +28,18 @@ type Props = {
   issueId: string;
   /** edit mode when set */
   worklog?: TWorklog | null;
-  onClose: (saved: boolean) => void;
+  /** `issueStateId`: the task's status after new time was logged (On Hold or Completed) */
+  onClose: (saved: boolean, issueStateId?: string) => void;
 };
 
-type TErrors = Partial<Record<"started_at" | "ended_at" | "duration" | "description" | "error", string>>;
+type TErrors = Partial<Record<"started_at" | "ended_at" | "duration" | "description" | "status" | "error", string>>;
+
+/** How logging the time leaves the task, as when saving the timer (required for new time, as in Workplace). */
+type TClosingStatus = { key: "on_hold" | "completed"; label: string };
+const CLOSING_STATUSES: TClosingStatus[] = [
+  { key: "on_hold", label: "On Hold" },
+  { key: "completed", label: "Completed" },
+];
 
 /** The end may run this far past the clock (matches the server's allowance for device drift). */
 const CLOCK_SKEW_MS = 5 * 60 * 1000;
@@ -60,6 +69,7 @@ export function LogWorkModal(props: Props) {
   const [hours, setHours] = useState("");
   const [minutes, setMinutes] = useState("");
   const [description, setDescription] = useState("");
+  const [closingStatus, setClosingStatus] = useState<TClosingStatus | null>(null);
   const [errors, setErrors] = useState<TErrors>({});
   const [saving, setSaving] = useState(false);
   // an entry's fields as opened: what isn't changed is kept exactly (a timer's seconds, its exact start and end)
@@ -81,6 +91,7 @@ export function LogWorkModal(props: Props) {
     setHours(openedHours);
     setMinutes(openedMinutes);
     setDescription(worklog?.description ?? "");
+    setClosingStatus(null);
     setErrors({});
     opened.current = {
       startTime: started ? toTimeValue(started) : "",
@@ -154,6 +165,7 @@ export function LogWorkModal(props: Props) {
       next.duration = `The time can't be more than the ${formatWorklogDuration(span)} between start and end.`;
 
     if (!description.trim()) next.description = "Add a note about the work you did.";
+    if (!isEdit && !closingStatus) next.status = "Pick a status: On Hold or Completed.";
 
     setErrors(next);
     if (Object.keys(next).length || !start || !end) return null;
@@ -171,6 +183,7 @@ export function LogWorkModal(props: Props) {
         started_at: valid.start.toISOString(),
         ended_at: valid.end.toISOString(),
       };
+      let issueStateId: string | undefined;
       if (worklog) {
         // only what changed, so a timer entry keeps its exact seconds and its exact start and end
         await worklogService.update(workspaceSlug, projectId, issueId, worklog.id, {
@@ -178,9 +191,19 @@ export function LogWorkModal(props: Props) {
           ...(durationChanged ? { duration: payload.duration } : {}),
           ...(timesChanged ? { started_at: payload.started_at, ended_at: payload.ended_at } : {}),
         });
-      } else await worklogService.create(workspaceSlug, projectId, issueId, payload);
-      setToast({ type: "success", title: isEdit ? "Worklog updated" : "Time logged", message: "" });
-      onClose(true);
+      } else {
+        const created = await worklogService.create(workspaceSlug, projectId, issueId, {
+          ...payload,
+          status: closingStatus?.key,
+        });
+        issueStateId = created.issue_state_id;
+      }
+      setToast({
+        type: "success",
+        title: isEdit ? "Worklog updated" : "Time logged",
+        message: !isEdit && closingStatus ? `The task is now ${closingStatus.label}.` : "",
+      });
+      onClose(true, issueStateId);
     } catch (err) {
       const data = (err ?? {}) as TErrors;
       setErrors(data);
@@ -189,6 +212,7 @@ export function LogWorkModal(props: Props) {
         data.ended_at ||
         data.duration ||
         data.description ||
+        data.status ||
         data.error ||
         "Something went wrong. Please try again.";
       setToast({ type: "error", title: isEdit ? "Worklog not updated" : "Time not logged", message });
@@ -207,7 +231,7 @@ export function LogWorkModal(props: Props) {
   ) => (
     <Field name={field} invalid={!!errors[field]}>
       <div className="flex flex-col gap-1.5">
-        <FieldLabel size="md" inset={false}>
+        <FieldLabel size="md" inset={false} required>
           {label}
         </FieldLabel>
         <div className="grid grid-cols-[minmax(0,1fr)_8.5rem] gap-2">
@@ -239,7 +263,8 @@ export function LogWorkModal(props: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose(false)}>
-      <DialogContent size="md">
+      {/* wide enough for each date in full next to its time */}
+      <DialogContent size="lg">
         <div className="px-5 pt-5">
           <DialogTitle>{isEdit ? "Edit worklog" : "Log work"}</DialogTitle>
         </div>
@@ -326,7 +351,7 @@ export function LogWorkModal(props: Props) {
             </div>
             <Field name="description" invalid={!!errors.description}>
               <div className="flex flex-col gap-1.5">
-                <FieldLabel size="md" inset={false}>
+                <FieldLabel size="md" inset={false} required>
                   Note
                 </FieldLabel>
                 <TextAreaGroup resize="none">
@@ -349,6 +374,47 @@ export function LogWorkModal(props: Props) {
                 )}
               </div>
             </Field>
+            {!isEdit && (
+              <Field name="status" invalid={!!errors.status}>
+                <div className="flex flex-col gap-1.5">
+                  <FieldLabel size="md" inset={false} required>
+                    Status
+                  </FieldLabel>
+                  <div
+                    className={
+                      errors.status
+                        ? "rounded-md border-[0.5px] border-danger-strong"
+                        : "rounded-md border-[0.5px] border-subtle"
+                    }
+                  >
+                    <Select<TClosingStatus>
+                      getValues={() => CLOSING_STATUSES}
+                      value={closingStatus}
+                      onChange={(key) => {
+                        setClosingStatus(CLOSING_STATUSES.find((option) => option.key === key) ?? null);
+                        setErrors((prev) => ({ ...prev, status: undefined }));
+                      }}
+                      placeholder="Status"
+                      getOptionValue={(option) => option.key}
+                      getOptionLabel={(option) => option.label}
+                      showSearch={false}
+                      pinSelected={false}
+                    >
+                      <Select.Trigger<TClosingStatus> variant="select-md" className="w-full" aria-label="Status">
+                        <span className="truncate text-left">
+                          {closingStatus?.label ?? <span className="text-placeholder">Select a status</span>}
+                        </span>
+                      </Select.Trigger>
+                    </Select>
+                  </div>
+                  {errors.status ? (
+                    <span className="text-caption-md-regular text-danger-primary">{errors.status}</span>
+                  ) : (
+                    <span className="text-caption-md-regular text-tertiary">The task moves to this status.</span>
+                  )}
+                </div>
+              </Field>
+            )}
             <button type="submit" className="hidden" tabIndex={-1} />
           </form>
         </DialogMain>

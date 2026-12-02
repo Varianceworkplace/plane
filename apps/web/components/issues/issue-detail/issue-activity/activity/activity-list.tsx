@@ -32,6 +32,7 @@ import {
   IssueInboxActivity,
 } from "./actions";
 import { IssueMilestoneActivity } from "./actions/milestone";
+import { IssueProjectActivity } from "./actions/project";
 import { IssueWorklogActivity } from "./actions/worklog";
 
 type TIssueActivityItem = {
@@ -92,6 +93,8 @@ export const IssueActivityItem = observer(function IssueActivityItem(props: TIss
       return <IssueMilestoneActivity {...componentDefaultProps} />;
     case "worklog":
       return <IssueWorklogActivity {...componentDefaultProps} />;
+    case "project":
+      return <IssueProjectActivity {...componentDefaultProps} />;
     case "archived_at":
       return <IssueArchivedAtActivity {...componentDefaultProps} />;
     case "intake":

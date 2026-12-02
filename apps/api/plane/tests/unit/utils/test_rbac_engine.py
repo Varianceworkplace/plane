@@ -28,7 +28,7 @@ from plane.db.models import (
     WorkspaceMember,
 )
 from plane.db.models.workspace import Team
-from plane.utils.rbac import AccessProfile
+from plane.utils.rbac import AccessProfile, sync_project_access
 
 
 def _user(workspace, name, role=15):
@@ -160,12 +160,15 @@ class TestWorkItems:
         assert _visible_issues(org, "b1") == {"shared_b1", "b_b1", "private_b1"}
 
     @pytest.mark.django_db
-    def test_an_unassigned_work_item_stays_with_its_creator_until_it_is_assigned(self, org):
+    def test_a_work_item_stays_visible_to_its_creator_but_changes_hands_when_assigned(self, org):
         assert _visible_issues(org, "a1") == {"shared_a1", "shared_new", "b_a1"}
+        assert _profile(org, "a1").can_on_work_item("edit", org["issues"]["shared_new"])
         IssueAssignee.objects.create(
             issue=org["issues"]["shared_new"], assignee=org["people"]["b1"], project=org["projects"]["shared"]
         )
-        assert _visible_issues(org, "a1") == {"shared_a1", "b_a1"}
+        # the creator still sees and changes it (user's decision, 2 Dec 2026), but can't delete it
+        assert _visible_issues(org, "a1") == {"shared_a1", "shared_new", "b_a1"}
+        assert _profile(org, "a1").can_on_work_item("edit", org["issues"]["shared_new"])
 
     @pytest.mark.django_db
     def test_no_role_means_no_projects_or_work_items_until_one_is_given(self, org):
@@ -339,3 +342,64 @@ class TestPerRequestCache:
             assert access_for(request, org["workspace"].id) is first
         # a new request works it out again
         assert access_for(SimpleNamespace(user=org["people"]["pm_a"]), org["workspace"].id) is not first
+
+
+@pytest.mark.unit
+class TestAssigneesBecomeMembers:
+    """A person assigned a project task becomes a member of its project (role Member, made by the sync), so the
+    task's link, worklogs and comments work for them; it doesn't widen what their role lets them do."""
+
+    @pytest.fixture
+    def setup(self, org):
+        from plane.db.models import ProjectMember
+
+        org["workspace"].is_rbac_enabled = True
+        org["workspace"].save(update_fields=["is_rbac_enabled"])
+        sync_project_access(org["workspace"].id)
+        # A1 (an Employee) isn't in the Open project
+        assert not ProjectMember.objects.filter(
+            project=org["projects"]["open"], member=org["people"]["a1"], is_active=True
+        ).exists()
+        return org
+
+    def _membership(self, org, who, project="open"):
+        from plane.db.models import ProjectMember
+
+        return ProjectMember.objects.filter(project=org["projects"][project], member=org["people"][who]).first()
+
+    @pytest.mark.django_db
+    def test_assigning_a_task_makes_the_assignee_a_member(self, setup):
+        org = setup
+        issue = _issue(org["projects"]["open"], "Open - for A1", assignee=org["people"]["a1"])
+        row = self._membership(org, "a1")
+        assert row and row.is_active and row.role == 15 and row.rbac_managed
+        # the full sync keeps it
+        sync_project_access(org["workspace"].id)
+        assert self._membership(org, "a1").is_active
+        # their role's rules don't widen: they see their own task only and can't create work items there
+        a1 = _profile(org, "a1")
+        assert a1.can_on_work_item("view", issue)
+        assert not a1.can_create_work_item(org["projects"]["open"].id)
+
+    @pytest.mark.django_db
+    def test_not_with_role_based_access_off(self, org):
+        org["workspace"].is_rbac_enabled = False
+        org["workspace"].save(update_fields=["is_rbac_enabled"])
+        _issue(org["projects"]["open"], "Open - for A1", assignee=org["people"]["a1"])
+        assert self._membership(org, "a1") is None
+
+
+@pytest.mark.unit
+class TestCreatorsSeeWhatTheyAssign:
+    @pytest.mark.django_db
+    def test_the_creator_still_sees_and_edits_a_task_assigned_to_someone_else_but_cannot_delete_it(self, org):
+        # B1 (an Employee, Own scope) creates a task in Beta and gives it to A1
+        issue = _issue(
+            org["projects"]["b"], "Beta - from B1 for A1", assignee=org["people"]["a1"], creator=org["people"]["b1"]
+        )
+        b1 = _profile(org, "b1")
+        assert b1.can_on_work_item("view", issue)
+        assert b1.can_on_work_item("edit", issue)
+        assert not b1.can_on_work_item("delete", issue)
+        # someone else who neither created nor holds it still doesn't see it
+        assert not _profile(org, "a2").can_on_work_item("view", issue)

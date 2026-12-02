@@ -21,6 +21,7 @@ import { Header } from "@plane/blocks/layout";
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { CountChip } from "@/components/common/count-chip";
 import { DisplayFiltersSelection, FiltersDropdown, LayoutSelection } from "@/components/issues/issue-layouts/filters";
+import { WorkItemAssigneeFilter } from "@/components/issues/work-item-assignee-filter";
 import { WorkItemDateFilter } from "@/components/issues/work-item-date-filter";
 import { WorkItemSearchBox } from "@/components/issues/work-item-search-box";
 import { WorkItemFiltersToggle } from "@/components/work-item-filters/filters-toggle";
@@ -47,7 +48,16 @@ export const ProjectTasksHeader = observer(function ProjectTasksHeader() {
   const { projectsWithCreatePermissions } = useUser();
   const canCreate = Object.keys(projectsWithCreatePermissions ?? {}).some((id) => canCreateWorkItem(id, workspaceSlug));
   const {
-    issuesFilter: { filters, updateFilters, searchQuery, updateSearchQuery, dateFilter, updateDateFilter },
+    issuesFilter: {
+      filters,
+      updateFilters,
+      searchQuery,
+      updateSearchQuery,
+      dateFilter,
+      updateDateFilter,
+      assigneeFilter,
+      updateAssigneeFilter,
+    },
     issues: { getGroupIssueCount },
   } = useIssues(EIssuesStoreType.GLOBAL);
 
@@ -119,6 +129,12 @@ export const ProjectTasksHeader = observer(function ProjectTasksHeader() {
       </Header.LeftItem>
       <Header.RightItem>
         <WorkItemSearchBox key={viewId} value={activeSearch} onSearch={handleSearch} />
+        <WorkItemAssigneeFilter
+          value={(viewId && assigneeFilter[viewId]) || []}
+          onChange={(memberIds) => {
+            if (workspaceSlug && viewId) updateAssigneeFilter(workspaceSlug, viewId, memberIds);
+          }}
+        />
         <WorkItemDateFilter
           value={viewId ? dateFilter[viewId] : undefined}
           onChange={(filter) => {

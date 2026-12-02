@@ -12,6 +12,7 @@ from plane.app.views import (
     IssueAttachmentEndpoint,
     CommentReactionViewSet,
     IssueActivityEndpoint,
+    IssueMoveProjectEndpoint,
     IssueArchiveViewSet,
     IssueCommentViewSet,
     IssueListEndpoint,
@@ -67,6 +68,12 @@ urlpatterns = [
             }
         ),
         name="project-issue",
+    ),
+    # "Related to" in a project task's Update dialog: move it (and its sub-tasks) to another project
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/move-project/",
+        IssueMoveProjectEndpoint.as_view(),
+        name="project-issue-move-project",
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/issue-labels/",

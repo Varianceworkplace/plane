@@ -203,6 +203,16 @@ export const TaskDetailsFormSection = observer(function TaskDetailsFormSection(p
     setIssuePropertyValues,
   ]);
 
+  // moving the task to another project ("Related to"): the old project's milestone doesn't apply there
+  const savedProjectId = issueId ? getIssueById(issueId)?.project_id : undefined;
+  useEffect(() => {
+    if (!savedProjectId || !projectId || projectId === savedProjectId) return;
+    setIssuePropertyValues((previous) => {
+      const current = readTaskDetailsForm(previous);
+      return current.milestone_id ? { ...current, milestone_id: null } : previous;
+    });
+  }, [projectId, savedProjectId, setIssuePropertyValues]);
+
   if (!enabled) return null;
 
   const update = (patch: Partial<TTaskDetailsFormValues>) =>
