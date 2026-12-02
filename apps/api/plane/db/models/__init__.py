@@ -115,6 +115,7 @@ from .rbac import (
     RBAC_ACTIONS,
     RBAC_MODULES,
     RBAC_SCOPES,
+    module_actions,
     SYSTEM_ROLES,
     TEAM_PERMISSION_SCOPES,
 )

@@ -96,17 +96,26 @@ export function PermissionGrid<S extends string>(props: {
             {overview.modules.map((module) => (
               <tr key={module.key} className="border-b-[0.5px] border-subtle last:border-b-0">
                 <td className="px-3 py-1.5 text-body-xs-medium whitespace-nowrap text-primary">{module.label}</td>
-                {overview.actions.map((action) => (
-                  <td key={action} className="w-36 px-2 py-1.5">
-                    <ScopeSelect<S>
-                      value={matrix[module.key]?.[action]}
-                      onChange={(scope) => onChange(module.key, action, scope)}
-                      scopes={overview.scopes}
-                      label={`${module.label}: ${ACTION_LABELS[action]}`}
-                      inherit={inherit}
-                    />
-                  </td>
-                ))}
+                {overview.actions.map((action) =>
+                  module.actions && !module.actions.includes(action) ? (
+                    // not something this module has (Timesheet: only View)
+                    <td key={action} className="w-36 px-2 py-1.5">
+                      <span className="block px-2 text-placeholder" title="Not applicable">
+                        —
+                      </span>
+                    </td>
+                  ) : (
+                    <td key={action} className="w-36 px-2 py-1.5">
+                      <ScopeSelect<S>
+                        value={matrix[module.key]?.[action]}
+                        onChange={(scope) => onChange(module.key, action, scope)}
+                        scopes={overview.scopes}
+                        label={`${module.label}: ${ACTION_LABELS[action]}`}
+                        inherit={inherit}
+                      />
+                    </td>
+                  )
+                )}
               </tr>
             ))}
           </tbody>
@@ -127,6 +136,10 @@ export function PermissionGrid<S extends string>(props: {
       <p className="text-caption-md-regular text-tertiary">
         Worklogs and reports › Delete is the same for every role, whatever the scope: only HR (every entry), Project
         Managers (their own and their team&apos;s time) and workspace admins delete time entries.
+      </p>
+      <p className="text-caption-md-regular text-tertiary">
+        Timesheet › View decides whose entries the Time Sheet lists and exports; everyone always sees their own (Not
+        allowed: only their own). Changing and deleting entries follow Worklogs and reports.
       </p>
     </>
   );

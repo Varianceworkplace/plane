@@ -13,7 +13,8 @@ export type TAccessControl = {
   is_rbac_enabled: boolean;
   /** only workspace admins switch role-based access on or off */
   can_switch: boolean;
-  modules: { key: string; label: string }[];
+  /** `actions`: the ones the module takes (Timesheet: only View); the role editor shows the others as "—" */
+  modules: { key: string; label: string; actions?: TRbacAction[] }[];
   actions: TRbacAction[];
   scopes: TRbacScope[];
   /** a team member's seniority, lowest first: in their teams, people see the timesheets of the levels below */

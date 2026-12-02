@@ -55,7 +55,7 @@ export const ProjectTasksHeader = observer(function ProjectTasksHeader() {
       updateSearchQuery,
       dateFilter,
       updateDateFilter,
-      assigneeFilter,
+      getAssigneeFilter,
       updateAssigneeFilter,
     },
     issues: { getGroupIssueCount },
@@ -130,7 +130,7 @@ export const ProjectTasksHeader = observer(function ProjectTasksHeader() {
       <Header.RightItem>
         <WorkItemSearchBox key={viewId} value={activeSearch} onSearch={handleSearch} />
         <WorkItemAssigneeFilter
-          value={(viewId && assigneeFilter[viewId]) || []}
+          value={viewId ? getAssigneeFilter(viewId) : []}
           onChange={(memberIds) => {
             if (workspaceSlug && viewId) updateAssigneeFilter(workspaceSlug, viewId, memberIds);
           }}

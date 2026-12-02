@@ -35,6 +35,8 @@ RBAC_MODULES = {
     "work_items": "Work items",
     "milestones": "Milestones",
     "worklogs": "Worklogs and reports",
+    # whose entries the Time Sheet lists and exports (user's request, 2 Dec 2026); before it, Worklogs › View
+    "timesheet": "Timesheet",
     "members": "Employees and members",
     "tickets": "Tickets",
     "analytics": "Analytics and dashboards",
@@ -42,6 +44,15 @@ RBAC_MODULES = {
     "role_management": "Role management",
 }
 RBAC_ACTIONS = ["view", "create", "edit", "delete"]
+# modules that take only some actions (the role editor shows the others as not applicable); every other takes all.
+# Timesheet: only whose entries it lists; changing and deleting them follow Worklogs and reports.
+RBAC_MODULE_ACTIONS = {"timesheet": ["view"]}
+
+
+def module_actions(module):
+    return RBAC_MODULE_ACTIONS.get(module, RBAC_ACTIONS)
+
+
 # Which records an action reaches, narrowest first:
 #   own    - mine: assigned to me (tickets, worklogs: mine as creator / logger; members: my own profile)
 #   member - in projects I'm a member of
@@ -73,6 +84,7 @@ SYSTEM_ROLES = {
             "work_items": ALL,
             "milestones": ALL,
             "worklogs": {"view": "all", "create": "own", "edit": "own"},
+            "timesheet": {"view": "all"},
             "members": ALL,
             "tickets": OWN_TICKETS,
             "analytics": {"view": "all"},
@@ -89,6 +101,7 @@ SYSTEM_ROLES = {
             # every project's milestones are visible to everyone (of the projects they can see)
             "milestones": {**TEAM, "view": "all"},
             "worklogs": {"view": "team", "create": "own", "edit": "own"},
+            "timesheet": {"view": "team"},
             # edit = switch their team members between Member and Guest (Workspace settings › Members)
             "members": {"view": "team", "edit": "team"},
             "tickets": OWN_TICKETS,
@@ -104,6 +117,7 @@ SYSTEM_ROLES = {
             "work_items": {"view": "own", "create": "member", "edit": "own"},
             "milestones": {"view": "all"},
             "worklogs": {"view": "own", "create": "own", "edit": "own"},
+            "timesheet": {"view": "own"},
             "members": {"view": "own"},
             "tickets": OWN_TICKETS,
             "analytics": {"view": "own"},

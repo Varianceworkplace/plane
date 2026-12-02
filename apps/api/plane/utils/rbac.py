@@ -330,14 +330,16 @@ class AccessProfile:
 
     # ------------------------------------------------------------ worklogs
 
-    def worklog_q(self, action):
+    def worklog_q(self, action, module="worklogs"):
         """Filter on IssueWorkLog: own = logged by me; member = in my projects; team = mine and the people's in the
         teams I lead (time is a person's: a team scope never reaches people outside my teams, also not in my team
         projects); all = everyone's.
 
         Viewing also reaches the time of the people below me in my teams (junior_member_ids), whatever my scope,
-        as long as my roles let me view worklogs at all."""
-        scopes = self.scopes("worklogs", action)
+        as long as my roles let me view worklogs at all.
+
+        `module` "timesheet": the Time Sheet's own View (whose entries it lists), the same rule otherwise."""
+        scopes = self.scopes(module, action)
         if "all" in scopes:
             return Q()
         q = Q(pk__in=[])
@@ -366,10 +368,10 @@ class AccessProfile:
         people = self.worklog_delete_people_ids()
         return people is None or worklog.logged_by_id in people
 
-    def worklog_people_ids(self):
+    def worklog_people_ids(self, module="worklogs"):
         """The people whose time I may see (worklog_q("view")), or None for everyone. People whose time I see only
-        in some projects (Member scope) count once they have time there."""
-        scopes = self.scopes("worklogs", "view")
+        in some projects (Member scope) count once they have time there. `module`: as worklog_q."""
+        scopes = self.scopes(module, "view")
         if "all" in scopes:
             return None
         ids = {self.user_id}

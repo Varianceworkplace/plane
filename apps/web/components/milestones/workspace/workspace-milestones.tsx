@@ -29,8 +29,9 @@ import { Select } from "@plane/blocks/select";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { renderFormattedDate } from "@plane/utils";
 // hooks
+import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { useProject } from "@/hooks/store/use-project";
-import { useUserPermissions } from "@/hooks/store/user";
+import { useUser, useUserPermissions } from "@/hooks/store/user";
 // local imports
 import { MilestoneProgressIcon, useMilestoneOptions, useWorkspaceMilestones } from "../helpers";
 import { MilestoneAssignee, MilestoneStatusBadge } from "../milestone-fields";
@@ -80,6 +81,9 @@ export const WorkspaceMilestones = observer(function WorkspaceMilestones(props: 
   const [search, setSearch] = useState("");
   const [projectFilter, setProjectFilter] = useState<string[]>([]);
   const [statusFilter, setStatusFilter] = useState<string[]>([]);
+  // whose milestones: the signed-in person's first (user's request, 2 Dec 2026); clearing it shows everyone's
+  const { data: currentUser } = useUser();
+  const [assigneeFilter, setAssigneeFilter] = useState<string[]>(() => (currentUser?.id ? [currentUser.id] : []));
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState<TMilestone | null>(null);
   const [deleting, setDeleting] = useState<TMilestone | null>(null);
@@ -115,10 +119,12 @@ export const WorkspaceMilestones = observer(function WorkspaceMilestones(props: 
       (milestone) =>
         (!query || milestone.title.toLowerCase().includes(query)) &&
         (!projectFilter.length || projectFilter.includes(milestone.project_id)) &&
-        (!statusFilter.length || statusFilter.includes(milestone.status))
+        (!statusFilter.length || statusFilter.includes(milestone.status)) &&
+        (!assigneeFilter.length || (!!milestone.assigned_to_id && assigneeFilter.includes(milestone.assigned_to_id)))
     );
-  }, [milestones, search, projectFilter, statusFilter]);
-  const hasFilters = !!search.trim() || projectFilter.length > 0 || statusFilter.length > 0;
+  }, [milestones, search, projectFilter, statusFilter, assigneeFilter]);
+  const hasFilters =
+    !!search.trim() || projectFilter.length > 0 || statusFilter.length > 0 || assigneeFilter.length > 0;
 
   return (
     <div className="flex h-full w-full flex-col">
@@ -149,6 +155,15 @@ export const WorkspaceMilestones = observer(function WorkspaceMilestones(props: 
           onChange={setProjectFilter}
           placeholder="Projects"
           searchPlaceholder="Search projects"
+        />
+        <MemberSelect
+          multiple
+          testId="milestone-assignee-filter"
+          value={assigneeFilter}
+          onChange={setAssigneeFilter}
+          variant="pill-md"
+          placeholder="Assigned to"
+          tooltip={{ heading: "Assigned to", emptyContent: "Everyone" }}
         />
         <Select<TStatusOption>
           multiple

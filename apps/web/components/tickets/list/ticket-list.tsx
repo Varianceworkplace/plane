@@ -43,6 +43,7 @@ import { setToast } from "@plane/blocks/toast";
 import type { TIssuePriorities, TStateGroups } from "@plane/types";
 import { calculateTimeAgo, cn, renderFormattedDate } from "@plane/utils";
 // hooks
+import { useUser } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 // services
 import { TicketService } from "@/services/ticket.service";
@@ -121,7 +122,9 @@ export function TicketList(props: Props) {
   const [keyword, setKeyword] = useState("");
   const [stateIds, setStateIds] = useState<string[]>([]);
   const [priorities, setPriorities] = useState<string[]>([]);
-  const [assigneeIds, setAssigneeIds] = useState<string[]>([]);
+  // the signed-in person's tickets first (user's request, 2 Dec 2026); clearing it shows everyone's
+  const { data: currentUser } = useUser();
+  const [assigneeIds, setAssigneeIds] = useState<string[]>(() => (currentUser?.id ? [currentUser.id] : []));
   const [alphabet, setAlphabet] = useState("");
   const [showAlphabet, setShowAlphabet] = useState(false);
   const [orderBy, setOrderBy] = useState("-created_at");
