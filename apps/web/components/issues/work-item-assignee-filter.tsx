@@ -24,6 +24,7 @@ export function WorkItemAssigneeFilter(props: TWorkItemAssigneeFilterProps) {
     <MemberSelect
       multiple
       testId="work-item-assignee-filter"
+      activeOnly
       value={value}
       onChange={onChange}
       variant="pill-md"

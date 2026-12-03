@@ -452,6 +452,21 @@ class ProjectViewSet(BaseViewSet):
 
         if serializer.is_valid():
             serializer.save()
+            # a new lead who isn't in the project joins it, as when the project is created with them as lead
+            lead_id = request.data.get("project_lead")
+            if (
+                lead_id
+                and WorkspaceMember.objects.filter(
+                    workspace_id=project.workspace_id, member_id=lead_id, is_active=True, role__gte=ROLE.MEMBER.value
+                ).exists()
+            ):
+                lead_role = ROLE.MEMBER.value if is_rbac_enabled(project.workspace_id) else ROLE.ADMIN.value
+                lead_row = ProjectMember.objects.filter(project_id=project.id, member_id=lead_id).first()
+                if lead_row is None:
+                    ProjectMember.objects.create(project_id=project.id, member_id=lead_id, role=lead_role)
+                elif not lead_row.is_active:
+                    lead_row.is_active, lead_row.role = True, max(lead_row.role or 0, lead_role)
+                    lead_row.save(update_fields=["is_active", "role"])
             # a project is assigned to a person or a team: picking a lead takes the team off it
             if request.data.get("project_lead") and ProjectDetail.objects.filter(
                 project=project, assigned_team__isnull=False
