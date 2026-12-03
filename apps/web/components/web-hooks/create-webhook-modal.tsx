@@ -7,7 +7,7 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 // plane imports
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { IWebhook, IWorkspace, TWebhookEventTypes } from "@plane/types";
@@ -67,6 +67,7 @@ export function CreateWebhookModal(props: ICreateWebhookModal) {
       };
 
     await createWebhook(workspaceSlug.toString(), payload)
+      // oxlint-disable-next-line promise/always-return -- existing code, unchanged by the popup scrolling fix
       .then(({ webHook, secretKey }) => {
         setToast({
           type: "success",

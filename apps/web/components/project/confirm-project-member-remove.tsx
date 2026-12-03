@@ -21,7 +21,7 @@ import {
   DialogHeading,
   DialogMain,
   DialogTitle,
-} from "@makeplane/propel/components/dialog";
+} from "@/components/ui/dialog";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useUser } from "@/hooks/store/user";

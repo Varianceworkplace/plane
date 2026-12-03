@@ -9,7 +9,7 @@ import { observer } from "mobx-react";
 import { useSWRConfig } from "swr";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
-import { Dialog, DialogActions, DialogContent, DialogMain, DialogTitle } from "@makeplane/propel/components/dialog";
+import { Dialog, DialogActions, DialogContent, DialogMain, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@makeplane/propel/components/switch";
 import { CheckDoneFilled } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";

@@ -6,7 +6,7 @@
 
 import React from "react";
 import { observer } from "mobx-react";
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import type { IWorkspace } from "@plane/types";
 // components
 import { DeleteWorkspaceForm } from "@/components/workspace/delete-workspace-form";

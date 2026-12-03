@@ -10,7 +10,7 @@ import useSWR from "swr";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { Checkbox } from "@makeplane/propel/components/checkbox";
-import { Dialog, DialogActions, DialogContent, DialogMain, DialogTitle } from "@makeplane/propel/components/dialog";
+import { Dialog, DialogActions, DialogContent, DialogMain, DialogTitle } from "@/components/ui/dialog";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Input, InputGroup } from "@makeplane/propel/components/input";
@@ -48,7 +48,7 @@ import { useAppRouter } from "@/hooks/use-app-router";
 // services
 import { TicketService } from "@/services/ticket.service";
 // local
-import { ALPHABET, TICKET_DECISION_STATUSES } from "../constants";
+import { ALPHABET, REQUIRED_APPROVAL_STATUS, TICKET_DECISION_STATUSES } from "../constants";
 import {
   TicketChoiceSelect,
   TicketMemberBadge,
@@ -127,7 +127,8 @@ export function TicketList(props: Props) {
   const [assigneeIds, setAssigneeIds] = useState<string[]>(() => (currentUser?.id ? [currentUser.id] : []));
   const [alphabet, setAlphabet] = useState("");
   const [showAlphabet, setShowAlphabet] = useState(false);
-  const [orderBy, setOrderBy] = useState("-created_at");
+  // the latest-modified tickets first (user's request, 3 Dec 2026); the Sort menu picks another order
+  const [orderBy, setOrderBy] = useState("-updated_at");
   const [page, setPage] = useState(1);
   // selection and dialogs
   const [selected, setSelected] = useState<string[]>([]);
@@ -501,7 +502,11 @@ export function TicketList(props: Props) {
                           meta={meta}
                           value={ticket.state?.id ?? ""}
                           onChange={(id) => id !== ticket.state?.id && void updateInline(ticket, { state_id: id })}
-                          hide={ticket.approval?.status === "pending" ? TICKET_DECISION_STATUSES : undefined}
+                          hide={[
+                            ...(ticket.approval?.status === "pending" ? TICKET_DECISION_STATUSES : []),
+                            // picked when a ticket is created, not afterwards
+                            ...(ticket.state?.name !== REQUIRED_APPROVAL_STATUS ? [REQUIRED_APPROVAL_STATUS] : []),
+                          ]}
                         />
                         <TicketApprovalTag ticket={ticket} />
                       </span>
@@ -696,7 +701,13 @@ function MassEditDialog(props: {
           <div className="flex flex-col gap-2.5 px-5 py-4">
             {row(
               "Status",
-              <TicketStatusSelect meta={meta} value={changes.state_id ?? ""} onChange={(v) => set("state_id", v)} />
+              <TicketStatusSelect
+                meta={meta}
+                value={changes.state_id ?? ""}
+                onChange={(v) => set("state_id", v)}
+                // picked when a ticket is created, not afterwards
+                hide={[REQUIRED_APPROVAL_STATUS]}
+              />
             )}
             {row(
               "Priority",

@@ -8,7 +8,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
-import { Dialog, DialogActions, DialogContent, DialogMain, DialogTitle } from "@makeplane/propel/components/dialog";
+import { Dialog, DialogActions, DialogContent, DialogMain, DialogTitle } from "@/components/ui/dialog";
 import { TextArea, TextAreaGroup } from "@makeplane/propel/components/text-area";
 import { CloseCircleOutline, HourglassOutline, TickCircleOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
@@ -59,7 +59,8 @@ export const TicketApprovalPanel = observer(function TicketApprovalPanel(props: 
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
   const approval = ticket.approval;
-  if (!approval) return null;
+  // a ticket created outside Required Approval has no approval to show
+  if (!approval || approval.status === "not_required") return null;
   const manager = ticket.manager?.name ?? "the Manager";
   const assignee = ticket.assignee?.name ?? "the assignee";
   const iAmAssignee = !!currentUser && ticket.assignee?.id === currentUser.id;

@@ -40,7 +40,7 @@ import { useAppRouter } from "@/hooks/use-app-router";
 // services
 import { TicketService } from "@/services/ticket.service";
 // local
-import { TICKET_DECISION_STATUSES, TICKET_SECTIONS } from "../constants";
+import { REQUIRED_APPROVAL_STATUS, TICKET_DECISION_STATUSES, TICKET_SECTIONS } from "../constants";
 import {
   TicketChoiceSelect,
   TicketMemberBadge,
@@ -216,7 +216,11 @@ export function TicketDetail(props: Props) {
                   onChange={(id) => id && id !== ticket.state?.id && void update({ state_id: id }, "Status")}
                   variant="select-ghost-md"
                   className="w-full"
-                  hide={waiting ? TICKET_DECISION_STATUSES : undefined}
+                  hide={[
+                    ...(waiting ? TICKET_DECISION_STATUSES : []),
+                    // picked when a ticket is created, not afterwards
+                    ...(ticket.state?.name !== REQUIRED_APPROVAL_STATUS ? [REQUIRED_APPROVAL_STATUS] : []),
+                  ]}
                 />
               ) : (
                 <TicketStateBadge state={ticket.state} bordered={false} />

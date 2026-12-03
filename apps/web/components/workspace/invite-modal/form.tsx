@@ -12,7 +12,7 @@ import {
   DialogHeading,
   DialogMain,
   DialogTitle,
-} from "@makeplane/propel/components/dialog";
+} from "@/components/ui/dialog";
 
 type TInvitationFormProps = {
   title: string;

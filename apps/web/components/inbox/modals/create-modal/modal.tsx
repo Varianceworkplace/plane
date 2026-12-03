@@ -6,7 +6,7 @@
 
 import { useState } from "react";
 // plane imports
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 // local imports
 import { InboxIssueCreateRoot } from "./create-root";
 

@@ -20,7 +20,7 @@ import {
   DialogInfo,
   DialogMain,
   DialogTitle,
-} from "@makeplane/propel/components/dialog";
+} from "@/components/ui/dialog";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { EmojiPicker, Logo } from "@plane/blocks/emoji-icon-picker";
 import { GlobeOutline, LockOutline, PagesOutline } from "@makeplane/propel/icons";

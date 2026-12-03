@@ -861,3 +861,29 @@ def test_an_unknown_status_is_refused_and_nothing_is_logged(setup):
     assert response.status_code == status.HTTP_400_BAD_REQUEST
     assert "status" in response.json()
     assert not IssueWorkLog.objects.filter(issue=setup["issue"]).exists()
+
+
+# ------------------------------------------- time on a task is its latest change (user's request, 3 Dec 2026)
+
+
+@pytest.mark.contract
+def test_timer_and_logged_time_make_the_task_the_latest_change(setup):
+    issue, member = setup["issue"], setup["people"]["member"]
+    Issue.all_objects.filter(pk=issue.pk).update(updated_at=timezone.now() - timedelta(days=30), updated_by=None)
+
+    def last_change():
+        issue.refresh_from_db()
+        return issue.updated_at, issue.updated_by_id
+
+    assert setup["clients"]["member"].post(_start_url(setup)).status_code == 201
+    started_at, by = last_change()
+    assert timezone.now() - started_at < timedelta(minutes=1) and by == member.id
+
+    Issue.all_objects.filter(pk=issue.pk).update(updated_at=timezone.now() - timedelta(days=30))
+    stop = setup["clients"]["member"].post(_timer_url(setup, "stop/"))
+    assert stop.status_code == 200
+    assert timezone.now() - last_change()[0] < timedelta(minutes=1)
+
+    Issue.all_objects.filter(pk=issue.pk).update(updated_at=timezone.now() - timedelta(days=30))
+    _log(setup)
+    assert timezone.now() - last_change()[0] < timedelta(minutes=1)

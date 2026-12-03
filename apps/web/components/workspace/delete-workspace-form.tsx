@@ -19,7 +19,7 @@ import {
   DialogHeading,
   DialogMain,
   DialogTitle,
-} from "@makeplane/propel/components/dialog";
+} from "@/components/ui/dialog";
 import { setToast } from "@plane/blocks/toast";
 import type { IWorkspace } from "@plane/types";
 

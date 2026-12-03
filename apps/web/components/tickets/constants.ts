@@ -111,6 +111,13 @@ export const TICKET_SECTIONS: TTicketSection[] = [
   },
 ];
 
+/**
+ * A new ticket in this status waits for its Manager's approval (the Manager is required then, and is told in their
+ * Inbox); one created in any other status needs none. Picked only when a ticket is created (user's request,
+ * 2 Dec 2026).
+ */
+export const REQUIRED_APPROVAL_STATUS = "Required Approval";
+
 /** Set by the Manager's Approve / Reject while a ticket waits for approval, so not offered to anyone else then. */
 export const TICKET_DECISION_STATUSES: readonly string[] = ["Approved", "Reject"];
 

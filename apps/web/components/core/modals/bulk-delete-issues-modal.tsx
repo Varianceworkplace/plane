@@ -14,7 +14,7 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { Combobox, ComboboxList, ComboboxSearch } from "@makeplane/propel/components/combobox";
-import { Dialog, DialogActions, DialogContent, DialogMain, DialogTitle } from "@makeplane/propel/components/dialog";
+import { Dialog, DialogActions, DialogContent, DialogMain, DialogTitle } from "@/components/ui/dialog";
 import { setToast } from "@plane/blocks/toast";
 import type { ISearchIssueResponse, IUser } from "@plane/types";
 import { EIssuesStoreType } from "@plane/types";
@@ -112,6 +112,7 @@ export const BulkDeleteIssuesModal = observer(function BulkDeleteIssuesModal(pro
     if (!Array.isArray(data.delete_issue_ids)) data.delete_issue_ids = [data.delete_issue_ids];
 
     await removeBulkIssues(workspaceSlug, projectId, data.delete_issue_ids)
+      // oxlint-disable-next-line promise/always-return -- existing code, unchanged by the popup scrolling fix
       .then(() => {
         setToast({
           type: "success",

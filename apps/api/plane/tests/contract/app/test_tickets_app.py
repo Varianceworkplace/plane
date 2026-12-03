@@ -18,7 +18,17 @@ import pytest
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from plane.db.models import Issue, IssueActivity, IssueComment, Project, ProjectMember, Ticket, User, WorkspaceMember
+from plane.db.models import (
+    Issue,
+    IssueActivity,
+    IssueComment,
+    Notification,
+    Project,
+    ProjectMember,
+    Ticket,
+    User,
+    WorkspaceMember,
+)
 
 BASE = "/api/workspaces/{slug}/tickets/"
 
@@ -99,7 +109,8 @@ class TestTicketCreate:
     def test_required_fields(self, clients, workspace):
         response = clients["hiral"].post(BASE.format(slug=workspace.slug), {}, format="json")
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert set(response.json()) >= {"name", "assignee_id", "state_id", "manager_id"}
+        # the Manager is required only for a ticket that needs approval (TestRequiredApproval)
+        assert set(response.json()) >= {"name", "assignee_id", "state_id"}
 
     @pytest.mark.django_db
     def test_numbering_and_creator(self, ticket, people):
@@ -137,6 +148,8 @@ class TestTicketCreate:
     @pytest.mark.django_db
     def test_statuses_match_crm(self, meta):
         assert [s["name"] for s in meta["statuses"]] == [
+            # a ticket that needs its Manager's approval starts here (TestRequiredApproval)
+            "Required Approval",
             "Open",
             "In Progress",
             "Wait For Response",
@@ -166,7 +179,7 @@ class TestTicketVisibility:
             "name": "Managed by Manoj",
             "assignee_id": str(people["vijay"].id),
             "manager_id": str(people["manoj"].id),
-            "state_id": _status_id(meta, "Open"),
+            "state_id": _status_id(meta, "Required Approval"),
         }
         ticket = clients["hiral"].post(BASE.format(slug=workspace.slug), payload, format="json").json()
         response = clients["manoj"].get(_detail(workspace, ticket))
@@ -432,11 +445,12 @@ class TestTicketViewsAndSummary:
 
 
 def _new_ticket(clients, people, workspace, meta, creator="hiral", assignee="raj", manager="manoj"):
+    """A ticket that needs its Manager's approval (created in Required Approval)."""
     payload = {
         "name": "New laptop",
         "assignee_id": str(people[assignee].id),
         "manager_id": str(people[manager].id),
-        "state_id": _status_id(meta, "Open"),
+        "state_id": _status_id(meta, "Required Approval"),
         "priority": "high",
     }
     response = clients[creator].post(BASE.format(slug=workspace.slug), payload, format="json")
@@ -559,3 +573,85 @@ class TestApproval:
         # unless the creator is the Manager, who approves it at once
         response = clients["manoj"].post(BASE.format(slug=workspace.slug), payload, format="json")
         assert response.status_code == 201 and response.json()["approval"]["status"] == "approved"
+
+
+# ------------------------------------------------ approval only when asked for (user's request, 2 Dec 2026)
+
+
+def _notifications(clients, who, workspace):
+    response = clients[who].get(f"/api/workspaces/{workspace.slug}/users/notifications/")
+    assert response.status_code == 200, response.content
+    body = response.json()
+    return body["results"] if isinstance(body, dict) else body
+
+
+@pytest.mark.contract
+class TestRequiredApproval:
+    @pytest.mark.django_db
+    def test_an_open_ticket_needs_no_approval_and_no_manager(self, clients, people, workspace, meta):
+        payload = {
+            "name": "Printer jam",
+            "assignee_id": str(people["raj"].id),
+            "state_id": _status_id(meta, "Open"),
+        }
+        response = clients["hiral"].post(BASE.format(slug=workspace.slug), payload, format="json")
+        assert response.status_code == 201, response.content
+        ticket = response.json()
+        assert ticket["approval"]["status"] == "not_required" and ticket["state"]["name"] == "Open"
+        assert ticket["manager"] is None
+        # nobody is asked, and there's nothing to decide
+        assert not Notification.objects.filter(entity_identifier=ticket["id"]).exists()
+        response = _decide(clients, "manoj", workspace, ticket, "approve")
+        assert response.status_code in (400, 403, 404)
+        # the assignee works on it and finishes it as usual
+        url = _detail(workspace, ticket)
+        assert clients["raj"].patch(url, {"state_id": _status_id(meta, "Completed")}, format="json").status_code == 200
+
+    @pytest.mark.django_db
+    def test_an_open_ticket_can_still_have_a_manager(self, clients, people, workspace, meta):
+        payload = {
+            "name": "Mouse",
+            "assignee_id": str(people["raj"].id),
+            "manager_id": str(people["manoj"].id),
+            "state_id": _status_id(meta, "Open"),
+        }
+        response = clients["hiral"].post(BASE.format(slug=workspace.slug), payload, format="json")
+        assert response.status_code == 201
+        assert response.json()["approval"]["status"] == "not_required"
+        assert not Notification.objects.filter(entity_identifier=response.json()["id"]).exists()
+
+    @pytest.mark.django_db
+    def test_required_approval_needs_a_manager(self, clients, people, workspace, meta):
+        payload = {
+            "name": "New laptop",
+            "assignee_id": str(people["raj"].id),
+            "state_id": _status_id(meta, "Required Approval"),
+        }
+        response = clients["hiral"].post(BASE.format(slug=workspace.slug), payload, format="json")
+        assert response.status_code == 400 and "manager_id" in response.json()
+
+    @pytest.mark.django_db
+    def test_required_approval_tells_the_manager(self, clients, people, workspace, meta):
+        ticket = _new_ticket(clients, people, workspace, meta)
+        assert ticket["approval"]["status"] == "pending" and ticket["state"]["name"] == "Required Approval"
+        # the Manager has it in their Inbox; nobody else does
+        mine = [n for n in _notifications(clients, "manoj", workspace) if n["entity_name"] == "ticket_approval"]
+        assert len(mine) == 1 and mine[0]["entity_identifier"] == ticket["id"]
+        assert "approval" in mine[0]["title"] and ticket["ticket_number"] in mine[0]["title"]
+        assert not [n for n in _notifications(clients, "raj", workspace) if n["entity_name"] == "ticket_approval"]
+        # deciding it settles the notification
+        assert _decide(clients, "manoj", workspace, ticket, "approve").status_code == 200
+        assert Notification.objects.get(entity_identifier=ticket["id"]).read_at is not None
+
+    @pytest.mark.django_db
+    def test_a_manager_filing_their_own_is_approved_at_once(self, clients, people, workspace, meta):
+        ticket = _new_ticket(clients, people, workspace, meta, creator="manoj", manager="manoj")
+        assert ticket["approval"]["status"] == "approved" and ticket["state"]["name"] == "Approved"
+        assert not Notification.objects.filter(entity_identifier=ticket["id"]).exists()
+
+    @pytest.mark.django_db
+    def test_required_approval_is_picked_only_when_creating(self, clients, people, workspace, meta, ticket):
+        response = clients["vijay"].patch(
+            _detail(workspace, ticket), {"state_id": _status_id(meta, "Required Approval")}, format="json"
+        )
+        assert response.status_code == 400 and "created" in response.json()["state_id"][0]

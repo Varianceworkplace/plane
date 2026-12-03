@@ -9,7 +9,7 @@ import { useState } from "react";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { Calendar } from "@makeplane/propel/components/calendar";
-import { Dialog, DialogActions, DialogBody, DialogContent, DialogMain } from "@makeplane/propel/components/dialog";
+import { Dialog, DialogActions, DialogBody, DialogContent, DialogMain } from "@/components/ui/dialog";
 
 export type InboxIssueSnoozeModalProps = {
   isOpen: boolean;
@@ -38,9 +38,9 @@ export function InboxIssueSnoozeModal(props: InboxIssueSnoozeModalProps) {
             <Calendar
               selected={date ? new Date(date) : undefined}
               defaultMonth={date ? new Date(date) : undefined}
-              onSelect={(date: Date | undefined) => {
-                if (!date) return;
-                setDate(date);
+              onSelect={(picked: Date | undefined) => {
+                if (!picked) return;
+                setDate(picked);
               }}
               mode="single"
               showOutsideDays

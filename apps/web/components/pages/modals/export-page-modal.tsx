@@ -22,7 +22,7 @@ import {
   DialogHeading,
   DialogMain,
   DialogTitle,
-} from "@makeplane/propel/components/dialog";
+} from "@/components/ui/dialog";
 import { Select, SelectDropdownPlacementContext } from "@plane/blocks/select";
 import { setToast } from "@plane/blocks/toast";
 // components
@@ -146,6 +146,7 @@ export function ExportPageModal(props: Props) {
     }, 300);
   };
 
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- existing code, unchanged by the popup scrolling fix
   const initiateDownload = (blob: Blob, filename: string) => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");

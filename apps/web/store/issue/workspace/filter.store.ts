@@ -25,6 +25,7 @@ import type {
 import { EIssuesStoreType, EIssueLayoutTypes, STATIC_VIEW_TYPES, getWorkItemDateFilterParams } from "@plane/types";
 import { handleIssueQueryParamsByLayout } from "@plane/utils";
 // services
+import { storage } from "@/lib/local-storage";
 import { WorkspaceService } from "@/services/workspace.service";
 // local imports
 import type { IBaseIssueFilterStore, IIssueFilterHelperStore } from "../helpers/issue-filter-helper.store";
@@ -68,6 +69,29 @@ export interface IWorkspaceIssuesFilter extends TBaseFilterStore {
     subGroupId: string | undefined
   ) => Partial<Record<TIssueParams, string | boolean>>;
 }
+
+/** Once per browser: the Project Tasks page's saved sort that's still the old default (Created date) becomes Last
+ * updated, so the latest-modified tasks come first (user's request, 3 Dec 2026); a sort picked after that stays. */
+const LAST_UPDATED_SORT_KEY = "variance_sort_last_updated_v1";
+const switchSavedSortToLastUpdated = () => {
+  try {
+    if (storage.get(LAST_UPDATED_SORT_KEY)) return;
+    const saved = JSON.parse(storage.get("issue_local_filters") ?? "[]") as {
+      filters?: { display_filters?: { order_by?: string } };
+    }[];
+    let changed = false;
+    saved.forEach((entry) => {
+      if (entry.filters?.display_filters?.order_by === "-created_at") {
+        entry.filters.display_filters.order_by = "-updated_at";
+        changed = true;
+      }
+    });
+    if (changed) storage.set("issue_local_filters", JSON.stringify(saved));
+    storage.set(LAST_UPDATED_SORT_KEY, "1");
+  } catch {
+    // unreadable storage: the defaults below apply
+  }
+};
 
 export class WorkspaceIssuesFilter extends IssueFilterHelperStore implements IWorkspaceIssuesFilter {
   // observables
@@ -185,10 +209,11 @@ export class WorkspaceIssuesFilter extends IssueFilterHelperStore implements IWo
       sub_group_by: [],
     };
 
+    switchSavedSortToLastUpdated();
     const _filters = this.handleIssuesLocalFilters.get(EIssuesStoreType.GLOBAL, workspaceSlug, undefined, viewId);
     displayFilters = this.computedDisplayFilters(_filters?.display_filters, {
       layout: EIssueLayoutTypes.SPREADSHEET,
-      order_by: "-created_at",
+      order_by: "-updated_at",
     });
     displayProperties = this.computedDisplayProperties(_filters?.display_properties);
     kanbanFilters = {
@@ -202,14 +227,14 @@ export class WorkspaceIssuesFilter extends IssueFilterHelperStore implements IWo
       richFilters = viewDetails?.rich_filters;
       displayFilters = this.computedDisplayFilters(viewDetails?.display_filters, {
         layout: EIssueLayoutTypes.SPREADSHEET,
-        order_by: "-created_at",
+        order_by: "-updated_at",
       });
       displayProperties = this.computedDisplayProperties(viewDetails?.display_properties);
     }
 
     // override existing order by if ordered by manual sort_order
     if (displayFilters.order_by === "sort_order") {
-      displayFilters.order_by = "-created_at";
+      displayFilters.order_by = "-updated_at";
     }
 
     runInAction(() => {

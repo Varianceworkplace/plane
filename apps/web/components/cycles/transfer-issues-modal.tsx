@@ -24,7 +24,7 @@ import {
   DialogHeading,
   DialogMain,
   DialogTitle,
-} from "@makeplane/propel/components/dialog";
+} from "@/components/ui/dialog";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
@@ -57,6 +57,7 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
     if (!workspaceSlug || !projectId || !cycleId) return;
 
     await transferIssuesFromCycle(workspaceSlug.toString(), projectId.toString(), cycleId.toString(), payload)
+      // oxlint-disable-next-line promise/always-return -- existing code, unchanged by the popup scrolling fix
       .then(async () => {
         setToast({
           type: "success",

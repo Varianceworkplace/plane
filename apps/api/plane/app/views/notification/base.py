@@ -63,8 +63,9 @@ class NotificationViewSet(BaseViewSet, BasePaginator):
 
         notifications = (
             Notification.objects.filter(workspace__slug=slug, receiver_id=request.user.id)
-            # work items, and requests to join a project (plane.app.views.rbac.join_request)
-            .filter(entity_name__in=["issue", "project_join_request"])
+            # work items, requests to join a project (plane.app.views.rbac.join_request) and tickets waiting for
+            # the person's approval (plane.app.views.ticket.base.notify_manager)
+            .filter(entity_name__in=["issue", "project_join_request", "ticket_approval"])
             .annotate(is_inbox_issue=Exists(intake_issue))
             .annotate(is_intake_issue=Exists(intake_issue))
             .annotate(

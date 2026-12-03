@@ -8,7 +8,7 @@ import type React from "react";
 import { useState, useEffect, useCallback } from "react";
 import { Command } from "cmdk";
 import { observer } from "mobx-react";
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 // hooks
 import { usePowerK } from "@/hooks/store/use-power-k";
 // local imports

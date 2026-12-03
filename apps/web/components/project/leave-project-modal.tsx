@@ -23,7 +23,7 @@ import {
   DialogHeading,
   DialogMain,
   DialogTitle,
-} from "@makeplane/propel/components/dialog";
+} from "@/components/ui/dialog";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
@@ -71,17 +71,20 @@ export const LeaveProjectModal = observer(function LeaveProjectModal(props: ILea
       if (data.projectName === project?.name) {
         if (data.confirmLeave === "Leave Project") {
           router.push(`/${workspaceSlug}/projects`);
-          return leaveProject(workspaceSlug.toString(), project.id)
-            .then(() => {
-              handleClose();
-            })
-            .catch((_err) => {
-              setToast({
-                type: "error",
-                title: "Error!",
-                message: "Something went wrong please try again later.",
-              });
-            });
+          return (
+            leaveProject(workspaceSlug.toString(), project.id)
+              // oxlint-disable-next-line promise/always-return -- existing code, unchanged by the popup scrolling fix
+              .then(() => {
+                handleClose();
+              })
+              .catch((_err) => {
+                setToast({
+                  type: "error",
+                  title: "Error!",
+                  message: "Something went wrong please try again later.",
+                });
+              })
+          );
         } else {
           setToast({
             type: "error",

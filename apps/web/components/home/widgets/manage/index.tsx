@@ -16,7 +16,7 @@ import {
   DialogHeading,
   DialogMain,
   DialogTitle,
-} from "@makeplane/propel/components/dialog";
+} from "@/components/ui/dialog";
 import { WidgetList } from "./widget-list";
 
 export type TProps = {

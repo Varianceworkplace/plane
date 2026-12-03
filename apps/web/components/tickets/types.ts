@@ -43,7 +43,8 @@ export type TTicketTextField =
 export type TTicketChoiceField = "category" | "tool_category" | "trial_tested";
 
 export type TTicketApproval = {
-  status: "pending" | "approved" | "rejected";
+  /** not_required: created in a status other than Required Approval, so nobody approves it */
+  status: "pending" | "approved" | "rejected" | "not_required";
   label: string;
   decided_by: TTicketUser | null;
   decided_at: string | null;

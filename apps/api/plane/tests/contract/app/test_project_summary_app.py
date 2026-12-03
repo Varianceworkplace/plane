@@ -41,9 +41,9 @@ def _user(workspace, first_name, role=15):
     user = User.objects.create(
         email=f"{first_name.lower()}-{uid}@plane.so",
         username=f"{first_name.lower()}_{uid}",
-        first_name=first_name,
-        last_name="Test",
-        display_name=first_name.lower(),
+        # people are shown by their full name (the display name follows it): "hiral" keeps these tests' names
+        first_name=first_name.lower(),
+        last_name="",
     )
     WorkspaceMember.objects.create(workspace=workspace, member=user, role=role)
     return user

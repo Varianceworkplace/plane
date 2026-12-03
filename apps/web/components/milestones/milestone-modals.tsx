@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
-import { Dialog, DialogActions, DialogContent, DialogMain, DialogTitle } from "@makeplane/propel/components/dialog";
+import { Dialog, DialogActions, DialogContent, DialogMain, DialogTitle } from "@/components/ui/dialog";
 import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { CalendarOutline } from "@makeplane/propel/icons";
 import { Logo } from "@plane/blocks/emoji-icon-picker";

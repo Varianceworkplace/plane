@@ -245,12 +245,20 @@ def can_delete_worklog(request, worklog):
     return access_for(request, worklog.workspace_id).can_delete_worklog(worklog)
 
 
+def touch_task(issue_id, user):
+    """Time logged on a task, or its timer started, stopped or discarded, counts as changing the task: it becomes the
+    task's last change (by that person, now), so lists sorted by Last updated show it first (user's request,
+    3 Dec 2026)."""
+    Issue.all_objects.filter(pk=issue_id).update(updated_at=timezone.now(), updated_by_id=user.id)
+
+
 def delete_worklog(request, worklog):
     """One record behind the task's Worklogs, the Time Sheet and Reports: gone from all of them at once; the task's
     History keeps a line saying what it was and who deleted it."""
     with transaction.atomic():
         worklog.delete()
         record_worklog_deletion(request.user, worklog, (request.GET.get("tz") or "").strip() or None)
+        touch_task(worklog.issue_id, request.user)
 
 
 def worklog_queryset(slug):
@@ -308,6 +316,7 @@ class IssueWorkLogEndpoint(BaseAPIView):
             return Response(errors, status=status.HTTP_400_BAD_REQUEST)
         with transaction.atomic():
             worklog = IssueWorkLog.objects.create(project=project, issue=issue, logged_by=request.user, **data)
+            touch_task(issue.id, request.user)
             if closing:
                 move_to_status(request, issue, closing_state(project, closing))
         worklog = worklog_queryset(slug).get(pk=worklog.pk)
@@ -349,6 +358,7 @@ class IssueWorkLogDetailEndpoint(BaseAPIView):
         if "duration" in data and "ended_at" not in data and worklog.started_at:
             worklog.ended_at = worklog.started_at + timedelta(minutes=worklog.duration)
         worklog.save()
+        touch_task(worklog.issue_id, request.user)
         return Response(serialize_worklog(worklog), status=status.HTTP_200_OK)
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
@@ -575,6 +585,7 @@ class IssueWorkLogTimerStartEndpoint(BaseAPIView):
                 timer = IssueWorkLogTimer.objects.create(
                     project=project, issue=issue, user=request.user, started_at=timezone.now()
                 )
+                touch_task(issue.id, request.user)
         except IntegrityError:
             running = current_timer(slug, request.user)
             return Response(
@@ -605,6 +616,7 @@ class WorkspaceWorkLogTimerStopEndpoint(BaseAPIView):
         if timer.stopped_at is None:
             timer.stopped_at = timezone.now()
             timer.save(update_fields=["stopped_at", "updated_at"])
+            touch_task(timer.issue_id, request.user)
         return Response(serialize_timer(timer), status=status.HTTP_200_OK)
 
 
@@ -623,12 +635,14 @@ class WorkspaceWorkLogTimerResumeEndpoint(BaseAPIView):
         blocker = timer_blocker(timer, request.user)
         if blocker:
             timer.delete(soft=False)
+            touch_task(timer.issue_id, request.user)
             return Response({"timer": None, "reason": blocker[1]}, status=status.HTTP_200_OK)
         if timer.stopped_at is not None:
             stopped_for = (timezone.now() - timer.stopped_at).total_seconds()
             timer.paused_seconds += int(max(stopped_for, 0))
             timer.stopped_at = None
             timer.save(update_fields=["paused_seconds", "stopped_at", "updated_at"])
+            touch_task(timer.issue_id, request.user)
         return Response({"timer": serialize_timer(timer), "reason": None}, status=status.HTTP_200_OK)
 
 
@@ -709,6 +723,7 @@ class WorkspaceWorkLogTimerSaveEndpoint(BaseAPIView):
                 ended_at=timer.stopped_at,
             )
             timer.delete(soft=False)
+            touch_task(timer.issue_id, request.user)
             issue = Issue.all_objects.select_related("project").get(pk=timer.issue_id)
             move_to_status(request, issue, closing_state(issue.project, closing))
         return Response(

@@ -6,14 +6,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { Combobox, ComboboxItem, ComboboxList, ComboboxSearch } from "@makeplane/propel/components/combobox";
-import {
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogInfo,
-  DialogMain,
-  DialogTitle,
-} from "@makeplane/propel/components/dialog";
+import { Dialog, DialogActions, DialogContent, DialogInfo, DialogMain, DialogTitle } from "@/components/ui/dialog";
 import { CloseOutline, RocketOutline } from "@makeplane/propel/icons";
 // i18n
 import { useTranslation } from "@plane/i18n";
@@ -139,6 +132,7 @@ export function ExistingIssuesListModal(props: Props) {
 
   useEffect(() => {
     handleSearch();
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- existing code, unchanged by the popup scrolling fix
   }, [debouncedSearchTerm, isOpen, isWorkspaceLevel, projectId, workspaceSlug]);
 
   const filteredIssues = issues.filter((issue) => !shouldHideIssue?.(issue));

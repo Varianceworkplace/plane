@@ -34,7 +34,7 @@ def get_default_props():
         },
         "display_filters": {
             "group_by": None,
-            "order_by": "-created_at",
+            "order_by": "-updated_at",  # latest-modified first (user's request, 3 Dec 2026)
             "type": None,
             "sub_issue": True,
             "show_empty_groups": True,
@@ -77,7 +77,7 @@ def get_default_display_filters():
     return {
         "display_filters": {
             "group_by": None,
-            "order_by": "-created_at",
+            "order_by": "-updated_at",  # latest-modified first (user's request, 3 Dec 2026)
             "type": None,
             "sub_issue": True,
             "show_empty_groups": True,

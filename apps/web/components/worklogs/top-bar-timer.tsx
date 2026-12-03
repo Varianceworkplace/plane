@@ -19,6 +19,7 @@ import { setToast } from "@plane/blocks/toast";
 import { formatTimerClock, useWorklogTimer, worklogService } from "./helpers";
 import { SaveTimerModal, useTimerSeconds } from "./timer-control";
 import { useShowSavedTime } from "./use-show-saved-time";
+import { useRefreshTaskList } from "@/components/worklogs/use-refresh-task-list";
 
 /** The member's timer in the top bar, on every page: the time, the work item it's on (a link to it), and Stop, which
  * opens the same Save time log dialog as Stop in the work item list. Nothing shows without a timer. */
@@ -29,6 +30,8 @@ export const TopBarWorklogTimer = observer(function TopBarWorklogTimer() {
   const [saveOpen, setSaveOpen] = useState(false);
   // store hooks
   const { timer, mutate } = useWorklogTimer(workspaceSlug);
+  // stopping it moves its task up the list on screen
+  const refreshTaskList = useRefreshTaskList();
   const seconds = useTimerSeconds(timer);
   const showSaved = useShowSavedTime(workspaceSlug);
 
@@ -43,6 +46,7 @@ export const TopBarWorklogTimer = observer(function TopBarWorklogTimer() {
     try {
       const stopped = await worklogService.stopTimer(workspaceSlug);
       await mutate(stopped, { revalidate: false });
+      refreshTaskList();
       setSaveOpen(true);
     } catch (err) {
       const data = (err ?? {}) as { error?: string };
