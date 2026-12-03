@@ -54,6 +54,11 @@ urlpatterns = [
         name="global-view-issues",
     ),
     path(
+        "workspaces/<str:slug>/issues/tab-counts/",
+        WorkspaceViewIssuesViewSet.as_view({"get": "tab_counts"}),
+        name="global-view-issue-tab-counts",
+    ),
+    path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/user-favorite-views/",
         IssueViewFavoriteViewSet.as_view({"get": "list", "post": "create"}),
         name="user-favorite-view",

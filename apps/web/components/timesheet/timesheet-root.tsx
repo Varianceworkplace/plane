@@ -192,7 +192,7 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: {
 
   return (
     <div className="flex h-full flex-col gap-4 overflow-y-auto px-page-x py-6">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="variance-filters flex flex-wrap items-center gap-2">
         {data?.can_view_others && (
           <div className="w-60 rounded-md border-[0.5px] border-subtle">
             <Select<TPersonOption>

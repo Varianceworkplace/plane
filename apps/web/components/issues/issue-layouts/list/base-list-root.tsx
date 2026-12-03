@@ -46,6 +46,8 @@ interface IBaseListRoot {
   viewId?: string | undefined;
   isCompletedCycle?: boolean;
   isEpic?: boolean;
+  /** an ungrouped list shown this many at a time, one page after another (a pager below it), not loaded on scroll */
+  pageSize?: number;
 }
 export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot) {
   const {
@@ -55,6 +57,7 @@ export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot)
     canEditPropertiesBasedOnProject,
     isCompletedCycle = false,
     isEpic = false,
+    pageSize,
   } = props;
   // router
   const storeType = useIssueStoreType() as ListStoreType;
@@ -87,8 +90,8 @@ export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot)
     issuesFilter?.issueFilters?.kanbanFilters || ({ group_by: [], sub_group_by: [] } as TIssueKanbanFilters);
 
   useEffect(() => {
-    fetchIssues("init-loader", { canGroup: true, perPageCount: group_by ? 50 : 100 }, viewId);
-  }, [fetchIssues, storeType, group_by, viewId]);
+    fetchIssues("init-loader", { canGroup: true, perPageCount: group_by ? 50 : (pageSize ?? 100) }, viewId);
+  }, [fetchIssues, storeType, group_by, viewId, pageSize]);
 
   const groupedIssueIds = issues?.groupedIssueIds as TGroupedIssues | undefined;
   // auth
@@ -99,9 +102,11 @@ export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot)
   const { enableInlineEditing, enableQuickAdd, enableIssueCreation } = issues?.viewFlags || {};
 
   const canEditProperties = useCallback(
-    (projectId: string | undefined) => {
+    (itemProjectId: string | undefined) => {
       const isEditingAllowedBasedOnProject =
-        canEditPropertiesBasedOnProject && projectId ? canEditPropertiesBasedOnProject(projectId) : isEditingAllowed;
+        canEditPropertiesBasedOnProject && itemProjectId
+          ? canEditPropertiesBasedOnProject(itemProjectId)
+          : isEditingAllowed;
 
       return !!enableInlineEditing && isEditingAllowedBasedOnProject;
     },
@@ -138,14 +143,14 @@ export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot)
   const handleCollapsedGroups = useCallback(
     (value: string) => {
       if (workspaceSlug) {
-        let collapsedGroups = issuesFilter?.issueFilters?.kanbanFilters?.group_by || [];
-        if (collapsedGroups.includes(value)) {
-          collapsedGroups = collapsedGroups.filter((_value) => _value != value);
+        let collapsed = issuesFilter?.issueFilters?.kanbanFilters?.group_by || [];
+        if (collapsed.includes(value)) {
+          collapsed = collapsed.filter((_value) => _value != value);
         } else {
-          collapsedGroups.push(value);
+          collapsed.push(value);
         }
         updateFilters(projectId?.toString() ?? "", EIssueFilterType.KANBAN_FILTERS, {
-          group_by: collapsedGroups,
+          group_by: collapsed,
         } as TIssueKanbanFilters);
       }
     },
@@ -175,6 +180,7 @@ export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot)
           handleCollapsedGroups={handleCollapsedGroups}
           collapsedGroups={collapsedGroups}
           isEpic={isEpic}
+          paged={!!pageSize && !group_by}
         />
       </div>
     </IssueLayoutHOC>

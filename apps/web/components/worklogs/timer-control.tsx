@@ -56,15 +56,17 @@ type Props = {
   issueId: string;
   /** may this member start a timer on this work item */
   canStart: boolean;
-  /** called after a timer has been saved as a worklog, with the task's status after it (On Hold / Completed) */
+  /** called with the task's status after the timer changed it: In Progress on start, On Hold / Completed on save */
   onSaved: (issueStateId?: string) => void;
   /** smaller trigger for rows of the work item list */
   compact?: boolean;
+  /** with `compact`: a "Start timer" button with its label instead of the play icon (Project Tasks' Timer column) */
+  labelled?: boolean;
 };
 
 /** Start / Stop timer for a work item, shown next to "Log work". */
 export function WorklogTimerControl(props: Props) {
-  const { workspaceSlug, projectId, issueId, canStart, onSaved, compact = false } = props;
+  const { workspaceSlug, projectId, issueId, canStart, onSaved, compact = false, labelled = false } = props;
   const { timer, mutate } = useWorklogTimer(workspaceSlug);
   // a timer started, stopped, saved or discarded moves its task up the list on screen
   const refreshTaskList = useRefreshTaskList();
@@ -81,6 +83,8 @@ export function WorklogTimerControl(props: Props) {
     try {
       const started = await worklogService.startTimer(workspaceSlug, projectId, issueId);
       await mutate(started, { revalidate: false });
+      // the server moved the task to In Progress: show its new status where it's on screen (as after a save)
+      if (started.issue_state_id) onSaved(started.issue_state_id);
       refreshTaskList();
       setToast({ type: "success", title: "Timer started", message: "Press Stop when you finish." });
     } catch (err) {
@@ -97,9 +101,11 @@ export function WorklogTimerControl(props: Props) {
     setBusy(true);
     try {
       const stopped = await worklogService.stopTimer(workspaceSlug);
-      await mutate(stopped, { revalidate: false });
-      refreshTaskList();
+      // the Save time log dialog opens straight away; the task list reloads once it's saved or discarded (onClose
+      // below) — reloading now would rebuild a list row and close the dialog before it shows (user's request,
+      // 3 Dec 2026)
       setSaveOpen(true);
+      await mutate(stopped, { revalidate: false });
     } catch (err) {
       const data = (err ?? {}) as { error?: string };
       setToast({ type: "error", title: "Timer not stopped", message: data.error ?? "Please try again." });
@@ -117,15 +123,28 @@ export function WorklogTimerControl(props: Props) {
       return (
         <Tooltip label={message}>
           <span className="inline-flex opacity-50">
-            <IconButton
-              variant="ghost"
-              size="sm"
-              icon={<Icon icon={PlayOutline} />}
-              aria-label="Start timer"
-              onClick={() => {
-                setToast({ type: "info", title: "Timer already running", message });
-              }}
-            />
+            {labelled ? (
+              <Button
+                stretch="auto"
+                variant="secondary"
+                size="sm"
+                label="Start timer"
+                icon={<Icon icon={PlayOutline} />}
+                onClick={() => {
+                  setToast({ type: "info", title: "Timer already running", message });
+                }}
+              />
+            ) : (
+              <IconButton
+                variant="ghost"
+                size="sm"
+                icon={<Icon icon={PlayOutline} />}
+                aria-label="Start timer"
+                onClick={() => {
+                  setToast({ type: "info", title: "Timer already running", message });
+                }}
+              />
+            )}
           </span>
         </Tooltip>
       );
@@ -150,31 +169,52 @@ export function WorklogTimerControl(props: Props) {
   if (timer && isThisIssue) {
     return (
       <>
-        <div className="flex items-center gap-1.5">
-          <span
-            className="inline-flex h-7 items-center gap-1.5 rounded-md border-[0.5px] border-subtle px-2 text-caption-md-regular text-primary"
-            aria-live="polite"
-          >
-            <span
-              className={`size-2 rounded-full ${timer.is_running ? "animate-pulse bg-danger-primary" : "bg-warning-primary"}`}
-            />
-            <span className="font-medium tabular-nums">{formatTimerClock(seconds)}</span>
-            {!timer.is_running && <span className="text-tertiary">stopped</span>}
-          </span>
-          {timer.is_running ? (
+        {labelled ? (
+          // a list row's Timer column: one button, the clock inside it, so it fits the column
+          timer.is_running ? (
             <Button
               stretch="auto"
               variant="danger"
               size="sm"
-              label="Stop"
+              label={`Stop ${formatTimerClock(seconds)}`}
               icon={<Icon icon={StopOutline} />}
               loading={busy}
               onClick={() => void stop()}
             />
           ) : (
-            <Button stretch="auto" variant="primary" size="sm" label="Add note" onClick={() => setSaveOpen(true)} />
-          )}
-        </div>
+            <Tooltip label={`Timer stopped at ${formatTimerClock(seconds)}: add a note to save the time`}>
+              <span className="inline-flex">
+                <Button stretch="auto" variant="primary" size="sm" label="Add note" onClick={() => setSaveOpen(true)} />
+              </span>
+            </Tooltip>
+          )
+        ) : (
+          <div className="flex items-center gap-1.5">
+            <span
+              className="inline-flex h-7 items-center gap-1.5 rounded-md border-[0.5px] border-subtle px-2 text-caption-md-regular text-primary"
+              aria-live="polite"
+            >
+              <span
+                className={`size-2 rounded-full ${timer.is_running ? "animate-pulse bg-danger-primary" : "bg-warning-primary"}`}
+              />
+              <span className="font-medium tabular-nums">{formatTimerClock(seconds)}</span>
+              {!timer.is_running && <span className="text-tertiary">stopped</span>}
+            </span>
+            {timer.is_running ? (
+              <Button
+                stretch="auto"
+                variant="danger"
+                size="sm"
+                label="Stop"
+                icon={<Icon icon={StopOutline} />}
+                loading={busy}
+                onClick={() => void stop()}
+              />
+            ) : (
+              <Button stretch="auto" variant="primary" size="sm" label="Add note" onClick={() => setSaveOpen(true)} />
+            )}
+          </div>
+        )}
         <SaveTimerModal
           open={saveOpen}
           workspaceSlug={workspaceSlug}
@@ -192,7 +232,7 @@ export function WorklogTimerControl(props: Props) {
   }
 
   if (!canStart) return null;
-  if (compact) {
+  if (compact && !labelled) {
     return (
       <Tooltip label="Start timer">
         <IconButton

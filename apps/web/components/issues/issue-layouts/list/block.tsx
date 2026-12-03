@@ -33,6 +33,9 @@ import { useProject } from "@/hooks/store/use-project";
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 import { calculateIdentifierWidth } from "../utils";
+import { TASK_COLUMN, TaskTimeCell } from "./task-columns";
+import { ProjectTaskRowHoverActions } from "@/components/project-tasks/row-hover-actions";
+import { useWorklogTimer } from "@/components/worklogs/helpers";
 import type { TRenderQuickActions } from "./list-view-types";
 
 interface IssueBlockProps {
@@ -110,6 +113,8 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
   const isDraggingAllowed = canDrag && canEditIssueProperties;
 
   const { isMobile } = usePlatformOS();
+  // Project Tasks highlights the row whose timer runs (the top bar already loads it, so no extra request)
+  const { timer } = useWorklogTimer(workspaceSlug ?? "", !routerProjectId && !isEpic);
 
   useEffect(() => {
     const element = issueRef.current;
@@ -137,6 +142,8 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
   // lists across projects (Projects › Project Tasks): the task's project after its name; a project's own list doesn't
   // repeat it (user's request, 2 Dec 2026)
   const projectName = !routerProjectId && issue.project_id ? getProjectById(issue.project_id)?.name : undefined;
+  // Project Tasks: the values in fixed columns under headings (see ./task-columns)
+  const columnLayout = !!projectName && !isEpic;
   const isIssueSelected = selectionHelpers.getIsEntitySelected(issue.id);
   const isIssueActive = selectionHelpers.getIsEntityActive(issue.id);
   const isSubIssue = nestingLevel !== 0;
@@ -198,6 +205,9 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
             "last:border-b-transparent": !getIsIssuePeeked(issue.id) && !isIssueActive,
             "bg-accent-primary/5 hover:bg-accent-primary/10": isIssueSelected,
             "bg-layer-1": isCurrentBlockDragging,
+            // Project Tasks: the task whose timer is running stands out, with a bar down its left edge
+            "bg-accent-primary/5 before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-accent-primary":
+              columnLayout && timer?.issue.id === issue.id,
             "md:flex-row md:items-center": isSidebarCollapsed,
             "lg:flex-row lg:items-center": !isSidebarCollapsed,
           }
@@ -240,7 +250,8 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
                   </div>
                 </Tooltip>
               )}
-              {displayProperties && (displayProperties.key || displayProperties.issue_type) && (
+              {/* Project Tasks shows the number under the name instead */}
+              {!columnLayout && displayProperties && (displayProperties.key || displayProperties.issue_type) && (
                 <div className="flex-shrink-0" style={{ minWidth: `${keyMinWidth}px` }}>
                   {issue.project_id && (
                     <IssueIdentifier
@@ -278,8 +289,29 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
 
             {/* lists across projects: two columns, the task's name and its project's, the same width on every row and
                 cut short with "…" (whole on hover); a project's own list keeps the name alone */}
-            {projectName ? (
-              <div className="flex min-w-0 flex-1 items-center">
+            {columnLayout ? (
+              <div className="relative flex min-w-0 flex-1 items-center">
+                <div className={TASK_COLUMN.name}>
+                  <Tooltip
+                    label={issue.name}
+                    layout="stacked"
+                    align="start"
+                    disabled={isCurrentBlockDragging || isMobile}
+                  >
+                    <p className="cursor-pointer truncate text-body-xs-semibold text-primary">{issue.name}</p>
+                  </Tooltip>
+                  {projectIdentifier && issue.sequence_id && (
+                    <p className="truncate text-caption-sm-regular text-tertiary">
+                      {projectIdentifier}-{issue.sequence_id}
+                    </p>
+                  )}
+                </div>
+                <span className={cn(TASK_COLUMN.project, "text-body-xs-regular text-secondary")} title={projectName}>
+                  {projectName}
+                </span>
+              </div>
+            ) : projectName ? (
+              <div className="relative flex min-w-0 flex-1 items-center">
                 <div className="w-[clamp(160px,22vw,480px)] min-w-0 shrink pr-3">
                   <Tooltip
                     label={issue.name}
@@ -291,7 +323,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
                   </Tooltip>
                 </div>
                 <span
-                  className="w-[clamp(100px,13vw,260px)] min-w-0 shrink-0 truncate border-l border-subtle pl-3 text-body-xs-regular text-secondary"
+                  className="w-[clamp(90px,9vw,260px)] min-w-0 shrink-0 truncate border-l border-subtle pl-3 text-body-xs-regular text-secondary min-[1600px]:w-[clamp(100px,13vw,260px)]"
                   title={projectName}
                 >
                   {projectName}
@@ -318,7 +350,41 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
           )}
         </div>
         <div className="flex flex-shrink-0 items-center gap-2">
-          {!issue?.tempId ? (
+          {!issue?.tempId && columnLayout ? (
+            <>
+              <TaskTimeCell issue={issue} />
+              <IssueProperties
+                className=""
+                issue={issue}
+                isReadOnly={!canEditIssueProperties}
+                updateIssue={updateIssue}
+                displayProperties={displayProperties}
+                activeLayout="List"
+                columnLayout
+              />
+              <div className={cn("relative flex min-w-0 flex-shrink-0 items-center", TASK_COLUMN.timer)}>
+                {/* on hover, "Log time · Edit" appear just left of the timer (as in the mockup) */}
+                <ProjectTaskRowHoverActions issue={issue} canEdit={canEditIssueProperties} />
+                <ListRowWorklogTimer issue={issue} labelled />
+              </div>
+              {/* oxlint-disable-next-line jsx_a11y/click-events-have-key-events oxlint-disable-next-line jsx_a11y/no-static-element-interactions */}
+              <div
+                className={cn("hidden flex-shrink-0 items-center", TASK_COLUMN.actions, {
+                  "md:flex": isSidebarCollapsed,
+                  "lg:flex": !isSidebarCollapsed,
+                })}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+              >
+                {quickActions({
+                  issue,
+                  parentRef: issueRef,
+                })}
+              </div>
+            </>
+          ) : !issue?.tempId ? (
             <>
               {!isEpic && <ListRowTimeEstimate issue={issue} />}
               {!isEpic && <ListRowWorklogTimer issue={issue} />}

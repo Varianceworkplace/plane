@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { action, makeObservable, runInAction } from "mobx";
+import { action, makeObservable, observable, runInAction } from "mobx";
 // base class
 import type {
   IssuePaginationOptions,
@@ -51,6 +51,10 @@ export interface IWorkspaceIssues extends IBaseIssuesStore {
   archiveBulkIssues: (workspaceSlug: string, projectId: string, issueIds: string[]) => Promise<void>;
   bulkUpdateProperties: (workspaceSlug: string, projectId: string, data: TBulkOperationsPayload) => Promise<void>;
 
+  // Projects › Project Tasks shows its list a page at a time (0 = the first page)
+  currentPage: number;
+  fetchIssuesPage: (workspaceSlug: string, viewId: string, page: number) => Promise<TIssuesResponse | undefined>;
+
   quickAddIssue: undefined;
   clear(): void;
 }
@@ -61,6 +65,7 @@ export class WorkspaceIssues extends BaseIssuesStore implements IWorkspaceIssues
     enableIssueCreation: true,
     enableInlineEditing: true,
   };
+  currentPage = 0;
   // service
   workspaceService;
   // filterStore
@@ -74,6 +79,8 @@ export class WorkspaceIssues extends BaseIssuesStore implements IWorkspaceIssues
       fetchIssues: action,
       fetchNextIssues: action,
       fetchIssuesWithExistingPagination: action,
+      currentPage: observable,
+      fetchIssuesPage: action,
     });
     // services
     this.workspaceService = new WorkspaceService();
@@ -102,9 +109,10 @@ export class WorkspaceIssues extends BaseIssuesStore implements IWorkspaceIssues
     isExistingPaginationOptions: boolean = false
   ) => {
     try {
-      // set loader and clear store
+      // set loader and clear store; a new load starts on the first page
       runInAction(() => {
         this.setLoader(loadType);
+        this.currentPage = 0;
       });
       this.clear(!isExistingPaginationOptions);
 
@@ -175,6 +183,37 @@ export class WorkspaceIssues extends BaseIssuesStore implements IWorkspaceIssues
   fetchIssuesWithExistingPagination = async (workspaceSlug: string, viewId: string, loadType: TLoader) => {
     if (!this.paginationOptions) return;
     return await this.fetchIssues(workspaceSlug, viewId, loadType, this.paginationOptions, true);
+  };
+
+  /**
+   * One page of the list in place of the one shown (Projects › Project Tasks' pager), with the stored page size,
+   * filters and order. `page` counts from 0.
+   */
+  fetchIssuesPage = async (workspaceSlug: string, viewId: string, page: number) => {
+    const options = this.paginationOptions;
+    if (!options || page < 0) return;
+    try {
+      runInAction(() => {
+        this.setLoader("mutation");
+        this.currentPage = page;
+      });
+      this.clear(false);
+      const params = this.issueFilterStore?.getFilterParams(
+        options,
+        viewId,
+        `${options.perPageCount}:${page}:0`,
+        undefined,
+        undefined
+      );
+      const response = await this.workspaceService.getViewIssues(workspaceSlug, params, {
+        signal: this.controller.signal,
+      });
+      this.onfetchIssues(response, options, workspaceSlug, undefined, undefined, false);
+      return response;
+    } catch (error) {
+      this.setLoader(undefined);
+      throw error;
+    }
   };
 
   // Using aliased names as they cannot be overridden in other stores

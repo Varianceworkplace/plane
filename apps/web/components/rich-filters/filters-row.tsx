@@ -113,7 +113,7 @@ export const FiltersRow = observer(function FiltersRow<K extends TFilterProperty
   );
 
   const mainContent = (
-    <div className="flex w-full items-start gap-2 rounded-lg bg-layer-1 px-4 py-2">
+    <div className="variance-filters flex w-full items-start gap-2 rounded-lg bg-layer-1 px-4 py-2">
       <div className="flex w-full flex-wrap items-center gap-2">{leftContent}</div>
       <div
         className={cn("flex items-center gap-2 border-l border-subtle pl-4", {
@@ -126,11 +126,13 @@ export const FiltersRow = observer(function FiltersRow<K extends TFilterProperty
   );
 
   const ModalVariant = (
-    <div className="flex min-h-11 w-full flex-wrap items-center gap-2 rounded-lg bg-layer-1 p-2">{mainContent}</div>
+    <div className="variance-filters flex min-h-11 w-full flex-wrap items-center gap-2 rounded-lg bg-layer-1 p-2">
+      {mainContent}
+    </div>
   );
 
   const HeaderVariant = (
-    <Header variant={EHeaderVariant.TERNARY} className="min-h-11 bg-surface-1 !px-3">
+    <Header variant={EHeaderVariant.TERNARY} className="variance-filters min-h-11 bg-surface-1 !px-3">
       {mainContent}
     </Header>
   );

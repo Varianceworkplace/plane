@@ -129,7 +129,7 @@ export const WorkspaceMilestones = observer(function WorkspaceMilestones(props: 
   return (
     <div className="flex h-full w-full flex-col">
       {/* toolbar */}
-      <div className="flex flex-wrap items-center gap-2 border-b-[0.5px] border-subtle px-page-x py-2.5">
+      <div className="variance-filters flex flex-wrap items-center gap-2 border-b-[0.5px] border-subtle px-page-x py-2.5">
         <span className="mr-auto text-body-sm-medium text-primary">
           Milestones <span className="text-tertiary">{milestones?.length ?? ""}</span>
         </span>

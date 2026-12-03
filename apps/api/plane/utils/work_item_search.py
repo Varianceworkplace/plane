@@ -21,10 +21,10 @@ labels, modules, cycles, milestones) are matched with EXISTS, so a task matching
 """
 
 import re
-from datetime import date
+from datetime import date, datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from django.db.models import CharField, Exists, F, Func, OuterRef, Q, Value
+from django.db.models import CharField, Count, Exists, F, Func, OuterRef, Q, Value
 from django.db.models.functions import Concat, TruncDate
 
 from plane.db.models import CycleIssue, IssueAssignee, IssueLabel, MilestoneWorkItem, ModuleIssue
@@ -175,3 +175,39 @@ def apply_list_search(queryset, request):
         params.get("date_to"),
         getattr(request.user, "user_timezone", None),
     )
+
+
+# Projects › Project Tasks: the quick tabs over the list (query param task_tab), and how many tasks each one holds.
+# Status names are the same in every project (Todo, In Progress, On Hold, Completed…), but In Progress and On Hold are
+# both "started", so On Hold is told apart by its name.
+ON_HOLD = Q(state__name__iexact="On Hold")
+CLOSED_GROUPS = ("completed", "cancelled")
+
+
+def _task_tabs(today):
+    return {
+        "todo": Q(state__group__in=("backlog", "unstarted")),
+        "in_progress": Q(state__group="started") & ~ON_HOLD,
+        "on_hold": Q(state__group="started") & ON_HOLD,
+        "completed": Q(state__group="completed"),
+        "overdue": Q(target_date__lt=today) & ~Q(state__group__in=CLOSED_GROUPS),
+    }
+
+
+def today_for(user):
+    """Today in the person's own time zone."""
+    return datetime.now(_zone(getattr(user, "user_timezone", None) or "UTC")).date()
+
+
+def filter_work_items_by_tab(queryset, tab, today):
+    """The tasks of one quick tab; "all", an empty or an unknown tab leaves the list as it is."""
+    query = _task_tabs(today).get(str(tab or ""))
+    return queryset.filter(query) if query is not None else queryset
+
+
+def count_work_items_by_tab(queryset, today):
+    """{"all": n, "todo": n, "in_progress": n, "on_hold": n, "completed": n, "overdue": n} in one query."""
+    counts = {"all": Count("id", distinct=True)}
+    for name, query in _task_tabs(today).items():
+        counts[name] = Count("id", distinct=True, filter=query)
+    return queryset.order_by().aggregate(**counts)

@@ -56,6 +56,8 @@ export interface IList {
   handleCollapsedGroups: (value: string) => void;
   collapsedGroups: TIssueKanbanFilters;
   isEpic?: boolean;
+  /** shown a page at a time with a pager outside the list: no loading more on scroll */
+  paged?: boolean;
 }
 
 export const List = observer(function List(props: IList) {
@@ -79,6 +81,7 @@ export const List = observer(function List(props: IList) {
     handleCollapsedGroups,
     collapsedGroups,
     isEpic = false,
+    paged = false,
   } = props;
 
   const storeType = useIssueStoreType();
@@ -111,7 +114,7 @@ export const List = observer(function List(props: IList) {
 
   const getGroupIndex = (groupId: string | undefined) => groups.findIndex(({ id }) => id === groupId);
 
-  const is_list = group_by === null ? true : false;
+  const is_list = group_by === null;
 
   // create groupIds array and entities object for bulk ops
   const groupIds = groups.map((g) => g.id);
@@ -168,6 +171,7 @@ export const List = observer(function List(props: IList) {
                     handleCollapsedGroups={handleCollapsedGroups}
                     collapsedGroups={collapsedGroups}
                     isEpic={isEpic}
+                    paged={paged}
                   />
                 ))}
               </div>

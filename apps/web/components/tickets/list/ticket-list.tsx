@@ -256,7 +256,7 @@ export function TicketList(props: Props) {
       </div>
 
       {/* search, filter pills, sort */}
-      <div className="flex flex-wrap items-center gap-2 border-b-[0.5px] border-subtle px-page-x py-2">
+      <div className="variance-filters flex flex-wrap items-center gap-2 border-b-[0.5px] border-subtle px-page-x py-2">
         <div className="w-64">
           <InputGroup size="md">
             <SearchOutline className="ml-2 size-3.5 shrink-0 text-placeholder" />

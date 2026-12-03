@@ -58,6 +58,9 @@ export interface IWorkspaceIssuesFilter extends TBaseFilterStore {
   assigneeFilter: { [viewId: string]: string[] | undefined };
   getAssigneeFilter: (viewId: string) => string[];
   updateAssigneeFilter: (workspaceSlug: string, viewId: string, memberIds: string[]) => void;
+  // the quick tab over Projects › Project Tasks, per view (sent as `task_tab`; "all" or nothing: every task)
+  taskTab: { [viewId: string]: TProjectTaskTab | undefined };
+  updateTaskTab: (workspaceSlug: string, viewId: string, tab: TProjectTaskTab) => void;
   //helper action
   getIssueFilters: (viewId: string | undefined) => IIssueFilters | undefined;
   getAppliedFilters: (viewId: string) => Partial<Record<TIssueParams, string | boolean>> | undefined;
@@ -93,12 +96,16 @@ const switchSavedSortToLastUpdated = () => {
   }
 };
 
+/** The quick tabs over Projects › Project Tasks (plane.utils.work_item_search on the server). */
+export type TProjectTaskTab = "all" | "todo" | "in_progress" | "on_hold" | "completed" | "overdue";
+
 export class WorkspaceIssuesFilter extends IssueFilterHelperStore implements IWorkspaceIssuesFilter {
   // observables
   filters: { [viewId: string]: IIssueFilters } = {};
   searchQuery: { [viewId: string]: string } = {};
   dateFilter: { [viewId: string]: TWorkItemDateFilter | undefined } = {};
   assigneeFilter: { [viewId: string]: string[] | undefined } = {};
+  taskTab: { [viewId: string]: TProjectTaskTab | undefined } = {};
   // root store
   rootIssueStore;
   // services
@@ -115,6 +122,8 @@ export class WorkspaceIssuesFilter extends IssueFilterHelperStore implements IWo
       updateDateFilter: action,
       assigneeFilter: observable,
       updateAssigneeFilter: action,
+      taskTab: observable,
+      updateTaskTab: action,
       // computed
       issueFilters: computed,
       appliedFilters: computed,
@@ -186,6 +195,10 @@ export class WorkspaceIssuesFilter extends IssueFilterHelperStore implements IWo
       filterParams = { ...filterParams, ...getWorkItemDateFilterParams(this.dateFilter[viewId]) };
       const assignees = this.getAssigneeFilter(viewId);
       if (assignees.length) filterParams = { ...filterParams, assignees: assignees.join(",") };
+      const tab = this.taskTab[viewId];
+      // task_tab isn't one of @plane/types' list params (that package is left as it is)
+      if (tab && tab !== "all")
+        filterParams = { ...filterParams, ...({ task_tab: tab } as Partial<Record<TIssueParams, string>>) };
 
       if (STATIC_VIEW_TYPES.includes(viewId)) {
         const currentUserId = this.rootIssueStore.currentUserId;
@@ -273,6 +286,13 @@ export class WorkspaceIssuesFilter extends IssueFilterHelperStore implements IWo
     const before = this.getAssigneeFilter(viewId);
     if (before.length === memberIds.length && before.every((id) => memberIds.includes(id))) return;
     set(this.assigneeFilter, [viewId], memberIds);
+    void this.rootIssueStore.workspaceIssues.fetchIssuesWithExistingPagination(workspaceSlug, viewId, "mutation");
+  };
+
+  /** Show one quick tab's tasks (To do, In progress, On hold, Completed, Overdue); "all" shows every task again. */
+  updateTaskTab = (workspaceSlug: string, viewId: string, tab: TProjectTaskTab) => {
+    if ((this.taskTab[viewId] ?? "all") === tab) return;
+    set(this.taskTab, [viewId], tab);
     void this.rootIssueStore.workspaceIssues.fetchIssuesWithExistingPagination(workspaceSlug, viewId, "mutation");
   };
 

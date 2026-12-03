@@ -48,6 +48,8 @@ export type TWorklogTimer = {
   /** minutes that will be logged */
   duration: number;
   server_now: string;
+  /** on start: the task's status after it (moved to In Progress) */
+  issue_state_id?: string;
 };
 
 /** A project the signed-in person is working on (GET my-active-projects/), in the sidebar's order. */

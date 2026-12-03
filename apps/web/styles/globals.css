@@ -231,3 +231,15 @@
     0 0 4px --alpha(var(--background-color-accent-primary) / 40%) !important;
   will-change: transform, opacity;
 }
+
+/* Variance: filter controls read bold everywhere — every page's top bar (search, people, priority, date, sort,
+   Display…) and the filter bars of Project Tasks, Time Sheet, Reports, Tickets and Milestones (user's request,
+   3 Dec 2026). Left outside any @layer, so it outweighs the controls' own text weights. */
+.variance-app-header :is(button, input, [role="combobox"]),
+.variance-app-header :is(button, [role="combobox"]) *,
+.variance-filters :is(button, input, [role="combobox"], label),
+.variance-filters :is(button, [role="combobox"], label) *,
+.variance-app-header input::placeholder,
+.variance-filters input::placeholder {
+  font-weight: 600;
+}
