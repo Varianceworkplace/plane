@@ -306,6 +306,18 @@ export class WorkspaceService extends APIService {
       });
   }
 
+  /** How many tasks each quick tab of Projects › Project Tasks holds, for the list's other filters. */
+  async getViewIssueTabCounts(
+    workspaceSlug: string,
+    params: Record<string, string | boolean | undefined>
+  ): Promise<Record<string, number>> {
+    return this.get(`/api/workspaces/${workspaceSlug}/issues/tab-counts/`, { params })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
   async getViewIssues(workspaceSlug: string, params: any, config = {}): Promise<TIssuesResponse> {
     const path = params.expand?.includes("issue_relation")
       ? `/api/workspaces/${workspaceSlug}/issues-detail/`

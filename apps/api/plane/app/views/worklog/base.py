@@ -586,6 +586,8 @@ class IssueWorkLogTimerStartEndpoint(BaseAPIView):
                     project=project, issue=issue, user=request.user, started_at=timezone.now()
                 )
                 touch_task(issue.id, request.user)
+                # work has started on it: the task moves to In Progress (user's request, 3 Dec 2026)
+                move_to_status(request, issue, in_progress_state(project))
         except IntegrityError:
             running = current_timer(slug, request.user)
             return Response(
@@ -595,7 +597,10 @@ class IssueWorkLogTimerStartEndpoint(BaseAPIView):
                 },
                 status=status.HTTP_409_CONFLICT,
             )
-        return Response(serialize_timer(current_timer(slug, request.user) or timer), status=status.HTTP_201_CREATED)
+        return Response(
+            {**serialize_timer(current_timer(slug, request.user) or timer), "issue_state_id": str(issue.state_id)},
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class WorkspaceWorkLogTimerEndpoint(BaseAPIView):
@@ -664,6 +669,15 @@ def closing_state(project, key):
     if state is None:
         state = State.objects.create(project=project, workspace_id=project.workspace_id, **ON_HOLD_STATE)
     return state
+
+
+def in_progress_state(project):
+    """The project's "In Progress" status (else its first in-progress one that isn't On Hold); None if it has none."""
+    states = State.objects.filter(project_id=project.id, group="started")
+    return (
+        states.filter(name__iexact="In Progress").first()
+        or states.exclude(name__iexact="On Hold").order_by("sequence").first()
+    )
 
 
 def move_to_status(request, issue, state):

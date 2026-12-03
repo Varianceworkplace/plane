@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 // plane imports
 import { DRAG_ALLOWED_GROUPS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
@@ -29,6 +30,7 @@ import { cn } from "@plane/utils";
 import { ListLoaderItemRow } from "@/components/ui/loader/layouts/list-layout-loader";
 import { useWorkFlowFDragNDrop } from "@/components/workflow";
 // hooks
+import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
 import { useIssuesStore } from "@/hooks/use-issue-layout-store";
@@ -45,6 +47,7 @@ import {
 } from "../utils";
 import { IssueBlocksList } from "./blocks-list";
 import { HeaderGroupByCard } from "./headers/group-by-card";
+import { TaskColumnsHeader, TaskColumnsLeftHeader } from "./task-columns";
 import type { TRenderQuickActions } from "./list-view-types";
 
 interface Props {
@@ -71,6 +74,8 @@ interface Props {
   handleCollapsedGroups: (value: string) => void;
   collapsedGroups: TIssueKanbanFilters;
   isEpic?: boolean;
+  /** a page at a time (pager outside the list): no loading more on scroll */
+  paged?: boolean;
 }
 
 export const ListGroup = observer(function ListGroup(props: Props) {
@@ -98,6 +103,7 @@ export const ListGroup = observer(function ListGroup(props: Props) {
     handleCollapsedGroups,
     collapsedGroups,
     isEpic = false,
+    paged = false,
   } = props;
 
   const [isDraggingOverColumn, setIsDraggingOverColumn] = useState(false);
@@ -105,6 +111,8 @@ export const ListGroup = observer(function ListGroup(props: Props) {
   const isExpanded = !collapsedGroups?.group_by.includes(group.id);
   const groupRef = useRef<HTMLDivElement | null>(null);
   const { t } = useTranslation();
+  const { projectId: routerProjectId } = useParams();
+  const { sidebarCollapsed: isSidebarCollapsed } = useAppTheme();
   const projectState = useProjectState();
 
   const {
@@ -121,10 +129,16 @@ export const ListGroup = observer(function ListGroup(props: Props) {
   const nextPageResults = getPaginationData(group.id, undefined)?.nextPageResults;
   const isPaginating = !!getIssueLoader(group.id);
 
-  useIntersectionObserver(containerRef, isPaginating ? null : intersectionElement, loadMoreIssues, `100% 0% 100% 0%`);
+  useIntersectionObserver(
+    containerRef,
+    isPaginating || paged ? null : intersectionElement,
+    loadMoreIssues,
+    `100% 0% 100% 0%`
+  );
 
-  const shouldLoadMore =
-    nextPageResults === undefined && groupIssueCount !== undefined && groupIssueIds
+  const shouldLoadMore = paged
+    ? false
+    : nextPageResults === undefined && groupIssueCount !== undefined && groupIssueIds
       ? groupIssueIds.length < groupIssueCount
       : !!nextPageResults;
 
@@ -253,6 +267,8 @@ export const ListGroup = observer(function ListGroup(props: Props) {
   const isDropDisabled = isWorkflowDropDisabled || !!group.isDropDisabled;
 
   const isGroupByCreatedBy = group_by === "created_by";
+  // Project Tasks (the list across projects): headings over the rows' value columns
+  const showColumnHeadings = !routerProjectId && !isEpic;
   const shouldExpand = (!!groupIssueCount && isExpanded) || !group_by;
 
   return validateEmptyIssueGroups(groupIssueCount) ? (
@@ -263,28 +279,41 @@ export const ListGroup = observer(function ListGroup(props: Props) {
         "border-danger-subtle": isDraggingOverColumn && isDropDisabled,
       })}
     >
-      <Row
-        className={cn("w-full flex-shrink-0 border-b border-subtle bg-layer-1 py-1 pr-3 hover:bg-layer-1-hover", {
+      <div
+        className={cn("w-full flex-shrink-0", {
           "sticky top-0 z-[2]": isExpanded && groupIssueCount > 0,
         })}
       >
-        <HeaderGroupByCard
-          groupID={group.id}
-          groupBy={group_by}
-          icon={group.icon}
-          title={group.name}
-          count={groupIssueCount}
-          issuePayload={group.payload}
-          canEditProperties={canEditProperties}
-          disableIssueCreation={
-            disableIssueCreation || isGroupByCreatedBy || isCompletedCycle || isWorkflowIssueCreationDisabled
-          }
-          addIssuesToView={addIssuesToView}
-          selectionHelpers={selectionHelpers}
-          handleCollapsedGroups={handleCollapsedGroups}
-          isEpic={isEpic}
-        />
-      </Row>
+        <Row className="w-full flex-shrink-0 border-b border-subtle bg-layer-1 py-1 pr-3 hover:bg-layer-1-hover">
+          <HeaderGroupByCard
+            groupID={group.id}
+            groupBy={group_by}
+            icon={group.icon}
+            title={group.name}
+            count={groupIssueCount}
+            issuePayload={group.payload}
+            canEditProperties={canEditProperties}
+            disableIssueCreation={
+              disableIssueCreation || isGroupByCreatedBy || isCompletedCycle || isWorkflowIssueCreationDisabled
+            }
+            addIssuesToView={addIssuesToView}
+            selectionHelpers={selectionHelpers}
+            handleCollapsedGroups={handleCollapsedGroups}
+            isEpic={isEpic}
+          />
+        </Row>
+        {showColumnHeadings && shouldExpand && (
+          <Row
+            className={cn("hidden w-full items-center gap-3 border-b border-subtle bg-surface-1 py-1.5", {
+              "md:flex": isSidebarCollapsed,
+              "lg:flex": !isSidebarCollapsed,
+            })}
+          >
+            <TaskColumnsLeftHeader />
+            <TaskColumnsHeader />
+          </Row>
+        )}
+      </div>
       {shouldExpand && (
         <div className="relative">
           <GroupDragOverlay

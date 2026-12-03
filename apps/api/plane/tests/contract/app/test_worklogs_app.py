@@ -887,3 +887,30 @@ def test_timer_and_logged_time_make_the_task_the_latest_change(setup):
     Issue.all_objects.filter(pk=issue.pk).update(updated_at=timezone.now() - timedelta(days=30))
     _log(setup)
     assert timezone.now() - last_change()[0] < timedelta(minutes=1)
+
+
+@pytest.mark.contract
+def test_starting_the_timer_moves_the_task_to_in_progress(setup):
+    project, issue = setup["project"], setup["issue"]
+    workspace = setup["workspace"]
+    on_hold = State.objects.create(name="On Hold", project=project, workspace=workspace, group="started", sequence=1)
+    in_progress = State.objects.create(
+        name="In Progress", project=project, workspace=workspace, group="started", sequence=2
+    )
+    Issue.objects.filter(pk=issue.pk).update(state=on_hold)
+
+    response = setup["clients"]["member"].post(_start_url(setup))
+    assert response.status_code == status.HTTP_201_CREATED, response.content
+    assert response.json()["issue_state_id"] == str(in_progress.id)
+    assert Issue.objects.get(pk=issue.pk).state_id == in_progress.id
+
+
+@pytest.mark.contract
+def test_starting_the_timer_keeps_the_status_without_an_in_progress_one(setup):
+    # the project only has Todo: the timer starts and the task stays where it is
+    issue = setup["issue"]
+    before = Issue.objects.get(pk=issue.pk).state_id
+    response = setup["clients"]["member"].post(_start_url(setup))
+    assert response.status_code == status.HTTP_201_CREATED, response.content
+    assert response.json()["issue_state_id"] == str(before)
+    assert Issue.objects.get(pk=issue.pk).state_id == before

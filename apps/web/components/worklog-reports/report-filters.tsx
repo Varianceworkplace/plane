@@ -163,7 +163,7 @@ export const WorklogReportFilters = observer(function WorklogReportFilters(props
   const selectedStateGroups = STATE_GROUP_OPTIONS.filter((group) => filters.state_group.includes(group.key));
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="variance-filters flex flex-wrap items-center gap-2">
       {projectMode === "hidden" ? null : (
         <ProjectSelect
           multiple

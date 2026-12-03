@@ -28,6 +28,10 @@ import { useIssues } from "@/hooks/store/use-issues";
 import { useUserPermissions } from "@/hooks/store/user";
 import { IssuesStoreContext } from "@/hooks/use-issue-layout-store";
 import { useWorkspaceIssueProperties } from "@/hooks/use-workspace-issue-properties";
+// local imports
+import { PROJECT_TASKS_PAGE_SIZE, ProjectTasksPager } from "./project-tasks-pager";
+import { ProjectTasksTabs } from "./project-tasks-tabs";
+import { ProjectTasksTips } from "./project-tasks-tips";
 
 /**
  * Sidebar › Project Tasks: every project task the person may see, across projects, in Variance's own list (the rows
@@ -141,6 +145,8 @@ export const ProjectTasksLayoutRoot = observer(function ProjectTasksLayoutRoot()
         {({ filter }) => (
           <div className="h-full overflow-hidden bg-surface-1">
             <div className="flex h-full w-full flex-col border-b border-strong">
+              <ProjectTasksTips />
+              <ProjectTasksTabs workspaceSlug={workspaceSlug} viewId={viewId} />
               {filter && <WorkItemFiltersRow filter={filter} />}
               {layout === EIssueLayoutTypes.SPREADSHEET ? (
                 <WorkspaceSpreadsheetRoot
@@ -155,13 +161,17 @@ export const ProjectTasksLayoutRoot = observer(function ProjectTasksLayoutRoot()
                   issuesLoading={spreadsheetLoading}
                 />
               ) : (
-                <div className="relative h-full w-full overflow-auto">
-                  <BaseListRoot
-                    QuickActions={ProjectIssueQuickActions}
-                    canEditPropertiesBasedOnProject={canEditPropertiesBasedOnProject}
-                    viewId={viewId}
-                  />
-                </div>
+                <>
+                  <div id="project-tasks-list-scroll" className="relative min-h-0 w-full flex-1 overflow-auto">
+                    <BaseListRoot
+                      QuickActions={ProjectIssueQuickActions}
+                      canEditPropertiesBasedOnProject={canEditPropertiesBasedOnProject}
+                      viewId={viewId}
+                      pageSize={PROJECT_TASKS_PAGE_SIZE}
+                    />
+                  </div>
+                  <ProjectTasksPager workspaceSlug={workspaceSlug} viewId={viewId} />
+                </>
               )}
             </div>
             {/* the same detail panel as Projects › Project Tasks */}

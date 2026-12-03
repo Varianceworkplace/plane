@@ -19,8 +19,12 @@ import { WorklogTimerControl } from "./timer-control";
 import { useShowSavedTime } from "./use-show-saved-time";
 
 /** Start / Stop timer inside a row of the work item list. */
-export const ListRowWorklogTimer = observer(function ListRowWorklogTimer(props: { issue: TIssue }) {
-  const { issue } = props;
+export const ListRowWorklogTimer = observer(function ListRowWorklogTimer(props: {
+  issue: TIssue;
+  /** a labelled "Start timer" button (Project Tasks' Timer column) */
+  labelled?: boolean;
+}) {
+  const { issue, labelled = false } = props;
   const { workspaceSlug: routeSlug } = useParams();
   const workspaceSlug = typeof routeSlug === "string" ? routeSlug : "";
   const containerRef = useRef<HTMLDivElement>(null);
@@ -58,6 +62,7 @@ export const ListRowWorklogTimer = observer(function ListRowWorklogTimer(props: 
     >
       <WorklogTimerControl
         compact
+        labelled={labelled}
         workspaceSlug={workspaceSlug}
         projectId={projectId}
         issueId={issue.id}

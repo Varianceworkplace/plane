@@ -45,6 +45,7 @@ import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // local components
 import { IssuePropertyLabels } from "./labels";
+import { TASK_COLUMN, dueFormatToken, dueTooltip, isTaskOverdue } from "../list/task-columns";
 import { WithDisplayPropertiesHOC } from "./with-display-properties-HOC";
 
 export interface IIssueProperties {
@@ -55,10 +56,12 @@ export interface IIssueProperties {
   className: string;
   activeLayout: string;
   isEpic?: boolean;
+  /** Project Tasks list: Status, Priority, Due and Assigned to in fixed columns under headings */
+  columnLayout?: boolean;
 }
 
 export const IssueProperties = observer(function IssueProperties(props: IIssueProperties) {
-  const { issue, updateIssue, displayProperties, isReadOnly, className, isEpic = false } = props;
+  const { issue, updateIssue, displayProperties, isReadOnly, className, isEpic = false, columnLayout = false } = props;
   // i18n
   const { t } = useTranslation();
   // store hooks
@@ -207,6 +210,89 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
     e.stopPropagation();
     e.preventDefault();
   };
+
+  if (columnLayout) {
+    const cell = "flex min-w-0 flex-shrink-0 items-center";
+    const isDone = stateDetails?.group === "completed" || stateDetails?.group === "cancelled";
+    const overdue = isTaskOverdue(issue.target_date, stateDetails?.group);
+    return (
+      <>
+        {/* oxlint-disable-next-line jsx_a11y/click-events-have-key-events, jsx_a11y/no-static-element-interactions */}
+        <div className={cn(cell, TASK_COLUMN.status)} onFocus={handleEventPropagation} onClick={handleEventPropagation}>
+          <StateSelect
+            value={issue.state_id}
+            onChange={handleState}
+            projectId={issue.project_id}
+            disabled={isReadOnly}
+            variant="pill-sm"
+            tooltip
+          />
+        </div>
+        {/* oxlint-disable-next-line jsx_a11y/click-events-have-key-events, jsx_a11y/no-static-element-interactions */}
+        <div
+          className={cn(cell, TASK_COLUMN.priority)}
+          onFocus={handleEventPropagation}
+          onClick={handleEventPropagation}
+        >
+          <PrioritySelect
+            value={issue?.priority}
+            onChange={handlePriority}
+            disabled={isReadOnly}
+            variant="pill-sm"
+            tooltip
+          />
+        </div>
+        {/* oxlint-disable-next-line jsx_a11y/click-events-have-key-events, jsx_a11y/no-static-element-interactions */}
+        <div
+          className={cn(cell, "flex-col items-start justify-center", TASK_COLUMN.due)}
+          onFocus={handleEventPropagation}
+          onClick={handleEventPropagation}
+          title={dueTooltip(issue.start_date, issue.target_date)}
+        >
+          {isDone && issue.target_date ? (
+            <span className="px-1.5 text-body-xs-regular text-placeholder">Done</span>
+          ) : (
+            <DateSelect
+              value={getDate(issue.target_date) ?? null}
+              onChange={handleTargetDate}
+              minDate={minDate}
+              placeholder="No due date"
+              formatToken={dueFormatToken(issue.target_date)}
+              className={cn("-ml-1.5 h-6 px-1.5", issue.target_date ? "text-secondary" : "text-placeholder")}
+              clearable
+              disabled={isReadOnly}
+              weekStartsOn={userProfile?.start_of_the_week}
+              variant="select-ghost-md"
+            />
+          )}
+          {overdue && (
+            <span className="rounded-sm bg-danger-subtle px-1.5 text-caption-sm-medium text-danger-primary">
+              Overdue
+            </span>
+          )}
+        </div>
+        {/* oxlint-disable-next-line jsx_a11y/click-events-have-key-events, jsx_a11y/no-static-element-interactions */}
+        <div
+          className={cn(cell, TASK_COLUMN.assignee)}
+          onFocus={handleEventPropagation}
+          onClick={handleEventPropagation}
+        >
+          <MemberSelect
+            projectId={issue?.project_id ?? undefined}
+            value={issue?.assignee_ids ?? []}
+            onChange={handleAssignee}
+            assigneeTeam={{ value: issue.assignee_team_id, onChange: handleAssigneeTeam }}
+            disabled={isReadOnly}
+            multiple
+            variant="select-ghost-md"
+            className="-ml-1.5 w-full px-1.5"
+            placeholder={t("common.assignees")}
+            tooltip={{ heading: t("common.assignees") }}
+          />
+        </div>
+      </>
+    );
+  }
 
   return (
     <div className={className}>

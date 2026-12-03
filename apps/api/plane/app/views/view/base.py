@@ -40,7 +40,12 @@ from plane.db.models import (
     IssueLabel,
     ModuleIssue,
 )
-from plane.utils.work_item_search import apply_list_search
+from plane.utils.work_item_search import (
+    apply_list_search,
+    count_work_items_by_tab,
+    filter_work_items_by_tab,
+    today_for,
+)
 from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import VIEW_ORDER_BY_ALLOWLIST, order_issue_queryset, sanitize_order_by
 from plane.bgtasks.recent_visited_task import recent_visited_task
@@ -221,15 +226,12 @@ class WorkspaceViewIssuesViewSet(BaseViewSet):
     def get_queryset(self):
         return Issue.issue_objects.filter(workspace__slug=self.kwargs.get("slug"))
 
-    @method_decorator(gzip_page)
-    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
-    def list(self, request, slug):
+    def _filtered_queryset(self, request):
+        """The work items the list shows for these filters, before its quick tab (Project Tasks)."""
         issue_queryset = self.get_queryset()
 
         # Apply filtering from filterset
         issue_queryset = self.filter_queryset(issue_queryset)
-
-        order_by_param = request.GET.get("order_by", "-created_at")
 
         # Apply legacy filters
         filters = issue_filters(request.query_params, "GET")
@@ -241,7 +243,22 @@ class WorkspaceViewIssuesViewSet(BaseViewSet):
         # Get common project permission filters
         permission_filters = self._get_project_permission_filters()
         # Apply project permission filters to the issue queryset
-        issue_queryset = issue_queryset.filter(permission_filters)
+        return issue_queryset.filter(permission_filters)
+
+    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
+    def tab_counts(self, request, slug):
+        """How many tasks each quick tab of Projects › Project Tasks holds, with the list's other filters applied."""
+        counts = count_work_items_by_tab(self._filtered_queryset(request), today_for(request.user))
+        return Response(counts, status=status.HTTP_200_OK)
+
+    @method_decorator(gzip_page)
+    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
+    def list(self, request, slug):
+        order_by_param = request.GET.get("order_by", "-created_at")
+
+        issue_queryset = self._filtered_queryset(request)
+        # the quick tab over Projects › Project Tasks (All, To do, In progress, On hold, Completed, Overdue)
+        issue_queryset = filter_work_items_by_tab(issue_queryset, request.GET.get("task_tab"), today_for(request.user))
 
         # Base query for the counts
         total_issue_count_queryset = copy.deepcopy(issue_queryset)

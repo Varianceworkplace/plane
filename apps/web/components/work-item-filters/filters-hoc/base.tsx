@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { runInAction } from "mobx";
 import { useEffect, useMemo } from "react";
 import { observer } from "mobx-react";
 import { v4 as uuidv4 } from "uuid";
@@ -61,7 +62,7 @@ const WorkItemFilterRoot = observer(function WorkItemFilterRoot(props: TWorkItem
     ...entityConfigProps
   } = props;
   // store hooks
-  const { getOrCreateFilter, deleteFilter } = useWorkItemFilters();
+  const { getOrCreateFilter, deleteFilter, getFilter, filters: filterInstances } = useWorkItemFilters();
   // derived values
   const workItemEntityID = useMemo(
     () => (isTemporary ? `TEMP-${entityId ?? uuidv4()}` : entityId),
@@ -91,13 +92,16 @@ const WorkItemFilterRoot = observer(function WorkItemFilterRoot(props: TWorkItem
     [entityType, workItemEntityID, saveViewOptions, updateViewOptions, updateFilters]
   );
 
-  // delete filter instance when component unmounts
-  useEffect(
-    () => () => {
+  // delete filter instance when component unmounts. React's StrictMode (development only) unmounts and mounts again
+  // right away, which deleted the instance this component still uses: it goes back in the store, so the page header
+  // (Filters, Priority) finds it. In production the instance is already there and nothing changes.
+  useEffect(() => {
+    if (!getFilter(entityType, workItemEntityID))
+      runInAction(() => filterInstances.set(`${entityType}-${workItemEntityID}`, workItemLayoutFilter));
+    return () => {
       deleteFilter(entityType, workItemEntityID);
-    },
-    [deleteFilter, entityType, workItemEntityID]
-  );
+    };
+  }, [deleteFilter, getFilter, filterInstances, entityType, workItemEntityID, workItemLayoutFilter]);
 
   useEffect(() => {
     workItemLayoutFilter.configManager.setAreConfigsReady(workItemFiltersConfig.areAllConfigsInitialized);

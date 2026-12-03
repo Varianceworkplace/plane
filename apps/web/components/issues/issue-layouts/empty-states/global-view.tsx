@@ -26,13 +26,15 @@ export const GlobalViewEmptyState = observer(function GlobalViewEmptyState() {
   const { allowPermissions, canAccess } = useUserPermissions();
   const { workspaceSlug, globalViewId } = useParams();
   const {
-    issuesFilter: { searchQuery, updateSearchQuery, dateFilter, updateDateFilter },
+    issuesFilter: { searchQuery, updateSearchQuery, dateFilter, updateDateFilter, taskTab, updateTaskTab },
   } = useIssues(EIssuesStoreType.GLOBAL);
   // the Project Tasks search box found nothing: say so, and offer to clear it
   const viewId = globalViewId?.toString();
   const activeSearch = viewId ? (searchQuery[viewId] ?? "") : "";
   const activeDate = viewId ? dateFilter[viewId] : undefined;
   const isDateActive = !!(activeDate?.from || activeDate?.to);
+  // a quick tab other than All (Project Tasks)
+  const isTabActive = !!viewId && (taskTab[viewId] ?? "all") !== "all";
   // derived values
   const hasMemberLevelPermission = allowPermissions(
     [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
@@ -61,7 +63,7 @@ export const GlobalViewEmptyState = observer(function GlobalViewEmptyState() {
     );
   }
 
-  if (activeSearch || isDateActive) {
+  if (activeSearch || isDateActive || isTabActive) {
     return (
       <EmptyStateDetailed
         assetKey="search"
@@ -85,6 +87,17 @@ export const GlobalViewEmptyState = observer(function GlobalViewEmptyState() {
                   label: "Clear date filter",
                   onClick: () => {
                     if (workspaceSlug && viewId) updateDateFilter(workspaceSlug.toString(), viewId, undefined);
+                  },
+                  variant: "secondary" as const,
+                },
+              ]
+            : []),
+          ...(isTabActive
+            ? [
+                {
+                  label: "Show all tasks",
+                  onClick: () => {
+                    if (workspaceSlug && viewId) updateTaskTab(workspaceSlug.toString(), viewId, "all");
                   },
                   variant: "secondary" as const,
                 },

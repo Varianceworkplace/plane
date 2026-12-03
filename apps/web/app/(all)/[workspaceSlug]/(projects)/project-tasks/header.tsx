@@ -25,6 +25,8 @@ import { WorkItemAssigneeFilter } from "@/components/issues/work-item-assignee-f
 import { WorkItemDateFilter } from "@/components/issues/work-item-date-filter";
 import { WorkItemSearchBox } from "@/components/issues/work-item-search-box";
 import { WorkItemFiltersToggle } from "@/components/work-item-filters/filters-toggle";
+import { ProjectTasksPriorityFilter } from "@/components/project-tasks/project-tasks-priority-filter";
+import { ProjectTasksSort } from "@/components/project-tasks/project-tasks-sort";
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
@@ -135,6 +137,7 @@ export const ProjectTasksHeader = observer(function ProjectTasksHeader() {
             if (workspaceSlug && viewId) updateAssigneeFilter(workspaceSlug, viewId, memberIds);
           }}
         />
+        {viewId && <ProjectTasksPriorityFilter viewId={viewId} />}
         <WorkItemDateFilter
           value={viewId ? dateFilter[viewId] : undefined}
           onChange={(filter) => {
@@ -142,6 +145,10 @@ export const ProjectTasksHeader = observer(function ProjectTasksHeader() {
           }}
         />
         <div className="hidden items-center gap-2 md:flex">
+          <ProjectTasksSort
+            value={issueFilters?.displayFilters?.order_by}
+            onChange={(orderBy) => handleDisplayFilters({ order_by: orderBy })}
+          />
           <LayoutSelection
             layouts={LAYOUTS}
             onChange={(layout) => handleDisplayFilters({ layout })}
