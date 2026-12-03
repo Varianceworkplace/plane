@@ -20,7 +20,7 @@ import {
   DialogHeading,
   DialogMain,
   DialogTitle,
-} from "@makeplane/propel/components/dialog";
+} from "@/components/ui/dialog";
 // components
 import { accessControlService, toastError, useProjectJoinRequests } from "@/components/access-control/helpers";
 // hooks

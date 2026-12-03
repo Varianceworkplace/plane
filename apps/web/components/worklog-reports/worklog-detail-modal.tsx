@@ -7,7 +7,7 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 // plane imports
-import { Dialog, DialogClose, DialogContent, DialogTitle } from "@makeplane/propel/components/dialog";
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem } from "@makeplane/propel/components/menu";

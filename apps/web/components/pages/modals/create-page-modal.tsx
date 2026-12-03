@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import type { EPageAccess } from "@plane/constants";
 import type { TPage } from "@plane/types";
 // ui
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 // hooks
 import { useAppRouter } from "@/hooks/use-app-router";
 // plane web hooks

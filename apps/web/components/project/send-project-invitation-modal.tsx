@@ -24,7 +24,7 @@ import {
   DialogHeading,
   DialogMain,
   DialogTitle,
-} from "@makeplane/propel/components/dialog";
+} from "@/components/ui/dialog";
 // components
 import { MemberSelect } from "@/components/dropdowns/member/member-select";
 // hooks
@@ -101,6 +101,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
     const payload = { ...formData };
 
     await bulkAddMembersToProject(workspaceSlug.toString(), projectId.toString(), payload)
+      // oxlint-disable-next-line promise/always-return -- existing code, unchanged by the popup scrolling fix
       .then(() => {
         if (onSuccess) onSuccess();
         onClose();

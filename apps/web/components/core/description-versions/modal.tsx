@@ -20,7 +20,7 @@ import {
   DialogMain,
   DialogTitle,
   DialogToolbar,
-} from "@makeplane/propel/components/dialog";
+} from "@/components/ui/dialog";
 import { ChevronLeftOutline, ChevronRightOutline, CopyOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
 import { Tooltip } from "@makeplane/propel/components/tooltip";

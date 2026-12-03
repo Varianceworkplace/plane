@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useTranslation } from "@plane/i18n";
 // ui
 import { Button } from "@makeplane/propel/components/button";
-import { DialogActions, DialogBody, DialogInfo, DialogMain } from "@makeplane/propel/components/dialog";
+import { DialogActions, DialogBody, DialogInfo, DialogMain } from "@/components/ui/dialog";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
 // components
 // hooks

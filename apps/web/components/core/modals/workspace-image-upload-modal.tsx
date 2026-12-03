@@ -21,7 +21,7 @@ import {
   DialogInfo,
   DialogMain,
   DialogTitle,
-} from "@makeplane/propel/components/dialog";
+} from "@/components/ui/dialog";
 import { UserOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
 import { EFileAssetType } from "@plane/types";
@@ -152,7 +152,7 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
                         </button>
                         <img
                           src={image ? URL.createObjectURL(image) : value ? getFileURL(value) : ""}
-                          alt="image"
+                          alt="Workspace logo preview"
                           className="absolute top-0 left-0 h-full w-full rounded-md object-cover"
                         />
                       </>

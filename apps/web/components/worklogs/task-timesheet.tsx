@@ -23,10 +23,8 @@ const PER_PAGE = 20;
 
 type TTaskTimesheetProps = {
   workspaceSlug: string;
-  /** the task's time entries (as its Worklog tab shows them) */
+  /** the task's time entries */
   worklogs: TWorklog[] | undefined;
-  /** oldest first, or newest first (the activity's sort) */
-  newestFirst: boolean;
   /** the signed-in person: their own entries open in Time Sheet */
   currentUserId: string | undefined;
 };
@@ -80,18 +78,20 @@ function EntryDescription(props: { text: string }) {
  * open in Time Sheet.
  */
 export function TaskTimesheet(props: TTaskTimesheetProps) {
-  const { workspaceSlug, worklogs, newestFirst, currentUserId } = props;
+  const { workspaceSlug, worklogs, currentUserId } = props;
   const [page, setPage] = useState(1);
 
   if (!worklogs) return <div className="h-24 w-full animate-pulse rounded-md bg-layer-1" />;
   if (!worklogs.length)
     return <p className="py-6 text-center text-body-xs-regular text-tertiary">No timesheet entries yet</p>;
 
+  // the latest work first, by when it was done (then by when it was logged); user's request, 3 Dec 2026
   // oxlint-disable-next-line unicorn/no-array-sort -- sorts a copy, not the SWR data
-  const entries = [...worklogs].sort((a, b) => {
-    const order = new Date(workedAt(a)).getTime() - new Date(workedAt(b)).getTime();
-    return newestFirst ? -order : order;
-  });
+  const entries = [...worklogs].sort(
+    (a, b) =>
+      new Date(workedAt(b)).getTime() - new Date(workedAt(a)).getTime() ||
+      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
   const total = worklogs.reduce((sum, worklog) => sum + (worklog.duration ?? 0), 0);
   const pages = Math.ceil(entries.length / PER_PAGE);
   // an entry deleted on the last page can leave it empty

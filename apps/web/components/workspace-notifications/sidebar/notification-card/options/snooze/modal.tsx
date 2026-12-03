@@ -20,7 +20,7 @@ import {
   DialogHeading,
   DialogMain,
   DialogTitle,
-} from "@makeplane/propel/components/dialog";
+} from "@/components/ui/dialog";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { CloseOutline } from "@makeplane/propel/icons";
@@ -130,6 +130,7 @@ export function NotificationSnoozeModal(props: TNotificationSnoozeModal) {
     dateTime?.setHours(hours);
     dateTime?.setMinutes(minutes);
 
+    // oxlint-disable-next-line promise/always-return -- existing code, unchanged by the popup scrolling fix
     await handleSubmitSnooze(dateTime).then(() => {
       handleClose();
     });

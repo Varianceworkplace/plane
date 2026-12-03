@@ -20,7 +20,7 @@ import { useAppRouter } from "@/hooks/use-app-router";
 // services
 import { TicketService } from "@/services/ticket.service";
 // local
-import { TICKET_DECISION_STATUSES, TICKET_SECTIONS } from "../constants";
+import { REQUIRED_APPROVAL_STATUS, TICKET_DECISION_STATUSES, TICKET_SECTIONS } from "../constants";
 import type { TTicketFieldDef } from "../constants";
 import {
   TicketChoiceSelect,
@@ -103,9 +103,22 @@ export const TicketForm = observer(function TicketForm(props: Props) {
     return start;
   }, [ticket, duplicateFrom, meta]);
   const [values, setValues] = useState<TValues>(initial);
-  // Waiting for the Manager (an edited ticket that's pending, a new one whose Manager is someone else): Approved /
-  // Reject are theirs to decide and the Manager stays as picked.
-  const waiting = isEdit ? ticket?.approval?.status === "pending" : values.manager_id !== meta.current_user.id;
+  // a new ticket in Required Approval waits for its Manager (who is required then); any other status needs no approval
+  const statusName = (id: string) => meta.statuses.find((state) => state.id === id)?.name;
+  const asksApproval = !isEdit && statusName(values.state_id ?? "") === REQUIRED_APPROVAL_STATUS;
+  // Waiting for the Manager (an edited ticket that's pending, a new one in Required Approval whose Manager is someone
+  // else): Approved / Reject are theirs to decide and the Manager stays as picked.
+  const waiting = isEdit
+    ? ticket?.approval?.status === "pending"
+    : asksApproval && values.manager_id !== meta.current_user.id;
+  const isRequired = (field: TTicketFieldDef) =>
+    field.key === "manager_id" ? asksApproval || (isEdit && waiting) : !!field.required;
+  // statuses not offered: the Manager's decision (unless they file it themselves), and Required Approval once a
+  // ticket exists (it's picked when creating it)
+  const hiddenStatuses = [
+    ...(waiting || (!isEdit && values.manager_id !== meta.current_user.id) ? TICKET_DECISION_STATUSES : []),
+    ...(isEdit && ticket?.state?.name !== REQUIRED_APPROVAL_STATUS ? [REQUIRED_APPROVAL_STATUS] : []),
+  ];
   const [errors, setErrors] = useState<TErrors>({});
   const [saving, setSaving] = useState(false);
   // collapsible sections: a new ticket (or a copy) starts with every section closed, an edited one with all open
@@ -143,7 +156,11 @@ export const TicketForm = observer(function TicketForm(props: Props) {
     const next: TErrors = {};
     TICKET_SECTIONS.forEach((section) =>
       section.rows.flat().forEach((field) => {
-        if (field?.required && !(values[field.key] ?? "").trim()) next[field.key] = `${field.label} is required`;
+        if (field && isRequired(field) && !(values[field.key] ?? "").trim())
+          next[field.key] =
+            field.key === "manager_id"
+              ? `Pick the Manager who approves it (${REQUIRED_APPROVAL_STATUS})`
+              : `${field.label} is required`;
       })
     );
     setErrors(next);
@@ -154,7 +171,8 @@ export const TicketForm = observer(function TicketForm(props: Props) {
     const payload: Record<string, unknown> = {};
     Object.entries(values).forEach(([key, value]) => {
       if (isEdit && initial[key] === value) return;
-      if (["category", "tool_category", "trial_tested", "priority"].includes(key)) payload[key] = value || null;
+      if (["category", "tool_category", "trial_tested", "priority", "manager_id"].includes(key))
+        payload[key] = value || null;
       else payload[key] = value;
     });
     return payload as TTicketPayload;
@@ -162,7 +180,7 @@ export const TicketForm = observer(function TicketForm(props: Props) {
 
   // per section: how many required fields are filled in, for the section list
   const sectionProgress = TICKET_SECTIONS.map((section) => {
-    const required = section.rows.flat().filter((field) => field?.required);
+    const required = section.rows.flat().filter((field) => field && isRequired(field));
     const done = required.filter((field) => field && (values[field.key] ?? "").trim()).length;
     return { required: required.length, done };
   });
@@ -267,7 +285,7 @@ export const TicketForm = observer(function TicketForm(props: Props) {
             invalid={invalid}
             placeholder="Select an Option"
             className="w-full"
-            hide={waiting ? TICKET_DECISION_STATUSES : undefined}
+            hide={hiddenStatuses.length ? hiddenStatuses : undefined}
           />
         );
       case "priority":
@@ -337,7 +355,7 @@ export const TicketForm = observer(function TicketForm(props: Props) {
   const renderField = (field: TTicketFieldDef) => (
     <Field key={field.key} name={field.key} invalid={!!errors[field.key]}>
       <div className="flex flex-col gap-1.5">
-        <FieldLabel size="md" inset={false} required={field.required}>
+        <FieldLabel size="md" inset={false} required={isRequired(field)}>
           {field.label}
         </FieldLabel>
         {DROPDOWN_KINDS.has(field.kind) ? (

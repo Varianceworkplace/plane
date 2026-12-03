@@ -7,14 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
-import {
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogMain,
-  DialogTitle,
-} from "@makeplane/propel/components/dialog";
+import { Dialog, DialogActions, DialogBody, DialogContent, DialogMain, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@makeplane/propel/components/field";
 import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { TextArea, TextAreaGroup } from "@makeplane/propel/components/text-area";

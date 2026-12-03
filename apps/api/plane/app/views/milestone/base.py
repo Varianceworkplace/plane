@@ -104,9 +104,9 @@ def serialize_milestone(milestone):
 
 
 def sorted_milestones(queryset):
-    # newest first (the latest milestone added at the top), as every list in Workplace; the title settles ties
-    # (imported milestones can share a creation time)
-    return queryset.order_by("-created_at", "title")
+    # the latest-modified first (user's request, 3 Dec 2026), then the newest added; the title settles ties
+    # (imported milestones can share their times)
+    return queryset.order_by("-updated_at", "-created_at", "title")
 
 
 def serialize_work_item(issue, identifier):

@@ -44,6 +44,7 @@ import { IssueActivityCommentRoot } from "./activity-comment-root";
 import { useWorkItemCommentOperations } from "./helper";
 import { ActivitySortRoot } from "./sort-root";
 import { ActivityFilterRoot } from "./filter-root";
+import { useRefreshTaskList } from "@/components/worklogs/use-refresh-task-list";
 
 type TIssueActivity = {
   workspaceSlug: string;
@@ -184,6 +185,7 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
   const { worklogs } = useIssueWorklogs(workspaceSlug, projectId, issueId, !isIntakeIssue);
   const { mutate } = useSWRConfig();
   const showSavedTime = useShowSavedTime(workspaceSlug);
+  const refreshTaskList = useRefreshTaskList();
   const { fetchActivities } = useIssueDetail();
   const isTimeTrackingEnabled = !!project?.is_time_tracking_enabled;
   const isProjectAdmin = allowPermissions(
@@ -276,7 +278,10 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
               projectId={projectId}
             />
           )}
-          <ActivitySortRoot sortOrder={sortOrder || E_SORT_ORDER.ASC} toggleSort={toggleSortOrder} />
+          {/* the Timesheet tab always lists the latest entries first */}
+          {activeTab.key !== "timesheet" && (
+            <ActivitySortRoot sortOrder={sortOrder || E_SORT_ORDER.ASC} toggleSort={toggleSortOrder} />
+          )}
         </div>
       </div>
 
@@ -284,12 +289,7 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
       <div className="space-y-3">
         <div className="min-h-[200px]">
           {activeTab.key === "timesheet" ? (
-            <TaskTimesheet
-              workspaceSlug={workspaceSlug}
-              worklogs={worklogs}
-              newestFirst={sortOrder === E_SORT_ORDER.DESC}
-              currentUserId={currentUser?.id}
-            />
+            <TaskTimesheet workspaceSlug={workspaceSlug} worklogs={worklogs} currentUserId={currentUser?.id} />
           ) : (
             <div className="space-y-3">
               {showCommentBox && sortOrder === E_SORT_ORDER.DESC && renderCommentCreationBox}
@@ -336,8 +336,10 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
           const loggedNew = saved && !worklogModal.worklog;
           setWorklogModal({ open: false, worklog: null });
           if (!saved) return;
-          // the time, and the move to On Hold / Completed picked with it, everywhere the task shows
+          // the time, and the move to On Hold / Completed picked with it, everywhere the task shows; the task moves up
+          // the list behind it (it's the latest change)
           showSavedTime(projectId, issueId, issueStateId);
+          refreshTaskList();
           if (issueStateId) void fetchActivities(workspaceSlug, projectId, issueId);
           // time logged by hand shows up where the task's time entries are listed
           if (loggedNew && !isIntakeIssue) setActiveTab("timesheet");

@@ -19,6 +19,7 @@ import { useWorkspace } from "@/hooks/store/use-workspace";
 // local imports
 import { NotificationContent } from "./content";
 import { JoinRequestNotificationItem } from "./join-request";
+import { TicketApprovalNotificationItem } from "./ticket-approval";
 import { NotificationOption } from "./options";
 
 type TNotificationItem = {
@@ -71,6 +72,10 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
   // role-based access: requests to join a project, and the answers to them
   if (notification?.entity_name === "project_join_request")
     return <JoinRequestNotificationItem workspaceSlug={workspaceSlug} notificationId={notificationId} />;
+
+  // a ticket waiting for the person's approval (created in Required Approval)
+  if (notification?.entity_name === "ticket_approval")
+    return <TicketApprovalNotificationItem workspaceSlug={workspaceSlug} notificationId={notificationId} />;
 
   if (!workspaceSlug || !notificationId || !notification?.id || !notificationField || !workspace?.id || !projectId)
     return <></>;

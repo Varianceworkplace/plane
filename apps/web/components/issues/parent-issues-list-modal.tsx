@@ -10,7 +10,7 @@ import { useParams } from "next/navigation";
 import { RocketOutline } from "@makeplane/propel/icons";
 // propel
 import { Combobox, ComboboxItem, ComboboxList, ComboboxSearch } from "@makeplane/propel/components/combobox";
-import { Dialog, DialogContent, DialogMain, DialogTitle } from "@makeplane/propel/components/dialog";
+import { Dialog, DialogContent, DialogMain, DialogTitle } from "@/components/ui/dialog";
 // i18n
 import { useTranslation } from "@plane/i18n";
 // types

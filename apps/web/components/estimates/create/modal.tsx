@@ -24,7 +24,7 @@ import {
   DialogMain,
   DialogProgression,
   DialogTitle,
-} from "@makeplane/propel/components/dialog";
+} from "@/components/ui/dialog";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
 // local imports

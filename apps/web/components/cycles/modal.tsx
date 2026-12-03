@@ -10,7 +10,7 @@ import { mutate } from "swr";
 import { setToast } from "@plane/blocks/toast";
 import type { CycleDateCheckData, ICycle, TCycleTabOptions } from "@plane/types";
 // ui
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 // hooks
 import { renderFormattedPayloadDate } from "@plane/utils";
 import { useCycle } from "@/hooks/store/use-cycle";
@@ -49,6 +49,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
 
     const selectedProjectId = payload.project_id ?? projectId.toString();
     await createCycle(workspaceSlug, selectedProjectId, payload)
+      // oxlint-disable-next-line promise/always-return -- existing code, unchanged by the popup scrolling fix
       .then((_res) => {
         // mutate when the current cycle creation is active
         if (payload.start_date && payload.end_date) {
@@ -80,6 +81,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
 
     const selectedProjectId = payload.project_id ?? projectId.toString();
     await updateCycleDetails(workspaceSlug, selectedProjectId, cycleId, payload)
+      // oxlint-disable-next-line promise/always-return -- existing code, unchanged by the popup scrolling fix
       .then((_res) => {
         setToast({
           type: "success",
@@ -96,10 +98,11 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
       });
   };
 
-  const dateChecker = async (projectId: string, payload: CycleDateCheckData) => {
+  const dateChecker = async (cycleProjectId: string, payload: CycleDateCheckData) => {
     let status = false;
 
-    await cycleService.cycleDateCheck(workspaceSlug, projectId, payload).then((res) => {
+    // oxlint-disable-next-line promise/always-return -- existing code, unchanged by the popup scrolling fix
+    await cycleService.cycleDateCheck(workspaceSlug, cycleProjectId, payload).then((res) => {
       status = res.status;
     });
 
@@ -143,6 +146,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
     if (isDateValid) {
       if (data?.id) await handleUpdateCycle(data.id, payload);
       else {
+        // oxlint-disable-next-line promise/always-return -- existing code, unchanged by the popup scrolling fix
         await handleCreateCycle(payload).then(() => {
           setCycleTab("all");
         });

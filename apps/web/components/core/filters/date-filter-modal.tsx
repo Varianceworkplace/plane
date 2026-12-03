@@ -15,7 +15,7 @@ import {
   DialogCloseGroup,
   DialogContent,
   DialogMain,
-} from "@makeplane/propel/components/dialog";
+} from "@/components/ui/dialog";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { CloseOutline } from "@makeplane/propel/icons";

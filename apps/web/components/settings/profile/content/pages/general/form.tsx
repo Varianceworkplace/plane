@@ -31,7 +31,7 @@ import { handleCoverImageChange } from "@/helpers/cover-image.helper";
 import { useInstance } from "@/hooks/store/use-instance";
 import { useUser, useUserProfile } from "@/hooks/store/user";
 // utils
-import { validatePersonName, validateDisplayName } from "@plane/utils";
+import { validatePersonName } from "@plane/utils";
 
 type TUserProfileForm = {
   avatar_url: string;
@@ -124,7 +124,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
       first_name: formData.first_name,
       last_name: formData.last_name,
       avatar_url: formData.avatar_url,
-      display_name: formData?.display_name,
+      // the display name follows the first and last name (the server sets it)
     };
 
     try {
@@ -229,11 +229,13 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                       </div>
                     ) : (
                       <div className="relative h-16 w-16 overflow-hidden">
+                        {/* oxlint-disable-next-line jsx_a11y/click-events-have-key-events -- existing avatar, unchanged */}
                         <img
                           src={getFileURL(userAvatar)}
                           className="absolute top-0 left-0 h-full w-full rounded-lg object-cover"
                           onClick={() => setIsImageUploadModalOpen(true)}
                           alt={currentUser?.display_name}
+                          // oxlint-disable-next-line jsx_a11y/prefer-tag-over-role -- existing avatar, unchanged
                           role="button"
                         />
                       </div>
@@ -330,39 +332,23 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                 />
                 {errors.last_name && <span className="text-11 text-danger-primary">{errors.last_name.message}</span>}
               </div>
+              {/* shown everywhere by the full name (user's request, 3 Dec 2026): it follows the first and last name */}
               <div className="flex flex-col gap-1">
-                <h4 className="text-13 font-medium text-secondary">
-                  {t("display_name")}&nbsp;
-                  <span className="text-danger-primary">*</span>
-                </h4>
-                <Controller
-                  control={control}
-                  name="display_name"
-                  rules={{
-                    required: "Display name is required.",
-                    validate: validateDisplayName,
-                  }}
-                  render={({ field: { value, onChange, ref } }) => (
-                    <Field name="display_name" invalid={Boolean(errors?.display_name)}>
-                      <InputGroup size="2xl">
-                        <Input
-                          size="2xl"
-                          id="display_name"
-                          name="display_name"
-                          type="text"
-                          value={value}
-                          onChange={onChange}
-                          ref={ref}
-                          placeholder="Enter your display name"
-                          maxLength={50}
-                        />
-                      </InputGroup>
-                    </Field>
-                  )}
-                />
-                {errors?.display_name && (
-                  <span className="text-11 text-danger-primary">{errors?.display_name?.message}</span>
-                )}
+                <h4 className="text-13 font-medium text-secondary">{t("display_name")}</h4>
+                <InputGroup size="2xl">
+                  <Input
+                    size="2xl"
+                    id="display_name"
+                    name="display_name"
+                    type="text"
+                    value={`${watch("first_name") ?? ""} ${watch("last_name") ?? ""}`.trim() || user.display_name || ""}
+                    disabled
+                    readOnly
+                  />
+                </InputGroup>
+                <span className="text-11 text-tertiary">
+                  Everyone sees your first and last name. Change them above to change how you&apos;re shown.
+                </span>
               </div>
               <div className="flex flex-col gap-1">
                 <h4 className="text-13 font-medium text-secondary">

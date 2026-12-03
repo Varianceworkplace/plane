@@ -29,7 +29,7 @@ import {
   DialogInfoIcon,
   DialogMain,
   DialogTitle,
-} from "@makeplane/propel/components/dialog";
+} from "@/components/ui/dialog";
 import { Loader } from "@plane/blocks/skeleton";
 // helpers
 import { copyTextToClipboard } from "@plane/utils";

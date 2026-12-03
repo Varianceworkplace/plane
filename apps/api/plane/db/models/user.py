@@ -175,6 +175,11 @@ class User(AbstractBaseUser, PermissionsMixin):
             self.token = uuid.uuid4().hex + uuid.uuid4().hex
             self.token_updated_at = timezone.now()
 
+        # people are shown by their full name everywhere (user's request, 3 Dec 2026): the display name follows the
+        # first and last name; only an account without either keeps one of its own
+        full_name = f"{self.first_name or ''} {self.last_name or ''}".strip()
+        if full_name:
+            self.display_name = full_name[:255]
         if not self.display_name:
             self.display_name = (
                 self.email.split("@")[0]

@@ -62,7 +62,7 @@ def get_default_filters():
 def get_default_display_filters():
     return {
         "group_by": None,
-        "order_by": "-created_at",
+        "order_by": "-updated_at",  # latest-modified first (user's request, 3 Dec 2026)
         "type": None,
         "sub_issue": True,
         "show_empty_groups": True,

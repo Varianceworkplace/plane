@@ -88,7 +88,6 @@ class TicketWriteSerializer(serializers.Serializer):
             "name": "Title is required.",
             "assignee_id": "Assigned To is required.",
             "state_id": "Status is required.",
-            "manager_id": "Manager is required.",
         }
         errors = {}
         for field, message in required.items():
@@ -96,6 +95,7 @@ class TicketWriteSerializer(serializers.Serializer):
                 errors[field] = [message]
             elif field in attrs and attrs[field] in (None, ""):
                 errors[field] = [message]
+        # the Manager: required for a ticket that needs their approval (checked with its status, in the view)
         if errors:
             raise serializers.ValidationError(errors)
         for field in TICKET_CHOICE_FIELDS:

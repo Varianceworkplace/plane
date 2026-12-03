@@ -22,7 +22,7 @@ import {
   DialogHeading,
   DialogMain,
   DialogTitle,
-} from "@makeplane/propel/components/dialog";
+} from "@/components/ui/dialog";
 import { setToast } from "@plane/blocks/toast";
 // helpers
 import { authErrorHandler } from "@/helpers/authentication.helper";
@@ -214,6 +214,7 @@ export const ChangeEmailModal = observer(function ChangeEmailModal(props: Props)
                             ref={ref}
                             placeholder={changeEmailT("form.code.placeholder")}
                             autoComplete="off"
+                            // oxlint-disable-next-line jsx_a11y/no-autofocus -- existing code, unchanged by the popup scrolling fix
                             autoFocus
                           />
                         </InputGroup>

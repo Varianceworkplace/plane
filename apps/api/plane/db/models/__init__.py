@@ -89,6 +89,7 @@ from .device import Device, DeviceSession
 
 from .sticky import Sticky
 from .ticket import (
+    REQUIRED_APPROVAL_STATUS,
     TICKET_PRIORITIES,
     TICKET_STATUSES,
     Ticket,

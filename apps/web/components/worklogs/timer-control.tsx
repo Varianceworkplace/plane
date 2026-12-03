@@ -8,14 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
-import {
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogMain,
-  DialogTitle,
-} from "@makeplane/propel/components/dialog";
+import { Dialog, DialogActions, DialogBody, DialogContent, DialogMain, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@makeplane/propel/components/field";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -28,6 +21,7 @@ import { renderFormattedDate, renderFormattedTime } from "@plane/utils";
 // local imports
 import { formatTimerClock, formatWorklogDuration, useWorklogTimer, worklogService } from "./helpers";
 import type { TWorklogTimer } from "./types";
+import { useRefreshTaskList } from "@/components/worklogs/use-refresh-task-list";
 
 /** How saving the time log leaves the task, as in Workplace's Notes (required). */
 type TClosingStatus = { key: "on_hold" | "completed"; label: string };
@@ -72,6 +66,8 @@ type Props = {
 export function WorklogTimerControl(props: Props) {
   const { workspaceSlug, projectId, issueId, canStart, onSaved, compact = false } = props;
   const { timer, mutate } = useWorklogTimer(workspaceSlug);
+  // a timer started, stopped, saved or discarded moves its task up the list on screen
+  const refreshTaskList = useRefreshTaskList();
   const seconds = useTimerSeconds(timer);
   const [busy, setBusy] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
@@ -85,6 +81,7 @@ export function WorklogTimerControl(props: Props) {
     try {
       const started = await worklogService.startTimer(workspaceSlug, projectId, issueId);
       await mutate(started, { revalidate: false });
+      refreshTaskList();
       setToast({ type: "success", title: "Timer started", message: "Press Stop when you finish." });
     } catch (err) {
       const data = (err ?? {}) as { error?: string; timer?: TWorklogTimer | null };
@@ -101,6 +98,7 @@ export function WorklogTimerControl(props: Props) {
     try {
       const stopped = await worklogService.stopTimer(workspaceSlug);
       await mutate(stopped, { revalidate: false });
+      refreshTaskList();
       setSaveOpen(true);
     } catch (err) {
       const data = (err ?? {}) as { error?: string };
@@ -186,6 +184,7 @@ export function WorklogTimerControl(props: Props) {
             if (result === "resumed") await mutate(resumed, { revalidate: false });
             if (result === "saved" || result === "discarded") await mutate(null, { revalidate: false });
             if (result === "saved") onSaved(issueStateId);
+            if (result) refreshTaskList();
           }}
         />
       </>

@@ -12,7 +12,12 @@ from .project import ProjectBaseModel
 
 # Values match the vTiger CRM 6.5 HelpDesk configuration ("Tickets" module).
 # Tool Category spelling is corrected ("Software", "Furniture Requirement").
+# A new ticket in "Required Approval" waits for its Manager's approval; one created in any other status needs none
+# (user's request, 2 Dec 2026). The Manager's decision moves it to Approved or Reject.
+REQUIRED_APPROVAL_STATUS = "Required Approval"
+
 TICKET_STATUSES = [
+    {"name": REQUIRED_APPROVAL_STATUS, "group": "unstarted", "color": "#EA580C", "default": False},
     {"name": "Open", "group": "unstarted", "color": "#3F76FF", "default": True},
     {"name": "In Progress", "group": "started", "color": "#F59E0B", "default": False},
     {"name": "Wait For Response", "group": "started", "color": "#A855F7", "default": False},
@@ -54,12 +59,14 @@ class TicketTrialTested(models.TextChoices):
 
 
 class TicketApproval(models.TextChoices):
-    """The Manager's decision. A new ticket waits for the Manager picked on it; tickets from before approvals
-    existed count as approved."""
+    """The Manager's decision. A ticket created in "Required Approval" waits for the Manager picked on it; one created
+    in any other status needs no approval (since 2 Dec 2026). Tickets from before approvals existed count as
+    approved."""
 
     PENDING = "pending", "Waiting for approval"
     APPROVED = "approved", "Approved"
     REJECTED = "rejected", "Rejected"
+    NOT_REQUIRED = "not_required", "No approval needed"
 
 
 class Ticket(ProjectBaseModel):

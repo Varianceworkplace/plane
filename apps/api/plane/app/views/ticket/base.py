@@ -6,7 +6,10 @@
 Helpdesk ticket endpoints (vTiger CRM 6.5 "Tickets" module).
 
 Access rules (enforced here, never by role):
-  * approval       : a new ticket waits for the Manager picked on it, who approves or rejects it (with a reason).
+  * approval       : a ticket created in "Required Approval" waits for the Manager picked on it (the Manager is
+                     required then, and hears about it in their Inbox), who approves or rejects it (with a reason).
+                     A ticket created in any other status (e.g. Open) needs no approval, and its Manager is
+                     optional (user's request, 2 Dec 2026).
                      Approved, it moves to the Approved status; rejected, it moves to Reject. A creator who picks
                      themselves as Manager approves it at once. Tickets from before approvals existed count as
                      approved. While it waits, the Manager and the Approved / Reject statuses are left to the
@@ -46,6 +49,7 @@ from plane.db.models import (
     IssueActivity,
     IssueAssignee,
     IssueComment,
+    Notification,
     Project,
     ProjectIdentifier,
     State,
@@ -54,6 +58,7 @@ from plane.db.models import (
     TicketToolCategory,
     TicketTrialTested,
     TICKET_PRIORITIES,
+    REQUIRED_APPROVAL_STATUS,
     TICKET_STATUSES,
     TicketApproval,
     Workspace,
@@ -284,6 +289,10 @@ def can_edit(ticket, user):
 def approval_guard(ticket, data):
     """While a ticket waits, its Manager and the Approved / Reject statuses are the Manager's decision to make, so
     nobody approves their own ticket by making themselves its Manager or picking a status. Returns an error dict."""
+    if data.get("state_id"):
+        name = State.objects.filter(id=data["state_id"]).values_list("name", flat=True).first()
+        if name == REQUIRED_APPROVAL_STATUS and ticket.issue.state.name != REQUIRED_APPROVAL_STATUS:
+            return {"state_id": [f"{REQUIRED_APPROVAL_STATUS} is picked when the ticket is created."]}
     if ticket.approval_status != TicketApproval.PENDING:
         return None
     manager = user_name(ticket.manager) or "the Manager"
@@ -298,6 +307,32 @@ def approval_guard(ticket, data):
 
 def can_approve(ticket, user):
     return ticket.manager_id == user.id and ticket.approval_status == TicketApproval.PENDING
+
+
+# the Inbox notification a Manager gets when a ticket waits for their approval (plane.app.views.notification)
+APPROVAL_NOTIFICATION = "ticket_approval"
+
+
+def notify_manager(ticket, creator):
+    """Tells the Manager, in their Inbox, that a new ticket waits for their approval."""
+    if not ticket.manager_id or ticket.manager_id == creator.id:
+        return
+    issue = ticket.issue
+    number = ticket_number(issue)
+    title = f"{user_name(creator)} asked for your approval on {number}: {issue.name}"
+    Notification.objects.create(
+        workspace_id=ticket.workspace_id,
+        project_id=ticket.project_id,
+        entity_identifier=ticket.id,
+        entity_name=APPROVAL_NOTIFICATION,
+        title=title,
+        message_html=f"<p>{escape(title)}</p>",
+        message_stripped=title,
+        sender=f"{APPROVAL_NOTIFICATION}:requested",
+        triggered_by=creator,
+        receiver_id=ticket.manager_id,
+        data={"ticket": {"id": str(ticket.id), "number": number, "name": issue.name}},
+    )
 
 
 def serialize_approval(ticket):
@@ -444,7 +479,8 @@ def apply_changes(ticket, data, workspace, user):
             return {"state_id": ["Select a valid Status."]}
         issue.state = state
     if "manager_id" in data:
-        if not is_active_member(workspace, data["manager_id"]):
+        # optional on a ticket that needs no approval (a waiting one keeps its Manager: approval_guard)
+        if data["manager_id"] and not is_active_member(workspace, data["manager_id"]):
             return {"manager_id": ["Manager must be an active workspace member."]}
         ticket.manager_id = data["manager_id"]
     new_assignee_id = data.get("assignee_id")
@@ -654,19 +690,38 @@ class TicketListCreateEndpoint(TicketBaseEndpoint):
         state = State.objects.filter(id=data["state_id"], project=project).first()
         if not state:
             return Response({"state_id": ["Select a valid Status."]}, status=status.HTTP_400_BAD_REQUEST)
-        # the Manager approves it first, unless the creator is the Manager
-        self_managed = str(data["manager_id"]) == str(request.user.id)
+        # only a ticket created in "Required Approval" waits for its Manager, who must be picked then; any other
+        # status needs no approval and the Manager is optional
+        needs_approval = state.name == REQUIRED_APPROVAL_STATUS
+        manager_id = data.get("manager_id")
+        if needs_approval and not manager_id:
+            return Response(
+                {"manager_id": [f"Pick the Manager who approves it ({REQUIRED_APPROVAL_STATUS})."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        # the Manager's decision isn't picked by anyone else, unless the creator is the Manager
+        self_managed = bool(manager_id) and str(manager_id) == str(request.user.id)
         if not self_managed and state.name in DECISION_STATUSES:
             return Response(
                 {"state_id": [f"Only the Manager's approval can move the ticket to {state.name}."]},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         for key in ("assignee_id", "manager_id"):
-            if not is_active_member(workspace, data[key]):
+            if (key == "assignee_id" or manager_id) and not is_active_member(workspace, data[key]):
                 label = "Assigned To" if key == "assignee_id" else "Manager"
                 return Response(
                     {key: [f"{label} must be an active workspace member."]}, status=status.HTTP_400_BAD_REQUEST
                 )
+        if not needs_approval:
+            # (a Manager who files their own ticket straight as Approved / Reject has decided it, as before)
+            decided = self_managed and state.name in DECISION_STATUSES
+            approval = TicketApproval.APPROVED if decided else TicketApproval.NOT_REQUIRED
+        elif self_managed:
+            # a creator who is the Manager approves it at once
+            approval = TicketApproval.APPROVED
+            state = State.objects.filter(project=project, name="Approved").first() or state
+        else:
+            approval = TicketApproval.PENDING
 
         with transaction.atomic():
             issue = Issue(
@@ -686,17 +741,19 @@ class TicketListCreateEndpoint(TicketBaseEndpoint):
             ticket = Ticket(
                 issue=issue,
                 project=project,
-                manager_id=data["manager_id"],
+                manager_id=manager_id,
                 solution_html=data.get("solution_html") or "<p></p>",
-                approval_status=TicketApproval.APPROVED if self_managed else TicketApproval.PENDING,
-                approval_decided_by_id=request.user.id if self_managed else None,
-                approval_decided_at=timezone.now() if self_managed else None,
+                approval_status=approval,
+                approval_decided_by_id=request.user.id if approval == TicketApproval.APPROVED else None,
+                approval_decided_at=timezone.now() if approval == TicketApproval.APPROVED else None,
             )
             for field in list(TICKET_TEXT_FIELDS) + list(TICKET_CHOICE_FIELDS):
                 if field in data:
                     setattr(ticket, field, data[field])
             ticket.save(created_by_id=request.user.id)
             record_history(ticket, request.user, {}, {}, verb="created")
+            if approval == TicketApproval.PENDING:
+                notify_manager(ticket, request.user)
 
         ticket = ticket_queryset(slug).get(id=ticket.id)
         response = serialize_ticket(ticket, request.user, detail=True)
@@ -757,10 +814,12 @@ class TicketApprovalEndpoint(TicketBaseEndpoint):
                 {"error": "Only the ticket's Manager can approve or reject it."}, status=status.HTTP_403_FORBIDDEN
             )
         if ticket.approval_status != TicketApproval.PENDING:
-            return Response(
-                {"error": f"This ticket is already {TicketApproval(ticket.approval_status).label.lower()}."},
-                status=status.HTTP_400_BAD_REQUEST,
+            already = (
+                "This ticket doesn't need approval."
+                if ticket.approval_status == TicketApproval.NOT_REQUIRED
+                else f"This ticket is already {TicketApproval(ticket.approval_status).label.lower()}."
             )
+            return Response({"error": already}, status=status.HTTP_400_BAD_REQUEST)
         decision = request.data.get("decision")
         if decision not in ("approve", "reject"):
             return Response({"decision": ["Approve or reject."]}, status=status.HTTP_400_BAD_REQUEST)
@@ -789,6 +848,10 @@ class TicketApprovalEndpoint(TicketBaseEndpoint):
             if note:
                 label = "Approved" if approved else "Rejected"
                 create_comment(ticket, request.user, f"<p><strong>{label}:</strong> {escape(note)}</p>")
+            # the Manager's Inbox notification about it is done with
+            Notification.objects.filter(
+                entity_name=APPROVAL_NOTIFICATION, entity_identifier=ticket.id, read_at__isnull=True
+            ).update(read_at=timezone.now())
         return Response(serialize_ticket(ticket, request.user, detail=True), status=status.HTTP_200_OK)
 
 
