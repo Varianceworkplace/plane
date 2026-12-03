@@ -68,8 +68,8 @@ export const ProjectTaskRowHoverActions = observer(function ProjectTaskRowHoverA
         if (containerRef.current?.contains(e.target as Node)) e.preventDefault();
       }}
     >
-      {/* just left of the Timer column, over the end of "Assigned to", on the row's own hover colour so nothing
-          shows through; the row's values don't move */}
+      {/* just left of Time spent, over the end of the project name, on the row's own hover colour so nothing shows
+          through; the row's values don't move */}
       <div className="absolute top-1/2 right-full z-[1] mr-2 hidden -translate-y-1/2 rounded-md bg-surface-1 [mask-image:linear-gradient(to_right,transparent,black_16px)] group-hover/list-block:block">
         <div className="flex items-center gap-1.5 rounded-md bg-layer-transparent-hover py-1 pr-1 pl-6">
           {canLogTime && (

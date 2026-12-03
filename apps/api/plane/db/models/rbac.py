@@ -552,6 +552,57 @@ def make_assignee_project_member(workspace_id, project_id, person):
         row.save(update_fields=["is_active", "rbac_managed", "role"])
 
 
+def assignable_people(workspace_id, project_id, people):
+    """Of `people`, the ones a project task may be assigned to: any active workspace member who isn't a workspace
+    guest, whether or not they're in the project (user's request, 3 Dec 2026). Tickets keep their own rules: there,
+    only the project's members (Member or Admin)."""
+    from plane.db.models import Project, ProjectMember, WorkspaceMember
+
+    ids = [getattr(person, "pk", person) for person in people]
+    project = Project.all_objects.filter(pk=project_id).values("workspace_id", "is_ticket_project").first()
+    if project is None or project["is_ticket_project"]:
+        return list(
+            ProjectMember.objects.filter(
+                project_id=project_id, role__gte=15, is_active=True, member_id__in=ids
+            ).values_list("member_id", flat=True)
+        )
+    allowed = set(
+        WorkspaceMember.objects.filter(
+            workspace_id=workspace_id or project["workspace_id"], is_active=True, role__gte=15, member_id__in=ids
+        ).values_list("member_id", flat=True)
+    )
+    return [person_id for person_id in ids if person_id in allowed]
+
+
+def add_assignees_to_project(workspace_id, project_id, people):
+    """Someone assigned a project task who isn't in its project joins it as a Member, so they can open the task,
+    run its timer and log time on it. With role-based access on, the membership is the sync's (it ends when the
+    task stops being theirs, see make_assignee_project_member); with it off, it's an ordinary membership."""
+    from plane.db.models import Project, ProjectMember, ProjectUserProperty, Workspace, WorkspaceMember
+
+    if not people or Project.all_objects.filter(pk=project_id, is_ticket_project=True).exists():
+        return
+    if Workspace.objects.filter(pk=workspace_id, is_rbac_enabled=True).exists():
+        for person in people:
+            make_assignee_project_member(workspace_id, project_id, getattr(person, "pk", person))
+        return
+    for person in people:
+        person_id = getattr(person, "pk", person)
+        if not WorkspaceMember.objects.filter(
+            workspace_id=workspace_id, member_id=person_id, is_active=True, role__gte=15
+        ).exists():
+            continue
+        row = ProjectMember.objects.filter(project_id=project_id, member_id=person_id).first()
+        if row is None:
+            ProjectMember.objects.create(workspace_id=workspace_id, project_id=project_id, member_id=person_id, role=15)
+            ProjectUserProperty.objects.get_or_create(
+                workspace_id=workspace_id, project_id=project_id, user_id=person_id
+            )
+        elif not row.is_active:
+            row.is_active, row.role = True, max(row.role or 0, 15)
+            row.save(update_fields=["is_active", "role"])
+
+
 @receiver(post_save, sender="db.Issue")
 def team_task_changed(sender, instance, created, **kwargs):
     # the team's members get (or lose) access to the task's project

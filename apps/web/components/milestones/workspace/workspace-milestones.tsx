@@ -159,6 +159,7 @@ export const WorkspaceMilestones = observer(function WorkspaceMilestones(props: 
         <MemberSelect
           multiple
           testId="milestone-assignee-filter"
+          activeOnly
           value={assigneeFilter}
           onChange={setAssigneeFilter}
           variant="pill-md"

@@ -44,6 +44,7 @@ from plane.db.models import (
     EstimatePoint,
     Project,
 )
+from plane.db.models.rbac import add_assignees_to_project, assignable_people
 from plane.db.models.workspace import Team
 from plane.utils.content_validator import (
     validate_html_content,
@@ -166,14 +167,12 @@ class IssueCreateSerializer(BaseSerializer):
         if has_too_many_assignees(self.context.get("project_id"), attrs.get("assignee_ids")):
             raise serializers.ValidationError({"assignee_ids": SINGLE_ASSIGNEE_ERROR})
 
-        # Validate assignees are from project
+        # Assignees: any active workspace member (not a guest); someone outside the project joins it on save
+        # (plane.db.models.rbac.add_assignees_to_project). Tickets: only the project's members.
         if attrs.get("assignee_ids", []):
-            attrs["assignee_ids"] = ProjectMember.objects.filter(
-                project_id=self.context["project_id"],
-                role__gte=15,
-                is_active=True,
-                member_id__in=attrs["assignee_ids"],
-            ).values_list("member_id", flat=True)
+            attrs["assignee_ids"] = assignable_people(
+                self.context.get("workspace_id"), self.context["project_id"], attrs["assignee_ids"]
+            )
 
         # A task goes to people or to one team of the workspace (whose members needn't be in the project: they get
         # access to it); giving it to one takes it away from the other
@@ -261,6 +260,8 @@ class IssueCreateSerializer(BaseSerializer):
                 )
             except IntegrityError:
                 pass
+            # someone outside the project joins it, so they can work on the task
+            add_assignees_to_project(workspace_id, project_id, assignees)
         elif issue.assignee_team_id is None:
             # Then assign it to default assignee, if it is a valid assignee
             if (
@@ -335,6 +336,8 @@ class IssueCreateSerializer(BaseSerializer):
                 )
             except IntegrityError:
                 pass
+            # someone outside the project joins it, so they can work on the task
+            add_assignees_to_project(workspace_id, project_id, assignees)
 
         if labels is not None:
             IssueLabel.objects.filter(issue=instance).delete()

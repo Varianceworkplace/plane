@@ -36,6 +36,9 @@ type MemberSelectWebCommonProps = {
   memberIds?: string[];
   /** Ids to hide from the options even though they're in scope (e.g. members picked in sibling rows). */
   excludeIds?: string[];
+  /** Only active people: suspended workspace members aren't offered (one already picked stays, so it can be
+   * unticked). For filters such as Assigned to. */
+  activeOnly?: boolean;
   variant: MemberSelectVariant;
   /** Override the variant's default text-label visibility (avatars stay regardless). */
   showLabel?: boolean;
@@ -82,6 +85,7 @@ export const MemberSelect = observer(function MemberSelect(props: MemberSelectWe
     projectId,
     memberIds,
     excludeIds,
+    activeOnly = false,
     variant,
     showLabel,
     clearable,
@@ -104,7 +108,7 @@ export const MemberSelect = observer(function MemberSelect(props: MemberSelectWe
   const {
     getUserDetails,
     project: { getProjectMemberIds, fetchProjectMembers },
-    workspace: { workspaceMemberIds, isUserSuspended },
+    workspace: { workspaceMemberIds, isUserSuspended, getWorkspaceMemberDetails },
   } = useMember();
   const { data: currentUser } = useUser();
   // translation
@@ -117,6 +121,11 @@ export const MemberSelect = observer(function MemberSelect(props: MemberSelectWe
       emptyContent: override?.emptyContent ?? t("common.none"),
     };
   }, [tooltip, t]);
+  // Assigned to (a work item's or a project's: the pickers that also offer teams) lists every active person in the
+  // workspace, not only the project's members: someone outside the project joins it when they're assigned (user's
+  // request, 3 Dec 2026). Suspended people and workspace guests aren't offered.
+  const anyActivePerson = !!assigneeTeam;
+  const onlyActive = activeOnly || anyActivePerson;
   const excludeSet = useMemo(() => (excludeIds?.length ? new Set(excludeIds) : undefined), [excludeIds]);
   const youLabel = t("you");
 
@@ -150,8 +159,14 @@ export const MemberSelect = observer(function MemberSelect(props: MemberSelectWe
 
   const getValues = useCallback(
     async ({ search }: SelectPaginationParams): Promise<TPaginatedResponse<MemberOption[]>> => {
-      let rosterIds = memberIds ?? (projectId ? getProjectMemberIds(projectId, false) : workspaceMemberIds);
-      if (!rosterIds && !memberIds && projectId && slug) {
+      let rosterIds =
+        memberIds ??
+        (anyActivePerson
+          ? workspaceMemberIds?.filter((id) => (getWorkspaceMemberDetails(id)?.role ?? 0) >= 15)
+          : projectId
+            ? getProjectMemberIds(projectId, false)
+            : workspaceMemberIds);
+      if (!rosterIds && !memberIds && !anyActivePerson && projectId && slug) {
         await fetchProjectMembers(slug, projectId);
         rosterIds = getProjectMemberIds(projectId, false);
       }
@@ -177,6 +192,8 @@ export const MemberSelect = observer(function MemberSelect(props: MemberSelectWe
       teams,
       toTeamOption,
       memberIds,
+      anyActivePerson,
+      getWorkspaceMemberDetails,
       projectId,
       slug,
       workspaceMemberIds,
@@ -188,7 +205,13 @@ export const MemberSelect = observer(function MemberSelect(props: MemberSelectWe
     ]
   );
 
-  const filterOption = useCallback((option: MemberOption) => !excludeSet?.has(option.id), [excludeSet]);
+  const selectedIds = props.multiple ? props.value : props.value ? [props.value] : [];
+  const selectedKey = selectedIds.join(",");
+  const filterOption = useCallback(
+    (option: MemberOption) =>
+      !excludeSet?.has(option.id) && !(onlyActive && option.suspended && !selectedKey.split(",").includes(option.id)),
+    [excludeSet, onlyActive, selectedKey]
+  );
 
   if (props.multiple) {
     const { onChange } = props;
@@ -215,7 +238,7 @@ export const MemberSelect = observer(function MemberSelect(props: MemberSelectWe
         onClose={onClose}
         className={className}
         tooltip={resolvedTooltip}
-        filterOption={excludeSet ? filterOption : undefined}
+        filterOption={excludeSet || onlyActive ? filterOption : undefined}
         tabIndex={tabIndex}
       />
     );
@@ -243,7 +266,7 @@ export const MemberSelect = observer(function MemberSelect(props: MemberSelectWe
       onClose={onClose}
       className={className}
       tooltip={resolvedTooltip}
-      filterOption={excludeSet ? filterOption : undefined}
+      filterOption={excludeSet || onlyActive ? filterOption : undefined}
       tabIndex={tabIndex}
     />
   );

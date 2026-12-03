@@ -352,7 +352,12 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
         <div className="flex flex-shrink-0 items-center gap-2">
           {!issue?.tempId && columnLayout ? (
             <>
-              <TaskTimeCell issue={issue} />
+              {/* on hover, "Log time · Edit" appear just left of Time spent, over the end of the project name (plain
+                  text), so they never cover a control the row needs, such as Assigned to */}
+              <div className="relative flex-shrink-0">
+                <ProjectTaskRowHoverActions issue={issue} canEdit={canEditIssueProperties} />
+                <TaskTimeCell issue={issue} />
+              </div>
               <IssueProperties
                 className=""
                 issue={issue}
@@ -363,8 +368,6 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
                 columnLayout
               />
               <div className={cn("relative flex min-w-0 flex-shrink-0 items-center", TASK_COLUMN.timer)}>
-                {/* on hover, "Log time · Edit" appear just left of the timer (as in the mockup) */}
-                <ProjectTaskRowHoverActions issue={issue} canEdit={canEditIssueProperties} />
                 <ListRowWorklogTimer issue={issue} labelled />
               </div>
               {/* oxlint-disable-next-line jsx_a11y/click-events-have-key-events oxlint-disable-next-line jsx_a11y/no-static-element-interactions */}
