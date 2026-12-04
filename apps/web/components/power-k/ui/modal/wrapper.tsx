@@ -16,6 +16,7 @@ import type { TPowerKCommandConfig, TPowerKContext } from "../../core/types";
 import type { TPowerKCommandsListProps } from "./commands-list";
 import { PowerKModalFooter } from "./footer";
 import { PowerKModalHeader } from "./header";
+import { powerKFilter } from "@/components/power-k/utils/match";
 
 type Props = {
   commandsListComponent: React.FC<TPowerKCommandsListProps>;
@@ -29,7 +30,9 @@ export const ProjectsAppPowerKModalWrapper = observer(function ProjectsAppPowerK
   const { commandsListComponent: CommandsListComponent, context, hideFooter = false, isOpen, onClose } = props;
   // states
   const [searchTerm, setSearchTerm] = useState("");
-  const [isWorkspaceLevel, setIsWorkspaceLevel] = useState(false);
+  // the whole workspace by default, wherever the person is; the footer's switch narrows it to the current project
+  // (user's request, 4 Dec 2026)
+  const [isWorkspaceLevel, setIsWorkspaceLevel] = useState(true);
   // store hooks
   const { activePage, setActivePage } = usePowerK();
 
@@ -133,11 +136,7 @@ export const ProjectsAppPowerKModalWrapper = observer(function ProjectsAppPowerK
       {/* legacy panel was `max-w-2xl` (672px) = `md` */}
       <DialogContent size="md">
         <Command
-          filter={(i18nValue: string, search: string) => {
-            if (i18nValue === "no-results") return 1;
-            if (i18nValue.toLowerCase().includes(search.toLowerCase())) return 1;
-            return 0;
-          }}
+          filter={powerKFilter}
           shouldFilter={searchTerm.length > 0}
           onKeyDown={handleKeyDown}
           className="flex min-h-0 w-full flex-1 flex-col"

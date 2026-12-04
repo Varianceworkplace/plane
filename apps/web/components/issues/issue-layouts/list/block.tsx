@@ -114,7 +114,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
 
   const { isMobile } = usePlatformOS();
   // Project Tasks highlights the row whose timer runs (the top bar already loads it, so no extra request)
-  const { timer } = useWorklogTimer(workspaceSlug ?? "", !routerProjectId && !isEpic);
+  const { timer } = useWorklogTimer(workspaceSlug ?? "", !isEpic);
 
   useEffect(() => {
     const element = issueRef.current;
@@ -143,7 +143,8 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
   // repeat it (user's request, 2 Dec 2026)
   const projectName = !routerProjectId && issue.project_id ? getProjectById(issue.project_id)?.name : undefined;
   // Project Tasks: the values in fixed columns under headings (see ./task-columns)
-  const columnLayout = !!projectName && !isEpic;
+  // and in a project's own list (user's request, 4 Dec 2026), without the Project column there
+  const columnLayout = !isEpic;
   const isIssueSelected = selectionHelpers.getIsEntitySelected(issue.id);
   const isIssueActive = selectionHelpers.getIsEntityActive(issue.id);
   const isSubIssue = nestingLevel !== 0;
@@ -291,7 +292,8 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
                 cut short with "…" (whole on hover); a project's own list keeps the name alone */}
             {columnLayout ? (
               <div className="relative flex min-w-0 flex-1 items-center">
-                <div className={TASK_COLUMN.name}>
+                {/* without the Project column (a project's own list) the name takes the whole width */}
+                <div className={projectName ? TASK_COLUMN.name : "min-w-0 flex-1 pr-3"}>
                   <Tooltip
                     label={issue.name}
                     layout="stacked"
@@ -310,9 +312,11 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
                     {!issue?.tempId && <ProjectTaskRowHoverActions issue={issue} canEdit={canEditIssueProperties} />}
                   </div>
                 </div>
-                <span className={cn(TASK_COLUMN.project, "text-body-xs-regular text-secondary")} title={projectName}>
-                  {projectName}
-                </span>
+                {projectName && (
+                  <span className={cn(TASK_COLUMN.project, "text-body-xs-regular text-secondary")} title={projectName}>
+                    {projectName}
+                  </span>
+                )}
               </div>
             ) : projectName ? (
               <div className="relative flex min-w-0 flex-1 items-center">

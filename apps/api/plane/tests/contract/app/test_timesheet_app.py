@@ -376,3 +376,25 @@ class TestEntryDetail:
         assert _entry(setup, "a2", _entry_id(setup, "a2")).status_code == status.HTTP_200_OK
         assert _entry(setup, "a2", _entry_id(setup, "a1")).status_code == status.HTTP_404_NOT_FOUND
         assert _entry(setup, "admin", _entry_id(setup, "b1")).status_code == status.HTTP_200_OK
+
+
+@pytest.mark.contract
+class TestSeveralPeopleAndProjects:
+    """The person and project pickers take several at once (checkboxes, user's request 4 Dec 2026)."""
+
+    def test_several_people(self, setup):
+        response = _timesheet(setup, "pm_a", person=f"{_id(setup, 'a1')},{_id(setup, 'a2')}")
+        assert _loggers(response) == _names(setup, "a1", "a2")
+
+    def test_someone_they_may_not_see_among_them_is_refused(self, setup):
+        response = _timesheet(setup, "pm_a", person=f"{_id(setup, 'a1')},{_id(setup, 'b1')}")
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+    def test_several_projects(self, setup):
+        projects = setup["projects"]
+        response = _timesheet(setup, "hr", person="all", project=f"{projects['a'].id},{projects['b'].id}")
+        assert response.status_code == status.HTTP_200_OK, response.content
+        rows = response.json()["results"]
+        assert {row["project"]["identifier"] for row in rows} == {"ALPHA", "BETA"}
+        # A1, B1 and PM B in Beta; A2 and PM A in Alpha
+        assert len(rows) == 5

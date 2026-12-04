@@ -4,86 +4,68 @@
  * See the LICENSE file for details.
  */
 
-import { useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { observer } from "mobx-react";
-// plane hooks
-import { useOutsideClickDetector } from "@plane/hooks";
-// i18n
-import { useTranslation } from "@plane/i18n";
 import { CloseOutline, SearchOutline } from "@makeplane/propel/icons";
-// helpers
-import { cn } from "@plane/utils";
 // hooks
 import { useProjectFilter } from "@/hooks/store/use-project-filter";
-import { IconButton } from "@makeplane/propel/components/icon-button";
-import { Icon } from "@makeplane/propel/components/icon";
 
+/**
+ * Projects › search: always shown as a field with its icon and what it searches, so it's found at a glance (it was an
+ * icon that opened a field, which people missed; user's request, 4 Dec 2026). "/" puts the cursor in it; Escape
+ * clears it.
+ */
 export const ProjectSearch = observer(function ProjectSearch() {
-  // i18n
-  const { t } = useTranslation();
-  // hooks
   const { searchQuery, updateSearchQuery } = useProjectFilter();
-  // refs
   const inputRef = useRef<HTMLInputElement>(null);
-  // states
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  // outside click detector hook
-  useOutsideClickDetector(inputRef, () => {
-    if (isSearchOpen && searchQuery.trim() === "") setIsSearchOpen(false);
-  });
 
-  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Escape") {
-      if (searchQuery && searchQuery.trim() !== "") updateSearchQuery("");
-      else setIsSearchOpen(false);
-    }
-  };
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      // not while typing somewhere else
+      if (target?.closest("input, textarea, select, [contenteditable=true]")) return;
+      e.preventDefault();
+      inputRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   return (
-    <div className="flex items-center">
-      {!isSearchOpen && (
-        <IconButton
-          variant="ghost"
-          size="md"
-          render={<button type="button" className="-mr-1" />}
+    <label
+      htmlFor="project-search"
+      className="flex h-8 w-44 cursor-text items-center gap-2 rounded-md border border-strong bg-surface-1 px-2.5 text-placeholder shadow-raised-100 transition-colors focus-within:border-accent-strong focus-within:text-accent-primary hover:border-accent-strong md:w-72 lg:w-80"
+    >
+      <SearchOutline className="size-4 shrink-0" />
+      <input
+        ref={inputRef}
+        id="project-search"
+        type="search"
+        aria-label="Search projects by name or code"
+        className="min-w-0 flex-1 border-none bg-transparent text-13 text-primary placeholder:text-placeholder focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+        placeholder="Search projects by name or code"
+        value={searchQuery}
+        onChange={(e) => updateSearchQuery(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") updateSearchQuery("");
+        }}
+      />
+      {searchQuery ? (
+        <button
+          type="button"
+          aria-label="Clear search"
+          className="grid size-5 shrink-0 place-items-center rounded-sm text-tertiary hover:bg-layer-transparent-hover hover:text-primary"
           onClick={() => {
-            setIsSearchOpen(true);
+            updateSearchQuery("");
             inputRef.current?.focus();
           }}
-          icon={<Icon icon={SearchOutline} />}
-          aria-label={t("common.search.label")}
-        />
+        >
+          <CloseOutline className="size-3" />
+        </button>
+      ) : (
+        <kbd className="hidden shrink-0 rounded-sm border border-subtle px-1.5 text-11 text-tertiary md:inline">/</kbd>
       )}
-      <div
-        className={cn(
-          "ml-auto flex w-0 items-center justify-start gap-1 overflow-hidden rounded-md border border-transparent bg-surface-1 text-placeholder opacity-0 transition-[width] ease-linear",
-          {
-            "w-30 border-subtle px-2.5 py-1.5 opacity-100 md:w-64": isSearchOpen,
-          }
-        )}
-      >
-        <SearchOutline className="h-3.5 w-3.5" />
-        <input
-          ref={inputRef}
-          className="w-full max-w-[234px] border-none bg-transparent text-13 text-primary placeholder:text-placeholder focus:outline-none"
-          placeholder={t("common.search.label")}
-          value={searchQuery}
-          onChange={(e) => updateSearchQuery(e.target.value)}
-          onKeyDown={handleInputKeyDown}
-        />
-        {isSearchOpen && (
-          <button
-            type="button"
-            className="grid place-items-center"
-            onClick={() => {
-              updateSearchQuery("");
-              setIsSearchOpen(false);
-            }}
-          >
-            <CloseOutline className="h-3 w-3" />
-          </button>
-        )}
-      </div>
-    </div>
+    </label>
   );
 });

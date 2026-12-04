@@ -5,11 +5,16 @@
  */
 
 import {
+  CalendarOutline,
+  ClockOutline,
   CyclesOutline,
   DocumentationOutline,
   GridOutline,
+  MessageSupportOutline,
+  MilestoneOutline,
   ModuleOutline,
   ProjectsOutline,
+  UserOutline,
   WorkItemsOutline,
 } from "@makeplane/propel/icons";
 // plane imports
@@ -24,6 +29,28 @@ import { generateWorkItemLink } from "@plane/utils";
 // components
 import type { TPowerKSearchResultsKeys } from "@/components/power-k/core/types";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
+
+/** Records of Variance's own modules, as the workspace search returns them (plane.app.views.search.base). */
+type TVarianceSearchResult = {
+  id: string;
+  name: string;
+  workspace__slug: string;
+  ticket_number?: string;
+  project__identifier?: string;
+  project__name?: string;
+  timesheet_no?: string;
+  person?: string;
+  display_name?: string;
+  date?: string;
+};
+
+// a code or number before the name, muted, as cycles and projects show theirs
+const withPrefix = (prefix: string | undefined, name: string, suffix?: string) => (
+  <p>
+    {prefix && <span className="text-11 text-tertiary">{prefix}</span>} {name}
+    {suffix && <span className="text-11 text-tertiary"> · {suffix}</span>}
+  </p>
+);
 
 export type TPowerKSearchResultGroupDetails = {
   icon?: React.ComponentType<{ className?: string }>;
@@ -107,9 +134,45 @@ export const POWER_K_SEARCH_RESULTS_GROUPS_MAP: Record<TPowerKSearchResultsKeys,
   },
   project: {
     icon: ProjectsOutline,
-    itemName: (project: IWorkspaceProjectSearchResult) => project?.name,
+    // its code beside its name, as cycles show theirs
+    itemName: (project: IWorkspaceProjectSearchResult) => (
+      <p>
+        <span className="text-11 text-tertiary">{project?.identifier}</span> {project?.name}
+      </p>
+    ),
     path: (project: IWorkspaceProjectSearchResult) => `/${project?.workspace__slug}/projects/${project?.id}/summary/`,
     title: "Projects",
+  },
+  ticket: {
+    icon: MessageSupportOutline,
+    itemName: (ticket: TVarianceSearchResult) => withPrefix(ticket.ticket_number, ticket.name),
+    path: (ticket: TVarianceSearchResult) => `/${ticket.workspace__slug}/tickets/${ticket.id}`,
+    title: "Tickets",
+  },
+  milestone: {
+    icon: MilestoneOutline,
+    itemName: (milestone: TVarianceSearchResult) =>
+      withPrefix(milestone.project__identifier, milestone.name, milestone.project__name),
+    path: (milestone: TVarianceSearchResult) => `/${milestone.workspace__slug}/milestones/${milestone.id}`,
+    title: "Project Milestones",
+  },
+  timesheet: {
+    icon: ClockOutline,
+    itemName: (entry: TVarianceSearchResult) => withPrefix(entry.timesheet_no, entry.name, entry.person),
+    path: (entry: TVarianceSearchResult) => `/${entry.workspace__slug}/timesheet/${entry.id}`,
+    title: "Time Sheet",
+  },
+  member: {
+    icon: UserOutline,
+    itemName: (member: TVarianceSearchResult) => member.name,
+    path: (member: TVarianceSearchResult) => `/${member.workspace__slug}/profile/${member.id}`,
+    title: "People",
+  },
+  holiday: {
+    icon: CalendarOutline,
+    itemName: (holiday: TVarianceSearchResult) => withPrefix(holiday.date, holiday.name),
+    path: (holiday: TVarianceSearchResult) => `/${holiday.workspace__slug}/holidays/`,
+    title: "Holidays",
   },
   workspace: {
     icon: GridOutline,

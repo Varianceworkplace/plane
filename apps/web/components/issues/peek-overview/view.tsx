@@ -187,6 +187,17 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
                       setIsSubmitting={(value) => setIsSubmitting(value)}
                     />
 
+                    {/* the properties right under the title, as a grid of tiles: the key facts at a glance, no long
+                        scroll (user's request, 4 Dec 2026); then sub-tasks and relations, then activity */}
+                    <PeekOverviewProperties
+                      workspaceSlug={workspaceSlug}
+                      projectId={projectId}
+                      issueId={issueId}
+                      issueOperations={issueOperations}
+                      disabled={disabled || is_archived}
+                      layout="grid"
+                    />
+
                     <div className="py-2">
                       <IssueDetailWidgets
                         workspaceSlug={workspaceSlug}
@@ -196,14 +207,6 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
                         issueServiceType={EIssueServiceType.ISSUES}
                       />
                     </div>
-
-                    <PeekOverviewProperties
-                      workspaceSlug={workspaceSlug}
-                      projectId={projectId}
-                      issueId={issueId}
-                      issueOperations={issueOperations}
-                      disabled={disabled || is_archived}
-                    />
 
                     <IssueActivity
                       workspaceSlug={workspaceSlug}

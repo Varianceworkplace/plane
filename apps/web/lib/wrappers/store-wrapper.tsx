@@ -15,6 +15,7 @@ import { applyCustomTheme, clearCustomTheme } from "@plane/utils";
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useRouterParams } from "@/hooks/store/use-router-params";
 import { useUserProfile } from "@/hooks/store/user";
+import { AUTO_THEME, refreshDeviceLocation, setThemeMode } from "@/lib/theme/auto-theme";
 
 type TStoreWrapper = {
   children: ReactNode;
@@ -65,12 +66,17 @@ function StoreWrapper(props: TStoreWrapper) {
     }
 
     // Only initialize theme from server on FIRST load for this user
-    if (!userProfile?.theme?.theme || hasInitializedThemeRef.current) {
+    if (!userId || hasInitializedThemeRef.current) {
       return; // Skip if already initialized or no profile data
     }
 
-    // Apply theme from server profile (one-time only)
-    setTheme(userProfile?.theme?.theme || "system");
+    // Apply theme from server profile (one-time only). Nothing chosen yet: Auto, light from sunrise and dark from
+    // sunset (user's request, 4 Dec 2026); AutoThemeController applies it. Any other choice applies as it is.
+    const mode = userProfile?.theme?.theme || AUTO_THEME;
+    setThemeMode(mode);
+    if (mode !== AUTO_THEME) setTheme(mode);
+    // Auto works the sun out where the person is: their device's location, kept fresh (asked once)
+    else void refreshDeviceLocation();
 
     // Mark as initialized - prevents future syncs from server
     hasInitializedThemeRef.current = true;

@@ -42,6 +42,22 @@ from plane.db.models import (
     WorkspaceMember,
 )
 
+# a work item's number as people write it: ACMEWEB-13
+WORK_ITEM_NUMBER = re.compile(r"^\s*([A-Za-z0-9]+)\s*-\s*(\d+)\s*$")
+# how many of each kind of record the search box lists
+SEARCH_LIMIT = 20
+
+
+def words_q(query, fields):
+    """Every word typed is in one of `fields`, in any order ("greenleaf crm" finds "Greenleaf Clinic – CRM ...")."""
+    q = Q()
+    for word in (query or "").split():
+        word_q = Q()
+        for field in fields:
+            word_q |= Q(**{f"{field}__icontains": word})
+        q &= word_q
+    return q
+
 
 class GlobalSearchEndpoint(BaseAPIView):
     """Endpoint to search across multiple fields in the workspace and
@@ -62,11 +78,11 @@ class GlobalSearchEndpoint(BaseAPIView):
         )
 
     def filter_projects(self, query, slug, _project_id, _workspace_search):
-        fields = ["name", "identifier"]
+        # every word typed must be in the project's name or its code, in any order: "greenleaf crm" finds
+        # "Greenleaf Clinic – CRM Integration" (the top search box finds any project, user's request 4 Dec 2026)
         q = Q()
-        if query:
-            for field in fields:
-                q |= Q(**{f"{field}__icontains": query})
+        for word in (query or "").split():
+            q &= Q(name__icontains=word) | Q(identifier__icontains=word)
         return (
             Project.objects.filter(
                 q,
@@ -75,29 +91,28 @@ class GlobalSearchEndpoint(BaseAPIView):
                 archived_at__isnull=True,
                 workspace__slug=slug,
             )
-            .order_by("-created_at")
+            .order_by("name")
             .distinct()
             .values("name", "id", "identifier", "workspace__slug")
         )
 
     def filter_issues(self, query, slug, project_id, workspace_search):
-        fields = ["name", "sequence_id", "project__identifier"]
-        q = Q()
-        if query:
-            for field in fields:
-                if field == "sequence_id":
-                    # Match whole integers only (exclude decimal numbers)
-                    sequences = re.findall(r"\b\d+\b", query)
-                    for sequence_id in sequences:
-                        q |= Q(**{"sequence_id": sequence_id})
-                else:
-                    q |= Q(**{f"{field}__icontains": query})
+        # Project Tasks: by number (ACMEWEB-13 exactly; a bare number matches that number in any project) or by the
+        # words of the name, in any order. Tickets are listed apart (filter_tickets).
+        number = WORK_ITEM_NUMBER.match(query or "")
+        if number:
+            q = Q(project__identifier__iexact=number.group(1), sequence_id=int(number.group(2)))
+        elif query and query.strip().isdigit():
+            q = Q(sequence_id=int(query.strip()))
+        else:
+            q = words_q(query, ["name", "project__identifier"])
 
         issues = Issue.issue_objects.filter(
             q,
             project__project_projectmember__member=self.request.user,
             project__project_projectmember__is_active=True,
             project__archived_at__isnull=True,
+            project__is_ticket_project=False,
             workspace__slug=slug,
         )
 
@@ -112,6 +127,132 @@ class GlobalSearchEndpoint(BaseAPIView):
             "project_id",
             "workspace__slug",
         )[:100]
+
+    # ------------------------------------------------------------ Variance's own modules (user's request, 4 Dec 2026):
+    # the top search box finds records of every module, each as far as its own page would show it to the person
+
+    def filter_tickets(self, query, slug, _project_id, _workspace_search):
+        """Tickets the person may open (created by them, theirs to approve, or assigned to them): by number (TT123
+        or 123) or the words of the title."""
+        from plane.app.views.ticket.base import TICKET_NUMBER_PREFIX, visible_tickets
+
+        text = (query or "").strip()
+        digits = text.upper().removeprefix(TICKET_NUMBER_PREFIX).strip()
+        q = words_q(text, ["issue__name"])
+        if digits.isdigit():
+            q |= Q(issue__sequence_id=int(digits))
+        tickets = visible_tickets(slug, self.request.user).filter(q).order_by("-issue__sequence_id")
+        return [
+            {
+                "id": str(ticket.id),
+                "name": ticket.issue.name,
+                "ticket_number": f"{TICKET_NUMBER_PREFIX}{ticket.issue.sequence_id}",
+                "workspace__slug": slug,
+            }
+            for ticket in tickets[:SEARCH_LIMIT]
+        ]
+
+    def filter_milestones(self, query, slug, _project_id, _workspace_search):
+        """Project Milestones the person may see (as the Project Milestones page), by the words of the title or the
+        project's name or code."""
+        from plane.app.views.milestone.base import workspace_milestones
+
+        milestones = (
+            workspace_milestones(self.request, slug)
+            .filter(words_q(query, ["title", "project__name", "project__identifier"]))
+            .order_by("-target_date", "title")
+        )
+        return [
+            {
+                "id": str(milestone.id),
+                "name": milestone.title,
+                "project__identifier": milestone.project.identifier,
+                "project__name": milestone.project_name,
+                "project_id": str(milestone.project_id),
+                "workspace__slug": slug,
+            }
+            for milestone in milestones.select_related("project")[:SEARCH_LIMIT]
+        ]
+
+    def filter_timesheet(self, query, slug, _project_id, _workspace_search):
+        """Time Sheet entries the person may see (their own, and whose time their Time Sheet shows them): by
+        Timesheet No. (TIME-BILLING-337848 or 337848) or the words of the note."""
+        from plane.app.views.worklog.base import worklog_queryset
+        from plane.app.views.worklog.report import report_scope, visible_worklogs
+
+        text = (query or "").strip()
+        if len(text) < 3:
+            return []
+        scope = report_scope(self.request.user, slug, self.request)
+        worklogs = visible_worklogs(self.request.user, slug, scope, "timesheet") | worklog_queryset(slug).filter(
+            logged_by_id=self.request.user.id
+        )
+        q = words_q(text, ["description"])
+        if re.fullmatch(r"(?i)(time-billing-)?\d{3,}", text):
+            q = Q(timesheet_no__iendswith=text.upper().removeprefix("TIME-BILLING-"))
+        rows = worklogs.filter(q).select_related("issue", "project", "logged_by").order_by("-created_at")
+        return [
+            {
+                "id": str(worklog.id),
+                "name": f"{worklog.project.identifier}-{worklog.issue.sequence_id} {worklog.issue.name}",
+                "timesheet_no": worklog.timesheet_no,
+                "person": f"{worklog.logged_by.first_name or ''} {worklog.logged_by.last_name or ''}".strip()
+                or worklog.logged_by.display_name,
+                "workspace__slug": slug,
+            }
+            for worklog in rows[:SEARCH_LIMIT]
+        ]
+
+    def filter_members(self, query, slug, _project_id, _workspace_search):
+        """Active people of the workspace, by the words of their name or their email (not for guests)."""
+        if not (query or "").strip() or not self._is_member(slug):
+            return []
+        members = (
+            WorkspaceMember.objects.filter(workspace__slug=slug, is_active=True, member__is_bot=False)
+            .filter(
+                words_q(
+                    query,
+                    ["member__first_name", "member__last_name", "member__display_name", "member__email"],
+                )
+            )
+            .select_related("member")
+            .order_by("member__first_name", "member__last_name")
+        )
+        return [
+            {
+                "id": str(row.member.id),
+                "name": f"{row.member.first_name or ''} {row.member.last_name or ''}".strip()
+                or row.member.display_name,
+                "display_name": row.member.display_name,
+                "workspace__slug": slug,
+            }
+            for row in members[:SEARCH_LIMIT]
+        ]
+
+    def filter_holidays(self, query, slug, _project_id, _workspace_search):
+        """The company's holidays, by the words of their name (not for guests)."""
+        from plane.db.models import Holiday
+
+        if not (query or "").strip() or not self._is_member(slug):
+            return []
+        holidays = Holiday.objects.filter(workspace__slug=slug).filter(words_q(query, ["name"])).order_by("-date")
+        return [
+            {
+                "id": str(holiday.id),
+                "name": holiday.name,
+                "date": holiday.date.isoformat(),
+                "workspace__slug": slug,
+            }
+            for holiday in holidays[:SEARCH_LIMIT]
+        ]
+
+    def _is_member(self, slug):
+        """A member or admin of the workspace (not a guest)."""
+        if not hasattr(self, "_member_cache"):
+            self._member_cache = WorkspaceMember.objects.filter(
+                workspace__slug=slug, member=self.request.user, is_active=True, role__gte=15
+            ).exists()
+        return self._member_cache
 
     def filter_cycles(self, query, slug, project_id, workspace_search):
         fields = ["name"]
@@ -278,6 +419,11 @@ class GlobalSearchEndpoint(BaseAPIView):
             "workspace": self.filter_workspaces,
             "project": self.filter_projects,
             "issue": self.filter_issues,
+            "ticket": self.filter_tickets,
+            "milestone": self.filter_milestones,
+            "timesheet": self.filter_timesheet,
+            "member": self.filter_members,
+            "holiday": self.filter_holidays,
             "cycle": self.filter_cycles,
             "module": self.filter_modules,
             "issue_view": self.filter_views,

@@ -6,9 +6,10 @@
 
 // plane imports
 import type { I_THEME_OPTION } from "@plane/constants";
-import { THEME_OPTIONS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Select } from "@plane/blocks/select";
+// lib
+import { VARIANCE_THEME_OPTIONS } from "@/lib/theme/theme-options";
 
 type Props = {
   value: I_THEME_OPTION | null;
@@ -47,10 +48,10 @@ export function ThemeSwitch(props: Props) {
 
   return (
     <Select<I_THEME_OPTION>
-      getValues={() => THEME_OPTIONS}
+      getValues={() => VARIANCE_THEME_OPTIONS}
       value={value}
       onChange={(themeValue) => {
-        const themeOption = THEME_OPTIONS.find((option) => option.value === themeValue);
+        const themeOption = VARIANCE_THEME_OPTIONS.find((option) => option.value === themeValue);
         if (themeOption) onChange(themeOption);
       }}
       getOptionValue={(option) => option.value}
@@ -61,7 +62,7 @@ export function ThemeSwitch(props: Props) {
       pinSelected={false}
       placeholder={t("select_your_theme")}
     >
-      <Select.Trigger variant="select-md" className="w-42 max-w-full border-subtle-1">
+      <Select.Trigger variant="select-md" className="w-56 max-w-full border-subtle-1">
         <div className="min-w-0 grow">
           {value ? (
             <div className="flex w-full items-center gap-2">

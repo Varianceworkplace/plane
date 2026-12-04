@@ -7,7 +7,12 @@
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
 // types
-import type { TTimesheet, TTimesheetEntry, TTimesheetQuery } from "@/components/timesheet/types";
+import type {
+  TTimesheet,
+  TTimesheetEntry,
+  TTimesheetImportResult,
+  TTimesheetQuery,
+} from "@/components/timesheet/types";
 // services
 import { APIService } from "@/services/api.service";
 
@@ -64,5 +69,28 @@ export class TimesheetService extends APIService {
     params.set("type", type);
     if (ids?.length) params.set("ids", ids.join(","));
     return `${API_BASE_URL}/api/workspaces/${workspaceSlug}/timesheet/download/?${params.toString()}`;
+  }
+
+  /**
+   * Import: a CSV / Excel file of time entries. `dryRun` checks every row and saves nothing (the preview); without it
+   * the rows that pass are saved. `projectId`: only that project's tasks (a project's Time Sheet). Times are read in
+   * the browser's timezone.
+   */
+  async importEntries(
+    workspaceSlug: string,
+    file: File,
+    options: { dryRun: boolean; projectId?: string }
+  ): Promise<TTimesheetImportResult> {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("dry_run", options.dryRun ? "true" : "false");
+    if (options.projectId) form.append("project", options.projectId);
+    return this.post(`/api/workspaces/${workspaceSlug}/timesheet/import/?${this.params({}).toString()}`, form, {
+      headers: { "Content-Type": "multipart/form-data" },
+    })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
   }
 }

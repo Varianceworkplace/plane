@@ -15,9 +15,9 @@ the Time Sheet lists and exports; Not allowed: their own only):
   * HR (Worklogs › View: All) and workspace admins: everyone's.
 
 Dates and times are in the browser's timezone (?tz=, an IANA name; the profile's without it), as the page shows them.
-GET filters: ?person= (a person's id, or "all" for everyone the viewer may see; the viewer by default; someone they
-may not see is refused), ?project=, ?from_date=&to_date= (YYYY-MM-DD, both inclusive, the viewer's timezone),
-?search=, ?page=, ?per_page=.
+GET filters: ?person= (a person's id, several comma-separated, or "all" for everyone the viewer may see; the viewer by
+default; someone they may not see is refused), ?project= (one or several, comma-separated), ?from_date=&to_date=
+(YYYY-MM-DD, both inclusive, the viewer's timezone), ?search=, ?page=, ?per_page=.
 """
 
 # Python imports
@@ -37,14 +37,18 @@ from django.utils.text import slugify
 from openpyxl import Workbook
 from openpyxl.styles import Font
 from rest_framework import status
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.db.models import User, WorkspaceMember
+from plane.db.models import User, Workspace, WorkspaceMember
 
 from plane.utils.csv_utils import sanitize_csv_row
+from plane.utils.exception_logger import log_exception
+from plane.utils.rbac import access_for
+from plane.utils.timesheet_import import TimesheetFileError, TimesheetImport, read_timesheet_file
 
 from .base import (
     DEFAULT_PAGE_SIZE,
@@ -104,20 +108,23 @@ def timesheet_entries(request, slug):
     )
     people = timesheet_people(request, slug, scope, worklogs)
 
+    # one person, several (comma-separated, the person picker's checkboxes), or "all"
     person = (request.GET.get("person") or "").strip() or str(request.user.id)
     if person != "all":
-        try:
-            person_id = uuid.UUID(person)
-        except ValueError:
-            return None, people, person, Response({"person": "Pick a person."}, status=status.HTTP_400_BAD_REQUEST)
-        if people is not None and person_id not in people:
+        person_ids = []
+        for value in person.split(","):
+            try:
+                person_ids.append(uuid.UUID(value.strip()))
+            except ValueError:
+                return None, people, person, Response({"person": "Pick a person."}, status=status.HTTP_400_BAD_REQUEST)
+        if people is not None and any(person_id not in people for person_id in person_ids):
             return (
                 None,
                 people,
                 person,
                 Response({"error": "You can't see this person's timesheet."}, status=status.HTTP_403_FORBIDDEN),
             )
-        worklogs = worklogs.filter(logged_by_id=person_id)
+        worklogs = worklogs.filter(logged_by_id__in=person_ids)
 
     tz = timesheet_timezone(request)
     worklogs = worklogs.annotate(work_at=Coalesce("started_at", "created_at")).annotate(
@@ -321,6 +328,8 @@ class TimesheetDownloadEndpoint(BaseAPIView):
             whose = "everyone"
         elif person == str(request.user.id):
             whose = "mine"
+        elif "," in person:
+            whose = f"{len(person.split(','))}-people"
         else:
             whose = slugify(User.objects.filter(pk=person).values_list("display_name", flat=True).first() or "person")
         filename = f"{slug}-timesheet-{whose}-{datetime.now(tz).strftime('%Y%m%d')}"
@@ -350,4 +359,88 @@ class TimesheetDownloadEndpoint(BaseAPIView):
         return response
 
 
-__all__ = ["TimesheetDownloadEndpoint", "TimesheetEndpoint", "TimesheetEntryEndpoint"]
+class TimesheetImportEndpoint(BaseAPIView):
+    """Actions › Import: POST a CSV / Excel file (multipart "file") of time entries (plane.utils.timesheet_import).
+
+    "dry_run": true checks every row and saves nothing (the dialog's preview); without it the rows that pass are
+    saved, all at once, and the others are listed as skipped. "project": only that project's tasks (a project's
+    Time Sheet). Times are in the browser's timezone (?tz=), as the Time Sheet shows them."""
+
+    parser_classes = (MultiPartParser, FormParser)
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
+    def post(self, request, slug):
+        workspace = Workspace.objects.get(slug=slug)
+        upload = request.FILES.get("file")
+        if upload is None:
+            return Response(
+                {"error": "No file was received.", "hint": "Choose a .csv or .xlsx file, then try again."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        project_id = (request.data.get("project") or "").strip() or None
+        if project_id:
+            try:
+                project_id = uuid.UUID(project_id)
+            except ValueError:
+                return Response({"error": "Pick a project."}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            records = read_timesheet_file(upload)
+        except TimesheetFileError as error:
+            return Response({"error": error.message, "hint": error.hint}, status=status.HTTP_400_BAD_REQUEST)
+
+        # their own time, and the time of the people whose entries they may delete (HR and admins: anyone's)
+        allowed = access_for(request, workspace.id).worklog_delete_people_ids()
+        importer = TimesheetImport(
+            request.user,
+            workspace,
+            timesheet_timezone(request),
+            None if allowed is None else allowed | {request.user.id},
+            project_id=project_id,
+        )
+        rows, entries = importer.check(records)
+        counts = {state: sum(1 for row in rows if row["status"] == state) for state in ("ready", "duplicate", "error")}
+        if str(request.data.get("dry_run", "")).lower() in ("true", "1"):
+            return Response({"rows": rows, "counts": counts}, status=status.HTTP_200_OK)
+        if not entries:
+            reason = (
+                "every entry in the file is already in the Time Sheet"
+                if counts["duplicate"] and not counts["error"]
+                else "every row is either already in the Time Sheet or has a problem"
+            )
+            return Response(
+                {
+                    "error": f"Nothing was imported: {reason}.",
+                    "hint": "Fix the rows marked Problem (each says how), then import the file again.",
+                    "rows": rows,
+                    "counts": counts,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            importer.save(entries)
+        except Exception as error:
+            log_exception(error)
+            return Response(
+                {
+                    "error": "Nothing was imported: the server couldn't save the entries (none of them were saved).",
+                    "hint": "Try again in a moment. If it keeps happening, tell a workspace admin.",
+                    "rows": rows,
+                    "counts": counts,
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        numbers = {entry.row: entry.timesheet_no for entry in entries}
+        for row in rows:
+            if row["row"] in numbers:
+                row.update(status="imported", timesheet_no=numbers[row["row"]])
+        skipped = counts["duplicate"] + counts["error"]
+        message = f"Imported {len(entries)} time {'entry' if len(entries) == 1 else 'entries'}."
+        if skipped:
+            message += f" {skipped} skipped."
+        return Response(
+            {"rows": rows, "counts": counts, "created": len(entries), "message": message},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+__all__ = ["TimesheetDownloadEndpoint", "TimesheetEndpoint", "TimesheetEntryEndpoint", "TimesheetImportEndpoint"]

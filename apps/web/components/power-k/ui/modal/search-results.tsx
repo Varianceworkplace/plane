@@ -18,10 +18,15 @@ import { POWER_K_SEARCH_RESULTS_GROUPS_MAP } from "./search-results-map";
 type Props = {
   closePalette: () => void;
   results: IWorkspaceSearchResults;
+  /**
+   * What the results were searched for. The server matches more than a row shows (a time entry's note, a person's
+   * email, a milestone's project), so each row carries it and the search box's own filter keeps it in view.
+   */
+  searchedFor?: string;
 };
 
 export const PowerKModalSearchResults = observer(function PowerKModalSearchResults(props: Props) {
-  const { closePalette, results } = props;
+  const { closePalette, results, searchedFor = "" } = props;
   // router
   const router = useAppRouter();
   const { projectId: routerProjectId } = useParams();
@@ -40,10 +45,15 @@ export const PowerKModalSearchResults = observer(function PowerKModalSearchResul
         return (
           <Command.Group key={key} heading={currentSection.title}>
             {section.map((item) => {
-              let value = `${key}-${item?.id}-${item.name}`;
+              let value = `${key}-${item?.id}-${item.name}-${searchedFor}`;
 
               if ("project__identifier" in item) {
                 value = `${value}-${item.project__identifier}`;
+              }
+
+              // a project is found by its code (GLCRM) as well as its name
+              if (key === "project" && "identifier" in item) {
+                value = `${value}-${item.identifier}`;
               }
 
               if ("sequence_id" in item) {

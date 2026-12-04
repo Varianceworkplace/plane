@@ -20,6 +20,7 @@ import { usePowerK } from "@/hooks/store/use-power-k";
 import { useUser } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useExpandableSearch } from "@/hooks/use-expandable-search";
+import { powerKFilter } from "@/components/power-k/utils/match";
 
 export const TopNavPowerK = observer(() => {
   // router
@@ -31,7 +32,9 @@ export const TopNavPowerK = observer(() => {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeCommand, setActiveCommand] = useState<TPowerKCommandConfig | null>(null);
   const [shouldShowContextBasedActions, setShouldShowContextBasedActions] = useState(true);
-  const [isWorkspaceLevel, setIsWorkspaceLevel] = useState(false);
+  // the whole workspace by default, wherever the person is; the footer's switch narrows it to the current project
+  // (user's request, 4 Dec 2026)
+  const [isWorkspaceLevel, setIsWorkspaceLevel] = useState(true);
 
   // store hooks
   const { activeContext, setActivePage, activePage, setTopNavInputRef } = usePowerK();
@@ -265,15 +268,7 @@ export const TopNavPowerK = observer(() => {
         )}
       >
         {isOpen && (
-          <Command
-            filter={(i18nValue: string, search: string) => {
-              if (i18nValue === "no-results") return 1;
-              if (i18nValue.toLowerCase().includes(search.toLowerCase())) return 1;
-              return 0;
-            }}
-            shouldFilter={searchTerm.length > 0}
-            className="flex h-full w-full flex-col"
-          >
+          <Command filter={powerKFilter} shouldFilter={searchTerm.length > 0} className="flex h-full w-full flex-col">
             <Command.Input value={searchTerm} hidden />
             {/* We can skip the header input since we have the main input above,
                      but we might need the context indicator if we want that feature.

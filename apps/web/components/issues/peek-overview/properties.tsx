@@ -32,7 +32,11 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { assigneeTeamUpdate, assigneesUpdate } from "@/components/access-control/team-assignment";
 import { PrioritySelect } from "@/components/dropdowns/priority/priority-select";
 import { StateSelect } from "@/components/dropdowns/state/state-select";
-import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/property-list-item";
+import {
+  PROPERTY_TILE_GRID,
+  PropertyTile,
+  SidebarPropertyListItem,
+} from "@/components/common/layout/sidebar/property-list-item";
 import { WorkItemMilestoneSelect } from "@/components/milestones/work-item-milestone-select";
 import { WorkItemTaskDetails } from "@/components/task-details/work-item-task-details";
 import { WorkItemTimeEstimate } from "@/components/worklogs/time-estimate";
@@ -55,10 +59,15 @@ interface IPeekOverviewProperties {
   issueId: string;
   disabled: boolean;
   issueOperations: TIssueOperations;
+  /** "grid": tiles in a card (the side panel and pop-up view); "list": one per row (the full-screen view's column) */
+  layout?: "list" | "grid";
 }
 
 export const PeekOverviewProperties = observer(function PeekOverviewProperties(props: IPeekOverviewProperties) {
-  const { workspaceSlug, projectId, issueId, issueOperations, disabled } = props;
+  const { workspaceSlug, projectId, issueId, issueOperations, disabled, layout = "list" } = props;
+  const isGrid = layout === "grid";
+  // each property is a row of the list, or a tile of the grid
+  const Item = isGrid ? PropertyTile : SidebarPropertyListItem;
   const { t } = useTranslation();
   // store hooks
   const { getProjectById } = useProject();
@@ -83,10 +92,12 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
   maxDate?.setDate(maxDate.getDate());
 
   return (
-    <div>
-      <h6 className="text-body-xs-medium">{t("common.properties")}</h6>
-      <div className={`mt-3 w-full space-y-3 ${disabled ? "opacity-60" : ""}`}>
-        <SidebarPropertyListItem icon={StateOutline} label={t("common.state")}>
+    <div className={cn(isGrid && "rounded-xl border-[0.5px] border-subtle bg-layer-1 p-4")}>
+      <h6 className={cn(isGrid ? "text-body-sm-semibold text-primary" : "text-body-xs-medium")}>
+        {t("common.properties")}
+      </h6>
+      <div className={cn("mt-3 w-full", isGrid ? PROPERTY_TILE_GRID : "space-y-3", disabled && "opacity-60")}>
+        <Item icon={StateOutline} label={t("common.state")}>
           <StateSelect
             testId="work-item-state-select"
             value={issue?.state_id}
@@ -96,11 +107,11 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
             variant="select-ghost-md"
             tooltip
           />
-        </SidebarPropertyListItem>
+        </Item>
 
         {projectDetails?.is_task_details_enabled ? (
           // one person, the "Assigned To" of the Project Task form
-          <SidebarPropertyListItem icon={MembersOutline} label="Assigned to">
+          <Item icon={MembersOutline} label="Assigned to">
             <MemberSelect
               testId="work-item-assignee-select"
               value={issue?.assignee_ids?.[0] ?? null}
@@ -125,9 +136,9 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
               variant="select-ghost-md"
               tooltip={{ heading: "Assigned to" }}
             />
-          </SidebarPropertyListItem>
+          </Item>
         ) : (
-          <SidebarPropertyListItem icon={MembersOutline} label={t("common.assignees")}>
+          <Item icon={MembersOutline} label={t("common.assignees")}>
             <MemberSelect
               testId="work-item-assignee-select"
               value={issue?.assignee_ids ?? []}
@@ -147,10 +158,10 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
               showLabel={(issue?.assignee_ids?.length ?? 0) <= 1}
               tooltip={{ heading: t("common.assignees") }}
             />
-          </SidebarPropertyListItem>
+          </Item>
         )}
 
-        <SidebarPropertyListItem icon={PriorityOutline} label={t("common.priority")}>
+        <Item icon={PriorityOutline} label={t("common.priority")}>
           <PrioritySelect
             testId="work-item-priority-select"
             value={issue?.priority}
@@ -159,10 +170,10 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
             variant="select-ghost-md"
             tooltip
           />
-        </SidebarPropertyListItem>
+        </Item>
 
         {createdByDetails && (
-          <SidebarPropertyListItem icon={UserOutline} label={t("common.created_by")} childrenClassName="px-2">
+          <Item icon={UserOutline} label={t("common.created_by")} childrenClassName="px-2">
             <ButtonAvatars
               showTooltip
               userIds={createdByDetails?.display_name?.includes("-intake") ? null : createdByDetails?.id}
@@ -170,10 +181,10 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
             <span className="grow truncate text-body-xs-medium leading-5 text-secondary">
               {createdByDetails?.display_name?.includes("-intake") ? "Variance" : createdByDetails?.display_name}
             </span>
-          </SidebarPropertyListItem>
+          </Item>
         )}
 
-        <SidebarPropertyListItem icon={StartDateOutline} label={t("common.order_by.start_date")}>
+        <Item icon={StartDateOutline} label={t("common.order_by.start_date")}>
           <DateSelect
             testId="work-item-start-date-select"
             value={getDate(issue.start_date) ?? null}
@@ -191,9 +202,9 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
             showTooltip
             tooltipHeading={t("common.order_by.start_date")}
           />
-        </SidebarPropertyListItem>
+        </Item>
 
-        <SidebarPropertyListItem icon={DueDateOutline} label={t("common.order_by.due_date")}>
+        <Item icon={DueDateOutline} label={t("common.order_by.due_date")}>
           <div className="flex w-full items-center gap-2">
             <DateSelect
               testId="work-item-due-date-select"
@@ -216,10 +227,10 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
               tooltipHeading={t("common.order_by.due_date")}
             />
           </div>
-        </SidebarPropertyListItem>
+        </Item>
 
         {isEstimateEnabled && (
-          <SidebarPropertyListItem icon={EstimateOutline} label={t("common.estimate")}>
+          <Item icon={EstimateOutline} label={t("common.estimate")}>
             <EstimateSelect
               value={issue.estimate_point ?? undefined}
               onChange={(val) => issueOperations.update(workspaceSlug, projectId, issueId, { estimate_point: val })}
@@ -229,11 +240,11 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
               placeholder={t("common.none")}
               tooltip
             />
-          </SidebarPropertyListItem>
+          </Item>
         )}
 
         {projectDetails?.module_view && (
-          <SidebarPropertyListItem icon={ModuleOutline} label={t("common.modules")}>
+          <Item icon={ModuleOutline} label={t("common.modules")}>
             <IssueModuleSelect
               className="w-full grow"
               workspaceSlug={workspaceSlug}
@@ -242,11 +253,11 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
               issueOperations={issueOperations}
               disabled={disabled}
             />
-          </SidebarPropertyListItem>
+          </Item>
         )}
 
         {projectDetails?.cycle_view && (
-          <SidebarPropertyListItem icon={CyclesOutline} label={t("common.cycle")} appendElement={null}>
+          <Item icon={CyclesOutline} label={t("common.cycle")} appendElement={null}>
             <IssueCycleSelect
               className="h-7.5 w-full grow"
               workspaceSlug={workspaceSlug}
@@ -255,11 +266,11 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
               issueOperations={issueOperations}
               disabled={disabled}
             />
-          </SidebarPropertyListItem>
+          </Item>
         )}
 
         {projectDetails?.is_milestone_enabled && (
-          <SidebarPropertyListItem icon={MilestoneOutline} label="Milestone" appendElement={null}>
+          <Item icon={MilestoneOutline} label="Milestone" appendElement={null}>
             <WorkItemMilestoneSelect
               workspaceSlug={workspaceSlug}
               projectId={projectId}
@@ -267,21 +278,21 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
               dueDate={issue.target_date}
               disabled={disabled}
             />
-          </SidebarPropertyListItem>
+          </Item>
         )}
 
         {projectDetails?.is_time_tracking_enabled && (
-          <SidebarPropertyListItem icon={TimeTrackingOutline} label="Time spent" appendElement={null}>
+          <Item icon={TimeTrackingOutline} label="Time spent" appendElement={null}>
             <WorkItemTimeEstimate
               workspaceSlug={workspaceSlug}
               projectId={projectId}
               issueId={issueId}
               disabled={disabled}
             />
-          </SidebarPropertyListItem>
+          </Item>
         )}
 
-        <SidebarPropertyListItem icon={ParentOutline} label={t("common.parent")}>
+        <Item icon={ParentOutline} label={t("common.parent")}>
           <IssueParentSelectRoot
             className="h-7.5 w-full grow"
             disabled={disabled}
@@ -290,13 +301,13 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
             projectId={projectId}
             workspaceSlug={workspaceSlug}
           />
-        </SidebarPropertyListItem>
+        </Item>
 
-        <SidebarPropertyListItem icon={LabelsOutline} label={t("common.labels")}>
+        <Item icon={LabelsOutline} label={t("common.labels")}>
           <IssueLabel workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} disabled={disabled} />
-        </SidebarPropertyListItem>
+        </Item>
 
-        {projectDetails?.is_task_details_enabled && (
+        {!isGrid && projectDetails?.is_task_details_enabled && (
           <WorkItemTaskDetails
             workspaceSlug={workspaceSlug}
             projectId={projectId}
@@ -305,6 +316,18 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
           />
         )}
       </div>
+      {/* in the grid: the Project Task fields as a second set of tiles, under their own heading */}
+      {isGrid && projectDetails?.is_task_details_enabled && (
+        <div className={cn("mt-4", disabled && "opacity-60")}>
+          <WorkItemTaskDetails
+            workspaceSlug={workspaceSlug}
+            projectId={projectId}
+            issueId={issueId}
+            disabled={disabled}
+            layout="grid"
+          />
+        </div>
+      )}
     </div>
   );
 });

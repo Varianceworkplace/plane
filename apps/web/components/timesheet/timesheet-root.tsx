@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useSearchParams } from "react-router";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Button } from "@makeplane/propel/components/button";
@@ -25,6 +25,7 @@ import {
   CloseOutline,
   ExportOutline,
   SearchOutline,
+  UploadOutline,
 } from "@makeplane/propel/icons";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { DateSelect, ProjectSelect } from "@plane/blocks/property-select";
@@ -42,6 +43,7 @@ import { useAppRouter } from "@/hooks/use-app-router";
 // services
 import { TimesheetService } from "@/services/timesheet.service";
 // local imports
+import { ImportTimesheetDialog } from "./import-dialog";
 import { rememberTimesheetListQuery, timesheetEntryHref } from "./list-location";
 import type { TTimesheetQuery } from "./types";
 
@@ -109,6 +111,8 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: {
   const [search, setSearch] = useState(query.search ?? "");
   // the rows picked on this page, for Export Entry (none picked: every entry the filters show)
   const [selected, setSelected] = useState<string[]>([]);
+  const [importOpen, setImportOpen] = useState(false);
+  const { mutate } = useSWRConfig();
 
   const swrKey = `TIMESHEET_${workspaceSlug}_${JSON.stringify(query)}`;
   useEffect(() => setSelected([]), [swrKey]);
@@ -149,7 +153,24 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: {
       ...(data?.can_view_others ? [{ id: EVERYONE, label: "Everyone I can see" }] : []),
     ];
   }, [data?.people, data?.can_view_others, currentUser?.id]);
-  const selectedPerson = personOptions.find((option) => option.id === (data?.person ?? currentUser?.id)) ?? null;
+  // whose time is shown: one person, several (the picker's checkboxes), or everyone the viewer may see
+  const defaultPerson = fixedProjectId ? EVERYONE : (currentUser?.id ?? "");
+  const pickedPeople = new Set((query.person ?? data?.person ?? defaultPerson).split(",").filter(Boolean));
+  const selectedPeople = personOptions.filter((option) => pickedPeople.has(option.id));
+  const pickPeople = (ids: string[]) => {
+    // "Everyone I can see" on its own; picking a person after it replaces it
+    const next =
+      ids.includes(EVERYONE) && !pickedPeople.has(EVERYONE) ? [EVERYONE] : ids.filter((id) => id !== EVERYONE);
+    const value = next.join(",");
+    // nobody picked, or just the default: the default (the address leaves it out)
+    update({ person: !value || value === defaultPerson ? undefined : value });
+  };
+  const peopleLabel =
+    selectedPeople.length === 1
+      ? selectedPeople[0].label
+      : selectedPeople.length > 1
+        ? `${selectedPeople.length} people`
+        : "Me";
 
   const projectOptions = useMemo<ProjectOption[]>(
     () =>
@@ -174,6 +195,7 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: {
     };
   };
 
+  const pickedProjects = new Set((fixedProjectId ? "" : (query.project ?? "")).split(",").filter(Boolean));
   const fromDate = fromReportDate(query.from_date);
   const toDate = fromReportDate(query.to_date);
   const hasFilters = !!((!fixedProjectId && query.project) || query.from_date || query.to_date || query.search);
@@ -196,12 +218,12 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: {
         {data?.can_view_others && (
           <div className="w-60 rounded-md border-[0.5px] border-subtle">
             <Select<TPersonOption>
+              multiple
               getValues={() => personOptions}
-              value={selectedPerson}
-              // the default is the person themselves, in a project everyone
-              onChange={(id) =>
-                update({ person: (fixedProjectId ? id === EVERYONE : id === currentUser?.id) ? undefined : id })
-              }
+              value={selectedPeople}
+              // several at once, with checkboxes (user's request, 4 Dec 2026); the default is the person themselves,
+              // in a project everyone
+              onChange={pickPeople}
               // names the picker for screen readers: "Whose time, <person>"
               placeholder="Whose time"
               getOptionValue={(option) => option.id}
@@ -210,17 +232,21 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: {
               pinSelected={false}
             >
               <Select.Trigger<TPersonOption> variant="select-md" className="w-full" aria-label="Whose time">
-                <span className="truncate text-left">{selectedPerson?.label ?? "Me"}</span>
+                <span className="truncate text-left" title={selectedPeople.map((option) => option.label).join(", ")}>
+                  {peopleLabel}
+                </span>
               </Select.Trigger>
             </Select>
           </div>
         )}
         {!fixedProjectId && (
           <ProjectSelect
+            // several projects at once, with checkboxes (user's request, 4 Dec 2026)
+            multiple
             variant="pill-md"
             getValues={getProjects}
-            value={projectOptions.find((project) => project.id === query.project) ?? null}
-            onChange={(id) => update({ project: id && id !== query.project ? id : undefined })}
+            value={projectOptions.filter((project) => pickedProjects.has(project.id))}
+            onChange={(ids) => update({ project: ids.length ? ids.join(",") : undefined })}
             placeholder="All projects"
             searchPlaceholder="Search projects"
           />
@@ -289,21 +315,39 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: {
                 label={selected.length ? `Actions (${selected.length})` : "Actions"}
                 icon={<Icon icon={ChevronDownOutline} />}
                 iconPosition="end"
-                disabled={!data?.total_count}
               />
             }
           />
           <MenuContent side="bottom" align="end">
+            <MenuItem label="Import entries" icon={<Icon icon={UploadOutline} />} onClick={() => setImportOpen(true)} />
             <p className="max-w-60 px-2 py-1.5 text-caption-md-regular text-tertiary">Export Entry: {exportScope}</p>
-            <MenuItem label="Export to CSV" icon={<Icon icon={ExportOutline} />} onClick={() => exportEntries("csv")} />
+            <MenuItem
+              label="Export to CSV"
+              icon={<Icon icon={ExportOutline} />}
+              disabled={!data?.total_count}
+              onClick={() => exportEntries("csv")}
+            />
             <MenuItem
               label="Export to Excel"
               icon={<Icon icon={ExportOutline} />}
+              disabled={!data?.total_count}
               onClick={() => exportEntries("xlsx")}
             />
           </MenuContent>
         </Menu>
       </div>
+
+      <ImportTimesheetDialog
+        workspaceSlug={workspaceSlug}
+        projectId={fixedProjectId}
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onImported={() => {
+          setImportOpen(false);
+          // every Time Sheet list (any filters) loads again with the new entries
+          void mutate((key) => typeof key === "string" && key.startsWith(`TIMESHEET_${workspaceSlug}_`));
+        }}
+      />
 
       {error ? (
         <p className="rounded-md bg-layer-1 px-3 py-2 text-body-xs-regular text-danger-primary">

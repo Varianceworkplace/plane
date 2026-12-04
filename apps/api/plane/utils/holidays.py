@@ -103,12 +103,12 @@ def parse_kind(value):
     return None
 
 
-def _rows_of(upload):
+def read_rows(upload, max_bytes=MAX_IMPORT_BYTES):
     """The file's rows as lists of cell values. Raises ValueError with a message for the person."""
     name = (getattr(upload, "name", "") or "").lower()
-    content = upload.read(MAX_IMPORT_BYTES + 1)
-    if len(content) > MAX_IMPORT_BYTES:
-        raise ValueError("The file is too big. Keep it under 1 MB.")
+    content = upload.read(max_bytes + 1)
+    if len(content) > max_bytes:
+        raise ValueError(f"The file is too big. Keep it under {max_bytes // (1024 * 1024)} MB.")
     if name.endswith(".xlsx"):
         try:
             workbook = load_workbook(io.BytesIO(content), read_only=True, data_only=True)
@@ -154,7 +154,7 @@ def _cell(row, column):
 def read_holiday_file(upload):
     """(holidays, errors) from an uploaded file: holidays as dicts (date, name, kind), errors as
     {"row": <the file's row number>, "error": ...}. Raises ValueError when the file can't be used at all."""
-    rows = _rows_of(upload)
+    rows = read_rows(upload)
     header = _find_header(rows)
     if header is None:
         raise ValueError('Add a header row with a "Date" column and a "Holiday" (or "Name") column.')

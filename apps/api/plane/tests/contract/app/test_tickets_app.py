@@ -655,3 +655,25 @@ class TestRequiredApproval:
             _detail(workspace, ticket), {"state_id": _status_id(meta, "Required Approval")}, format="json"
         )
         assert response.status_code == 400 and "created" in response.json()["state_id"][0]
+
+
+@pytest.mark.contract
+class TestTicketSearch:
+    """The top search box finds tickets the person may open, by number or title (user's request, 4 Dec 2026)."""
+
+    def _search(self, client, workspace, term):
+        response = client.get(
+            f"/api/workspaces/{workspace.slug}/search/",
+            {"search": term, "workspace_search": "true", "entities": "ticket"},
+        )
+        assert response.status_code == 200, response.content
+        return [row["id"] for row in response.json()["results"]["ticket"]]
+
+    def test_by_number_and_title(self, clients, workspace, ticket):
+        assert self._search(clients["hiral"], workspace, ticket["ticket_number"]) == [ticket["id"]]
+        assert self._search(clients["vijay"], workspace, "source plane") == [ticket["id"]]
+
+    def test_not_for_someone_who_may_not_open_it(self, clients, workspace, ticket):
+        others = [name for name in clients if name not in ("hiral", "vijay")]
+        assert others
+        assert self._search(clients[others[0]], workspace, "source plane") == []
