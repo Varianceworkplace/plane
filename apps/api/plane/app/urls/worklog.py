@@ -21,7 +21,12 @@ from plane.app.views.worklog.estimate import (
     ProjectTimeEstimatesEndpoint,
     WorkspaceTimeEstimatesEndpoint,
 )
-from plane.app.views.worklog.timesheet import TimesheetDownloadEndpoint, TimesheetEndpoint, TimesheetEntryEndpoint
+from plane.app.views.worklog.timesheet import (
+    TimesheetDownloadEndpoint,
+    TimesheetEndpoint,
+    TimesheetEntryEndpoint,
+    TimesheetImportEndpoint,
+)
 from plane.app.views.worklog.analytics import WorkLogReportAnalyticsEndpoint, WorkLogReportOptionsEndpoint
 from plane.app.views.worklog.attendance import AttendanceReportDownloadEndpoint, AttendanceReportEndpoint
 from plane.app.views.worklog.report import (
@@ -95,6 +100,8 @@ urlpatterns = [
     path("workspaces/<str:slug>/timesheet/", TimesheetEndpoint.as_view(), name="timesheet"),
     # Export Entry: the rows picked, or every entry the filters show (csv / xlsx)
     path("workspaces/<str:slug>/timesheet/download/", TimesheetDownloadEndpoint.as_view(), name="timesheet-download"),
+    # Actions › Import: time entries from a CSV / Excel file
+    path("workspaces/<str:slug>/timesheet/import/", TimesheetImportEndpoint.as_view(), name="timesheet-import"),
     # one entry, every detail of it (an entry the list would show the viewer; any other is 404)
     path("workspaces/<str:slug>/timesheet/<uuid:pk>/", TimesheetEntryEndpoint.as_view(), name="timesheet-entry"),
     path("workspaces/<str:slug>/worklog-reports/", WorkLogReportEndpoint.as_view(), name="worklog-reports"),

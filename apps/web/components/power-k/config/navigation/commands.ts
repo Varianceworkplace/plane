@@ -8,7 +8,13 @@ import {
   ActivityOutline,
   ArchiveOutline,
   BarOutline,
+  CalendarOutline,
+  ClockOutline,
   CyclesOutline,
+  DashboardsOutline,
+  MessageSupportOutline,
+  MilestoneOutline,
+  MultipleStickyOutline,
   DocumentationOutline,
   EditOutline,
   HomeOutline,
@@ -38,6 +44,12 @@ export type TPowerKNavigationCommandKeys =
   | "nav_account_settings"
   | "open_project"
   | "nav_projects_list"
+  | "nav_project_milestones"
+  | "nav_tickets"
+  | "nav_timesheet"
+  | "nav_reports"
+  | "nav_holidays"
+  | "nav_stickies"
   | "nav_all_workspace_work_items"
   | "nav_assigned_workspace_work_items"
   | "nav_created_workspace_work_items"
@@ -178,6 +190,73 @@ export const usePowerKNavigationCommandsRecord = (): Record<TPowerKNavigationCom
       icon: ProjectsOutline,
       keySequence: "gp",
       action: (ctx) => handlePowerKNavigate(ctx, [ctx.params.workspaceSlug?.toString(), "projects"]),
+      isEnabled: (ctx) => baseWorkspaceConditions(ctx),
+      isVisible: (ctx) => baseWorkspaceConditions(ctx),
+      closeOnSelect: true,
+    },
+    // Variance's own pages, so typing their name in the search box finds them (user's request, 4 Dec 2026)
+    nav_project_milestones: {
+      id: "nav_project_milestones",
+      type: "action",
+      group: "navigation",
+      i18n_title: "power_k.navigation_actions.nav_project_milestones",
+      icon: MilestoneOutline,
+      action: (ctx) => handlePowerKNavigate(ctx, [ctx.params.workspaceSlug?.toString(), "milestones"]),
+      isEnabled: (ctx) => baseWorkspaceConditions(ctx),
+      isVisible: (ctx) => baseWorkspaceConditions(ctx),
+      closeOnSelect: true,
+    },
+    nav_tickets: {
+      id: "nav_tickets",
+      type: "action",
+      group: "navigation",
+      i18n_title: "power_k.navigation_actions.nav_tickets",
+      icon: MessageSupportOutline,
+      action: (ctx) => handlePowerKNavigate(ctx, [ctx.params.workspaceSlug?.toString(), "tickets"]),
+      isEnabled: (ctx) => baseWorkspaceConditions(ctx),
+      isVisible: (ctx) => baseWorkspaceConditions(ctx),
+      closeOnSelect: true,
+    },
+    nav_timesheet: {
+      id: "nav_timesheet",
+      type: "action",
+      group: "navigation",
+      i18n_title: "power_k.navigation_actions.nav_timesheet",
+      icon: ClockOutline,
+      action: (ctx) => handlePowerKNavigate(ctx, [ctx.params.workspaceSlug?.toString(), "timesheet"]),
+      isEnabled: (ctx) => baseWorkspaceConditions(ctx),
+      isVisible: (ctx) => baseWorkspaceConditions(ctx),
+      closeOnSelect: true,
+    },
+    nav_reports: {
+      id: "nav_reports",
+      type: "action",
+      group: "navigation",
+      i18n_title: "power_k.navigation_actions.nav_reports",
+      icon: DashboardsOutline,
+      action: (ctx) => handlePowerKNavigate(ctx, [ctx.params.workspaceSlug?.toString(), "reports"]),
+      isEnabled: (ctx) => baseWorkspaceConditions(ctx),
+      isVisible: (ctx) => baseWorkspaceConditions(ctx),
+      closeOnSelect: true,
+    },
+    nav_holidays: {
+      id: "nav_holidays",
+      type: "action",
+      group: "navigation",
+      i18n_title: "power_k.navigation_actions.nav_holidays",
+      icon: CalendarOutline,
+      action: (ctx) => handlePowerKNavigate(ctx, [ctx.params.workspaceSlug?.toString(), "holidays"]),
+      isEnabled: (ctx) => baseWorkspaceConditions(ctx),
+      isVisible: (ctx) => baseWorkspaceConditions(ctx),
+      closeOnSelect: true,
+    },
+    nav_stickies: {
+      id: "nav_stickies",
+      type: "action",
+      group: "navigation",
+      i18n_title: "power_k.navigation_actions.nav_stickies",
+      icon: MultipleStickyOutline,
+      action: (ctx) => handlePowerKNavigate(ctx, [ctx.params.workspaceSlug?.toString(), "stickies"]),
       isEnabled: (ctx) => baseWorkspaceConditions(ctx),
       isVisible: (ctx) => baseWorkspaceConditions(ctx),
       closeOnSelect: true,

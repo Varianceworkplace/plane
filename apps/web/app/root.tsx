@@ -35,6 +35,8 @@ import interVariableWoff2 from "@fontsource-variable/inter/files/inter-latin-wgh
 import "@fontsource/material-symbols-rounded";
 // oxlint-disable-next-line import/no-unassigned-import -- fonts register through side-effect imports
 import "@fontsource/ibm-plex-mono";
+import { AutoThemeController } from "@/components/core/theme/auto-theme-controller";
+import { THEME_PREPAINT_SCRIPT } from "@/lib/theme/auto-theme";
 
 const APP_TITLE = "Variance | Simple, extensible, open-source project management tool.";
 
@@ -65,6 +67,8 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {/* Variance: right after sign-in, the welcome screen's first frame instead of any loading screen */}
         <script dangerouslySetInnerHTML={{ __html: WELCOME_PREPAINT_SCRIPT }} />
+        {/* Variance: Auto theme paints dark after sunset (light after sunrise) from the first frame */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_PREPAINT_SCRIPT }} />
         <meta name="theme-color" content="#fff" />
         {/* Meta info for PWA */}
         <meta name="application-name" content="Variance" />
@@ -80,6 +84,8 @@ export function Layout({ children }: { children: ReactNode }) {
         <div id="context-menu-portal" />
         <div id="editor-portal" />
         <ThemeProvider themes={["light", "dark", "light-contrast", "dark-contrast", "custom"]} defaultTheme="system">
+          {/* Auto theme, the default: light from sunrise, dark from sunset */}
+          <AutoThemeController />
           {children}
         </ThemeProvider>
         <Scripts />

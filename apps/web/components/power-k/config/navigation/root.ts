@@ -37,6 +37,12 @@ export const usePowerKNavigationCommands = (): TPowerKCommandConfig[] => {
     optionsList["nav_project_archives"],
     // Navigate to workspace-level pages
     optionsList["nav_all_workspace_work_items"],
+    optionsList["nav_project_milestones"],
+    optionsList["nav_tickets"],
+    optionsList["nav_timesheet"],
+    optionsList["nav_reports"],
+    optionsList["nav_holidays"],
+    optionsList["nav_stickies"],
     optionsList["nav_assigned_workspace_work_items"],
     optionsList["nav_created_workspace_work_items"],
     optionsList["nav_subscribed_workspace_work_items"],

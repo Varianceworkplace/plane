@@ -282,3 +282,41 @@
 [role="dialog"]:has(.variance-project-form) {
   width: min(1240px, calc(100vw - 4rem));
 }
+
+/* Variance: a work item's properties and task details as tiles in its side panel and pop-up view
+   (components/common/layout/sidebar/property-list-item.tsx, PROPERTY_TILE_GRID): as many 200px columns as fit, so the
+   key facts show without a long scroll (user's request, 4 Dec 2026). Kept here so it lays out the same in every
+   browser. */
+.variance-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.625rem;
+}
+
+/* Variance: a long work item description folded to one line (components/issues/collapsible-description.tsx): the
+   first block on a single line ending in "…", the rest hidden until "Show full description" (user's request,
+   4 Dec 2026). */
+.variance-desc-collapsed .ProseMirror > * {
+  display: none;
+}
+.variance-desc-collapsed .ProseMirror > :first-child {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Auto theme (lib/theme/auto-theme.ts): at sunrise and sunset the colours fade over to the other theme instead of
+   jumping (the class is on <html> for the moment of the switch only; not for people who ask for less motion) */
+html.variance-theme-fade,
+html.variance-theme-fade *,
+html.variance-theme-fade *::before,
+html.variance-theme-fade *::after {
+  transition:
+    background-color 600ms ease,
+    border-color 600ms ease,
+    color 600ms ease,
+    fill 600ms ease,
+    stroke 600ms ease,
+    box-shadow 600ms ease !important;
+}

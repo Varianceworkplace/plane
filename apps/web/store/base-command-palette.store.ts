@@ -131,8 +131,11 @@ export class BaseCommandPaletteStore implements IBaseCommandPaletteStore {
    * @param value
    */
   toggleProjectListOpen = (projectId: string, value?: boolean) => {
-    if (value !== undefined) this.projectListOpenMap[projectId] = value;
-    else this.projectListOpenMap[projectId] = !this.projectListOpenMap[projectId];
+    const nextValue = value ?? !this.projectListOpenMap[projectId];
+    // Only one project stays expanded in the sidebar: opening one closes the
+    // others (user's request, 4 Dec 2026). Covers clicks and the route auto-expand.
+    if (nextValue) this.projectListOpenMap = { [projectId]: true };
+    else this.projectListOpenMap[projectId] = false;
   };
 
   /**

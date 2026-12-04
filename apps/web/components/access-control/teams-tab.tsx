@@ -13,7 +13,15 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
-import { AddOutline, DeleteOutline, EditOutline, LockOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
+import {
+  AddOutline,
+  CloseOutline,
+  DeleteOutline,
+  EditOutline,
+  LockOutline,
+  MoreHorizontalOutline,
+  SearchOutline,
+} from "@makeplane/propel/icons";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import type { ProjectOption } from "@plane/blocks/property-select";
 import { ProjectSelect } from "@plane/blocks/property-select";
@@ -361,6 +369,27 @@ export const AccessTeamsTab = observer(function AccessTeamsTab(props: {
   const personName = usePersonName();
   const [editing, setEditing] = useState<TTeam | null | undefined>(undefined);
   const [editingPermissions, setEditingPermissions] = useState<TTeam | null>(null);
+  // search: a team's name, its leads and members, the projects it owns or is assigned; every word, in any order
+  // (user's request, 4 Dec 2026)
+  const [search, setSearch] = useState("");
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+  const teamText = (team: TTeam) => {
+    const projectName = (id: string) => team.project_names?.[id] || getProjectById(id)?.name || "";
+    return [
+      team.name,
+      ...team.members.map((member) => personName(member.member_id)),
+      ...team.project_ids.map(projectName),
+      ...(team.assigned_project_ids ?? []).map(projectName),
+    ]
+      .join(" ")
+      .toLowerCase();
+  };
+  const shownTeams = words.length
+    ? (teams ?? []).filter((team) => {
+        const text = teamText(team);
+        return words.every((word) => text.includes(word));
+      })
+    : (teams ?? []);
 
   // the team's Lead permissions in the grid's order, e.g. "Worklogs and reports view: All"
   const permissionSummary = (team: TTeam) =>
@@ -400,7 +429,49 @@ export const AccessTeamsTab = observer(function AccessTeamsTab(props: {
           onClick={() => setEditing(null)}
         />
       </div>
-      {teams && teams.length === 0 ? (
+      {teams && teams.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="w-full max-w-md">
+            <InputGroup size="md">
+              <span className="flex items-center pl-2 text-tertiary">
+                <SearchOutline className="size-3.5" />
+              </span>
+              <Input
+                size="md"
+                aria-label="Search teams, people or projects"
+                placeholder="Search teams, people or projects"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setSearch("");
+                }}
+              />
+              {search && (
+                <IconButton
+                  variant="ghost"
+                  size="sm"
+                  icon={<Icon icon={CloseOutline} />}
+                  aria-label="Clear search"
+                  onClick={() => setSearch("")}
+                />
+              )}
+            </InputGroup>
+          </div>
+          <span className="text-body-xs-medium text-secondary">
+            {words.length ? `${shownTeams.length} of ${teams.length}` : teams.length}{" "}
+            {teams.length === 1 ? "team" : "teams"}
+          </span>
+        </div>
+      )}
+      {teams && teams.length > 0 && shownTeams.length === 0 ? (
+        <div className="flex flex-col items-center gap-2 rounded-lg border-[0.5px] border-subtle py-10 text-center">
+          <p className="text-body-sm-medium text-primary">No team matches &ldquo;{search.trim()}&rdquo;</p>
+          <p className="text-body-xs-regular text-tertiary">
+            Search finds a team by its name, its leads and members, or its projects.
+          </p>
+          <Button stretch="auto" variant="secondary" size="sm" label="Clear search" onClick={() => setSearch("")} />
+        </div>
+      ) : teams && teams.length === 0 ? (
         <div className="flex justify-center rounded-lg border-[0.5px] border-subtle py-10">
           <EmptyStateCompact
             title="No teams yet"
@@ -413,7 +484,7 @@ export const AccessTeamsTab = observer(function AccessTeamsTab(props: {
         </div>
       ) : (
         <div className="flex flex-col rounded-lg border-[0.5px] border-subtle">
-          {(teams ?? []).map((team) => {
+          {shownTeams.map((team) => {
             const leads = team.members.filter((m) => m.is_lead);
             // the server sends the names: the viewer needn't be a member of the projects
             const projectName = (id: string) => team.project_names?.[id] || getProjectById(id)?.name;

@@ -26,7 +26,7 @@ logged (manual ones), as on the Time Sheet.
 Who appears, as on the Time Sheet: HR and workspace admins see everyone, Project Managers the people in the teams
 they lead, the levels above see the levels below in their team, everyone sees themselves. ?logged_by=, ?team=
 (departments) and ?pm= narrow it as on the other reports. ?from_date=&to_date= (YYYY-MM-DD, both inclusive) default to
-this month so far.
+this month so far. Only active people are listed: a suspended person isn't, even with time in the range.
 """
 
 # Python imports
@@ -151,8 +151,8 @@ def build_attendance(request, slug, max_days=MAX_SCREEN_DAYS):
     for membership in members:
         active = membership.is_active and membership.member.is_active
         joined = membership.created_at.astimezone(tz).date()
-        if not active and not any((membership.member_id, day) in worked for day in days):
-            continue  # left before this range
+        if not active:
+            continue  # only active people are listed (user's request, 4 Dec 2026), even with time in the range
         cells, summary = (
             {},
             {

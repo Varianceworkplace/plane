@@ -18,6 +18,7 @@ import { setToast } from "@plane/blocks/toast";
 import { getFileURL } from "@plane/utils";
 // components
 import { CoverImage } from "@/components/common/cover-image";
+import { ThemeQuickSwitch } from "@/components/core/theme/theme-quick-switch";
 import { AppSidebarItem } from "@/components/sidebar/sidebar-item";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
@@ -123,6 +124,8 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
                 </div>
               </div>
             </div>
+            {/* Auto (sunrise and sunset), Light or Dark at one click (user's request, 4 Dec 2026) */}
+            <ThemeQuickSwitch />
             <div>
               <MenuItem
                 icon={<Icon icon={SettingsOutline} />}

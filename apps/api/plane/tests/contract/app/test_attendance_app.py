@@ -114,12 +114,9 @@ class TestDays:
             is_active=False
         )
         assert str(setup["people"]["b1"].id) not in {e["id"] for e in _report(setup)["employees"]}
-        # with time in the range they're listed, and their other days aren't absences
+        # only active people are listed: not even with time in the range
         _log(setup, "b1", "b_b1", datetime(2026, 11, 3, 10, 0, tzinfo=IST), 30)
-        b1 = _row(_report(setup), setup, "b1")
-        assert b1["is_active"] is False
-        assert b1["days"]["2026-11-03"]["status"] == "present"
-        assert b1["days"]["2026-11-04"]["status"] == "inactive" and b1["summary"]["absent"] == 0
+        assert str(setup["people"]["b1"].id) not in {e["id"] for e in _report(setup)["employees"]}
 
     def test_a_range_into_the_future(self, setup):
         days = _row(_report(setup, query="from_date=2026-11-23&to_date=2026-11-30"), setup, "a1")["days"]

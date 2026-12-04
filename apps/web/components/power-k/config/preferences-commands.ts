@@ -5,7 +5,6 @@
  */
 
 import { useCallback } from "react";
-import { useTheme } from "next-themes";
 import { Languages } from "lucide-react";
 import { CalendarOutline, GlobeOutline, PaletteOutline } from "@makeplane/propel/icons";
 // plane imports
@@ -16,44 +15,20 @@ import type { EStartOfTheWeek, TUserProfile } from "@plane/types";
 import type { TPowerKCommandConfig } from "@/components/power-k/core/types";
 // hooks
 import { useUser, useUserProfile } from "@/hooks/store/user";
+import { useThemeChoice } from "@/hooks/use-theme-choice";
 
 /**
  * Preferences commands - Preferences related commands
  */
 export const usePowerKPreferencesCommands = (): TPowerKCommandConfig[] => {
   // store hooks
-  const { setTheme } = useTheme();
   const { updateCurrentUser } = useUser();
-  const { updateUserProfile, updateUserTheme } = useUserProfile();
+  const { updateUserProfile } = useUserProfile();
   // translation
   const { t } = useTranslation();
 
-  const handleUpdateTheme = useCallback(
-    async (newTheme: string) => {
-      setTheme(newTheme);
-      return updateUserTheme({ theme: newTheme })
-        .then(() => {
-          setToast({
-            type: "success",
-            title: "Theme updated",
-            message: "Reloading to apply changes...",
-          });
-          // reload the page after showing the toast
-          window.location.reload();
-          return;
-        })
-        .catch(() => {
-          setToast({
-            type: "error",
-            title: t("toast.error"),
-            message: t("power_k.preferences_actions.toast.theme.error"),
-          });
-          return;
-        });
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [setTheme, updateUserTheme]
-  );
+  // Auto (sunrise and sunset), Light, Dark, ...: applied at once and saved to the profile (hooks/use-theme-choice)
+  const { choose: handleUpdateTheme } = useThemeChoice();
 
   const handleUpdateTimezone = useCallback(
     (value: string) => {

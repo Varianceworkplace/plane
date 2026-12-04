@@ -89,7 +89,8 @@ export const ProjectIssueQuickActions = observer(function ProjectIssueQuickActio
   const duplicateIssuePayload = omit(
     {
       ...issue,
-      name: `${issue.name} (copy)`,
+      // a copy keeps the task's name as it is (user's request, 4 Dec 2026)
+      name: issue.name,
       sourceIssueId: issue.id,
     },
     ["id"]

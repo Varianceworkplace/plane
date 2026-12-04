@@ -8,8 +8,9 @@ import React, { useEffect, useState } from "react";
 import { Command } from "cmdk";
 import { observer } from "mobx-react";
 // plane imports
-import { THEME_OPTIONS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
+// lib
+import { VARIANCE_THEME_OPTIONS } from "@/lib/theme/theme-options";
 // local imports
 import { PowerKModalCommandItem } from "../../modal/command-item";
 
@@ -33,7 +34,7 @@ export const PowerKPreferencesThemesMenu = observer(function PowerKPreferencesTh
 
   return (
     <Command.Group>
-      {THEME_OPTIONS.map((theme) => (
+      {VARIANCE_THEME_OPTIONS.map((theme) => (
         <PowerKModalCommandItem key={theme.value} onSelect={() => onSelect(theme.value)} label={t(theme.i18n_label)} />
       ))}
     </Command.Group>

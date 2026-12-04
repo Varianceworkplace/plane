@@ -41,18 +41,20 @@ export const TASK_COLUMN = {
 const cell = "flex min-w-0 flex-shrink-0 items-center";
 
 /** "Task" and "Project" over the left side of the rows: past the sub-task arrow's room, as the rows are. */
-export function TaskColumnsLeftHeader() {
+export function TaskColumnsLeftHeader({ withProject = true }: { withProject?: boolean }) {
   const heading = "truncate text-caption-md-semibold text-tertiary";
   return (
     <div className="flex min-w-0 flex-1 items-center gap-0.5">
       <span className="size-4 flex-shrink-0" />
       <div className="relative flex min-w-0 flex-1 items-center">
-        <div className={TASK_COLUMN.name}>
+        <div className={withProject ? TASK_COLUMN.name : "min-w-0 flex-1 pr-3"}>
           <span className={heading}>Task</span>
         </div>
-        <div className={cn(TASK_COLUMN.project, "border-transparent")}>
-          <span className={heading}>Project</span>
-        </div>
+        {withProject && (
+          <div className={cn(TASK_COLUMN.project, "border-transparent")}>
+            <span className={heading}>Project</span>
+          </div>
+        )}
       </div>
     </div>
   );

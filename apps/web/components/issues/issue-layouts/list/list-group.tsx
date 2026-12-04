@@ -268,7 +268,8 @@ export const ListGroup = observer(function ListGroup(props: Props) {
 
   const isGroupByCreatedBy = group_by === "created_by";
   // Project Tasks (the list across projects): headings over the rows' value columns
-  const showColumnHeadings = !routerProjectId && !isEpic;
+  // and a project's own list, where there's no Project column (user's request, 4 Dec 2026)
+  const showColumnHeadings = !isEpic;
   const shouldExpand = (!!groupIssueCount && isExpanded) || !group_by;
 
   return validateEmptyIssueGroups(groupIssueCount) ? (
@@ -309,7 +310,7 @@ export const ListGroup = observer(function ListGroup(props: Props) {
               "lg:flex": !isSidebarCollapsed,
             })}
           >
-            <TaskColumnsLeftHeader />
+            <TaskColumnsLeftHeader withProject={!routerProjectId} />
             <TaskColumnsHeader />
           </Row>
         )}

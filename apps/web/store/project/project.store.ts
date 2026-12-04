@@ -175,13 +175,16 @@ export class ProjectStore implements IProjectStore {
       searchQuery,
     } = this.rootStore.projectRoot.projectFilter;
     if (!workspaceDetails || !displayFilters || !filters) return;
-    let workspaceProjects = Object.values(this.projectMap).filter(
-      (p) =>
+    // every word typed is in the project's name or code, in any order, as the top search box matches
+    const words = searchQuery.toLowerCase().split(/\s+/).filter(Boolean);
+    let workspaceProjects = Object.values(this.projectMap).filter((p) => {
+      const text = `${p.name} ${p.identifier}`.toLowerCase();
+      return (
         p.workspace === workspaceDetails.id &&
-        (p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.identifier.toLowerCase().includes(searchQuery.toLowerCase())) &&
+        words.every((word) => text.includes(word)) &&
         shouldFilterProject(p, displayFilters, filters)
-    );
+      );
+    });
     workspaceProjects = orderProjects(workspaceProjects, displayFilters.order_by);
     return workspaceProjects.map((p) => p.id);
   }
