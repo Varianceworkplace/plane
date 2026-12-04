@@ -31,7 +31,7 @@ const TEXT_PLACEHOLDERS: Record<TTextKey, string> = {
   project_url: "https://",
 };
 
-type Props = {
+type TProjectDetailFieldsProps = {
   workspaceSlug: string;
   values: TProjectDetailFormValues;
   onChange: (patch: Partial<TProjectDetailFormValues>) => void;
@@ -82,8 +82,24 @@ function FieldShell(props: {
   );
 }
 
-/** The Workplace "Creating New Project" fields, in a two-column grid. */
-export const ProjectDetailFields = observer(function ProjectDetailFields(props: Props) {
+/** Every Workplace "Creating New Project" field, one node per field, for a form that lays them out itself. */
+type TProjectDetailFieldNodes = Record<
+  | "project_lead"
+  | TDateKey
+  | "project_type"
+  | "status"
+  | "estimated_hours"
+  | "progress"
+  | TTextKey
+  | "salesforce_org_id",
+  ReactNode
+>;
+
+/**
+ * The Workplace "Creating New Project" fields as separate nodes (label, control and message each), so the create
+ * project popup can put them in its numbered sections. Call it from an `observer` component.
+ */
+export function useProjectDetailFieldNodes(props: TProjectDetailFieldsProps): TProjectDetailFieldNodes {
   const {
     workspaceSlug,
     values,
@@ -152,8 +168,8 @@ export const ProjectDetailFields = observer(function ProjectDetailFields(props: 
 
   const startDate = getDate(values.start_date) ?? undefined;
 
-  return (
-    <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+  return {
+    project_lead: (
       <FieldShell name="project_lead" error={errors.project_lead} bordered>
         <MemberSelect
           projectId={projectId}
@@ -180,11 +196,13 @@ export const ProjectDetailFields = observer(function ProjectDetailFields(props: 
           className="w-full"
         />
       </FieldShell>
-      {dateField("start_date", { maxDate: getDate(values.target_end_date) ?? undefined })}
-      {dateField("target_end_date", { minDate: startDate })}
-      {dateField("actual_end_date", { minDate: startDate })}
-      {picklistField("project_type")}
-      {picklistField("status")}
+    ),
+    start_date: dateField("start_date", { maxDate: getDate(values.target_end_date) ?? undefined }),
+    target_end_date: dateField("target_end_date", { minDate: startDate }),
+    actual_end_date: dateField("actual_end_date", { minDate: startDate }),
+    project_type: picklistField("project_type"),
+    status: picklistField("status"),
+    estimated_hours: (
       <FieldShell name="estimated_hours" error={errors.estimated_hours}>
         <InputGroup size="md">
           <Input
@@ -199,6 +217,8 @@ export const ProjectDetailFields = observer(function ProjectDetailFields(props: 
           />
         </InputGroup>
       </FieldShell>
+    ),
+    progress: (
       <FieldShell name="progress" error={errors.progress}>
         <PicklistSelect
           options={(options?.progress ?? []).map((option) => ({ id: String(option), label: `${option}%` }))}
@@ -209,10 +229,12 @@ export const ProjectDetailFields = observer(function ProjectDetailFields(props: 
           disabled={disabled}
         />
       </FieldShell>
-      {textField("customer_name")}
-      {textField("related_to")}
-      {textField("user_manual_url")}
-      {textField("project_url")}
+    ),
+    customer_name: textField("customer_name"),
+    related_to: textField("related_to"),
+    user_manual_url: textField("user_manual_url"),
+    project_url: textField("project_url"),
+    salesforce_org_id: (
       <FieldShell name="salesforce_org_id" error={errors.salesforce_org_id} wide>
         <TextAreaGroup resize="none">
           <TextArea
@@ -228,6 +250,28 @@ export const ProjectDetailFields = observer(function ProjectDetailFields(props: 
           />
         </TextAreaGroup>
       </FieldShell>
+    ),
+  };
+}
+
+/** The Workplace "Creating New Project" fields, in a two-column grid (the project's General settings). */
+export const ProjectDetailFields = observer(function ProjectDetailFields(props: TProjectDetailFieldsProps) {
+  const fields = useProjectDetailFieldNodes(props);
+  return (
+    <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+      {fields.project_lead}
+      {fields.start_date}
+      {fields.target_end_date}
+      {fields.actual_end_date}
+      {fields.project_type}
+      {fields.status}
+      {fields.estimated_hours}
+      {fields.progress}
+      {fields.customer_name}
+      {fields.related_to}
+      {fields.user_manual_url}
+      {fields.project_url}
+      {fields.salesforce_org_id}
     </div>
   );
 });

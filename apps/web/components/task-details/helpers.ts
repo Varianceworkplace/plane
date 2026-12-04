@@ -42,7 +42,7 @@ export const TASK_DETAIL_FIELDS: TTaskDetailField[] = [
     key: "git_url",
     label: "GIT URL",
     kind: "text",
-    required: true,
+    // optional: employees can create a project task without one (user's request, 4 Dec 2026)
     placeholder: "Repository or merge request link, or NA",
   },
   { key: "create_code_review", label: "Create code review task", kind: "yes-no", required: true },

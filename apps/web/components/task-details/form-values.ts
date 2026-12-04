@@ -111,7 +111,10 @@ export const validateTaskDetailsForm = (
   return { errors, missing };
 };
 
-/** Saves the section for a work item that was just created or edited. */
+/**
+ * Saves the section for a work item that was just created or edited. Answers whether the save made the task's code
+ * review task ("Create code review task" turned Yes), so the task list on screen can show it.
+ */
 export const saveTaskDetailsForm = async (
   workspaceSlug: string,
   projectId: string,
@@ -120,7 +123,7 @@ export const saveTaskDetailsForm = async (
   withExpectedTime: boolean,
   withMilestone: boolean
 ) => {
-  await taskDetailService.update(workspaceSlug, projectId, issueId, values.detail);
+  const saved = await taskDetailService.update(workspaceSlug, projectId, issueId, values.detail);
   // the server leaves the link alone when it doesn't change
   if (withMilestone && values.milestone_id !== undefined)
     await milestoneService.setWorkItemMilestone(workspaceSlug, projectId, issueId, values.milestone_id || null);
@@ -131,4 +134,5 @@ export const saveTaskDetailsForm = async (
       overdue_reason: values.overdue_reason.trim(),
     });
   }
+  return !!saved?.code_review_task_id;
 };

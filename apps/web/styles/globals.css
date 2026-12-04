@@ -3,6 +3,8 @@
 @import "./power-k.css";
 @import "./emoji.css";
 @plugin "@tailwindcss/typography";
+/* propel's "full" dialog size, used by the project task form; propel's own classes aren't all scanned */
+@source inline("w-[calc(100vw-10rem)] h-[calc(100dvh-10rem)]");
 
 /* stickies and editor colors
  * Text colors and the themed light/dark background ramps come from
@@ -242,4 +244,41 @@
 .variance-app-header input::placeholder,
 .variance-filters input::placeholder {
   font-weight: 600;
+}
+
+/* Variance: the project task form's fields (components/task-details/form-section.tsx): six equal columns on screens
+   from 640px (one column below), a field spanning 2 (a third), 3 (half), 4 (two thirds) or 6 (the row). Kept here,
+   not in Tailwind classes, so the columns are equal in every browser (user's request, 4 Dec 2026). */
+.variance-task-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 1.25rem;
+}
+/* the popup that holds it: up to 1240px wide (propel's sizes jump from 1000px to the whole screen) */
+[role="dialog"]:has(.variance-task-form) {
+  width: min(1240px, calc(100vw - 4rem));
+}
+@media (min-width: 640px) {
+  .variance-task-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .variance-task-grid > .vt-span-2 {
+    grid-column: span 2 / span 2;
+  }
+  .variance-task-grid > .vt-span-3 {
+    grid-column: span 3 / span 3;
+  }
+  .variance-task-grid > .vt-span-4 {
+    grid-column: span 4 / span 4;
+  }
+  .variance-task-grid > .vt-span-6 {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Variance: the create project popup (components/projects/create/root.tsx) is as wide as the project task form's, its
+   fields on the same 6-column grid (user's request, 4 Dec 2026). Only its create step: the feature step after it
+   keeps propel's 1000px. */
+[role="dialog"]:has(.variance-project-form) {
+  width: min(1240px, calc(100vw - 4rem));
 }

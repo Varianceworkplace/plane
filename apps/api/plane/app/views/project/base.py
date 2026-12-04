@@ -47,6 +47,7 @@ from plane.db.models import (
 )
 from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.host import base_host
+from plane.utils.project_identifier import next_project_identifier
 from plane.utils.project_details import LEAD_OR_TEAM_ERROR, LEAD_REQUIRED_ERROR, parse_project_detail_payload
 from plane.utils.task_details import NEW_PROJECT_FEATURES
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
@@ -335,6 +336,10 @@ class ProjectViewSet(BaseViewSet):
                 errors["project_lead"] = LEAD_OR_TEAM_ERROR
             if errors:
                 return Response({"project_details": errors}, status=status.HTTP_400_BAD_REQUEST)
+
+        # no Project ID given (the create form doesn't ask for one): the workspace's next PRO number
+        if not str(project_data.get("identifier") or "").strip():
+            project_data["identifier"] = next_project_identifier(workspace.id)
 
         serializer = ProjectSerializer(
             data={**NEW_PROJECT_FEATURES, **project_data}, context={"workspace_id": workspace.id}

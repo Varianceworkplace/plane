@@ -92,7 +92,13 @@ export const IssueTitleInput = observer(function IssueTitleInput(props: TIssueTi
           </Field>
         )}
       />
-      <span className="text-caption-sm-medium text-danger-primary">{errors?.name?.message}</span>
+      {/* data-task-detail-error: Save scrolls the first missing field into view */}
+      <span
+        data-task-detail-error={errors?.name?.message ? "" : undefined}
+        className="text-caption-sm-medium text-danger-primary"
+      >
+        {errors?.name?.message}
+      </span>
     </div>
   );
 });

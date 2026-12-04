@@ -91,11 +91,13 @@ class TestProjectAPIPost(TestProjectBase):
 
         # Verify default states were created
         states = State.objects.filter(project=project)
-        assert states.count() == 6
+        # the 19 Workplace task statuses, Open first (plane.db.models.state.DEFAULT_STATES; Triage isn't listed)
+        assert states.count() == 19
         # a timer's time log closes a task On Hold or Completed (no "Done")
-        expected_states = ["Backlog", "Todo", "In Progress", "On Hold", "Completed", "Cancelled"]
+        expected_states = ["Open", "In Progress", "On Hold", "Completed", "Canceled", "Fixed", "Reopen Closed"]
         state_names = list(states.values_list("name", flat=True))
-        assert set(state_names) == set(expected_states)
+        assert set(expected_states) <= set(state_names)
+        assert not {"Backlog", "Todo", "Cancelled"} & set(state_names)
 
     @pytest.mark.django_db
     def test_create_project_with_project_lead(self, session_client, workspace, create_user):
@@ -226,9 +228,10 @@ class TestProjectAPIPost(TestProjectBase):
         response = session_client.post(url, {"identifier": "MN"}, format="json")
         assert response.status_code == status.HTTP_400_BAD_REQUEST
 
-        # Test missing identifier
+        # No identifier: the project gets the workspace's next PRO number (plane.utils.project_identifier)
         response = session_client.post(url, {"name": "Missing Identifier"}, format="json")
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.json()["identifier"] == "PRO1"
 
     @pytest.mark.django_db
     def test_create_project_with_all_optional_fields(self, session_client, workspace, create_user):

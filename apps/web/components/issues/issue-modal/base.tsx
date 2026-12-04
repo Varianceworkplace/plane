@@ -82,7 +82,7 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
   const { fetchIssue, peekIssue, setPeekIssue } = useIssueDetail();
   const router = useAppRouter();
   const { allowedProjectIds, handleCreateUpdatePropertyValues, handleCreateSubWorkItem } = useIssueModal();
-  const { getProjectByIdentifier } = useProject();
+  const { getProjectByIdentifier, getProjectById } = useProject();
   const { data: currentUser } = useUser();
   // current store details
   const { createIssue, updateIssue } = useIssuesActions(storeType);
@@ -456,7 +456,8 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
   return (
     /* The modal it replaces passed no `handleClose`, so only its own form dismisses it. */
     <Dialog open={isOpen} disablePointerDismissal onOpenChange={() => {}}>
-      <DialogContent size="lg">
+      {/* a project task's form fills the screen (less a margin): steps down the left, fields three to a row */}
+      <DialogContent size={getProjectById(activeProjectId)?.is_task_details_enabled ? "full" : "lg"}>
         {withDraftIssueWrapper ? (
           <DraftIssueLayout {...commonIssueModalProps} changesMade={changesMade} onChange={handleFormChange} />
         ) : (
