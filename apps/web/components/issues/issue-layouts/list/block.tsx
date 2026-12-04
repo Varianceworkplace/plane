@@ -300,11 +300,15 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
                   >
                     <p className="cursor-pointer truncate text-body-xs-semibold text-primary">{issue.name}</p>
                   </Tooltip>
-                  {projectIdentifier && issue.sequence_id && (
-                    <p className="truncate text-caption-sm-regular text-tertiary">
-                      {projectIdentifier}-{issue.sequence_id}
-                    </p>
-                  )}
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    {projectIdentifier && issue.sequence_id && (
+                      <span className="flex-shrink-0 text-caption-sm-regular whitespace-nowrap text-tertiary">
+                        {projectIdentifier}-{issue.sequence_id}
+                      </span>
+                    )}
+                    {/* on hover: · Manual time · Edit, after the number */}
+                    {!issue?.tempId && <ProjectTaskRowHoverActions issue={issue} canEdit={canEditIssueProperties} />}
+                  </div>
                 </div>
                 <span className={cn(TASK_COLUMN.project, "text-body-xs-regular text-secondary")} title={projectName}>
                   {projectName}
@@ -352,12 +356,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
         <div className="flex flex-shrink-0 items-center gap-2">
           {!issue?.tempId && columnLayout ? (
             <>
-              {/* on hover, "Log time · Edit" appear just left of Time spent, over the end of the project name (plain
-                  text), so they never cover a control the row needs, such as Assigned to */}
-              <div className="relative flex-shrink-0">
-                <ProjectTaskRowHoverActions issue={issue} canEdit={canEditIssueProperties} />
-                <TaskTimeCell issue={issue} />
-              </div>
+              <TaskTimeCell issue={issue} />
               <IssueProperties
                 className=""
                 issue={issue}

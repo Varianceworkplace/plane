@@ -8,6 +8,7 @@ import { useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
+import { ClockOutline, EditOutline } from "@makeplane/propel/icons";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import type { TIssue } from "@plane/types";
 import { EIssuesStoreType } from "@plane/types";
@@ -21,11 +22,11 @@ import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
 
 const actionClassName =
-  "h-7 rounded-md border-[0.5px] border-strong bg-surface-1 px-2.5 text-caption-md-medium whitespace-nowrap text-secondary hover:border-accent-strong hover:text-accent-primary";
+  "inline-flex items-center gap-1 rounded-sm text-caption-sm-medium whitespace-nowrap text-accent-primary hover:underline focus-visible:underline focus-visible:outline-none";
 
 /**
- * Projects › Project Tasks: "Log time" and "Edit" in words on a row while the pointer is over it — the same Log work
- * dialog as on the task page and the same edit dialog as the row's menu.
+ * Projects › Project Tasks: "Manual time" and "Edit" next to a task's number while the pointer is over its row — the
+ * same Log work dialog as on the task page and the same edit dialog as the row's menu (user's request, 4 Dec 2026).
  */
 export const ProjectTaskRowHoverActions = observer(function ProjectTaskRowHoverActions(props: {
   issue: TIssue;
@@ -34,7 +35,7 @@ export const ProjectTaskRowHoverActions = observer(function ProjectTaskRowHoverA
   const { issue, canEdit } = props;
   const { workspaceSlug: routeSlug } = useParams();
   const workspaceSlug = typeof routeSlug === "string" ? routeSlug : "";
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLSpanElement>(null);
   const [logOpen, setLogOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const { getProjectById } = useProject();
@@ -58,7 +59,7 @@ export const ProjectTaskRowHoverActions = observer(function ProjectTaskRowHoverA
 
   return (
     // oxlint-disable-next-line jsx_a11y/click-events-have-key-events, jsx_a11y/no-static-element-interactions
-    <div
+    <span
       ref={containerRef}
       className="contents"
       onClick={(e) => {
@@ -68,22 +69,38 @@ export const ProjectTaskRowHoverActions = observer(function ProjectTaskRowHoverA
         if (containerRef.current?.contains(e.target as Node)) e.preventDefault();
       }}
     >
-      {/* just left of Time spent, over the end of the project name, on the row's own hover colour so nothing shows
-          through; the row's values don't move */}
-      <div className="absolute top-1/2 right-full z-[1] mr-2 hidden -translate-y-1/2 rounded-md bg-surface-1 [mask-image:linear-gradient(to_right,transparent,black_16px)] group-hover/list-block:block">
-        <div className="flex items-center gap-1.5 rounded-md bg-layer-transparent-hover py-1 pr-1 pl-6">
-          {canLogTime && (
-            <button type="button" className={actionClassName} onClick={() => setLogOpen(true)}>
-              Log time
+      {/* on the task number's line, in words, while the pointer is over the row (or it has keyboard focus): they take
+          the free space after the number, so nothing on the row is covered or moves */}
+      <span className="hidden items-center gap-1.5 group-focus-within/list-block:inline-flex group-hover/list-block:inline-flex">
+        {canLogTime && (
+          <>
+            <span aria-hidden className="text-placeholder">
+              ·
+            </span>
+            <button
+              type="button"
+              className={actionClassName}
+              title="Add time manually"
+              onClick={() => setLogOpen(true)}
+            >
+              <ClockOutline className="size-3" />
+              {/* below 1440px wide, the icon alone (its tooltip says what it does) so the task number stays whole */}
+              <span className="max-[1439px]:sr-only">Manual time</span>
             </button>
-          )}
-          {canEdit && (
-            <button type="button" className={actionClassName} onClick={() => setEditOpen(true)}>
-              Edit
+          </>
+        )}
+        {canEdit && (
+          <>
+            <span aria-hidden className="text-placeholder">
+              ·
+            </span>
+            <button type="button" className={actionClassName} title="Edit task" onClick={() => setEditOpen(true)}>
+              <EditOutline className="size-3" />
+              <span className="max-[1439px]:sr-only">Edit</span>
             </button>
-          )}
-        </div>
-      </div>
+          </>
+        )}
+      </span>
       {canLogTime && (
         <LogWorkModal
           open={logOpen}
@@ -106,6 +123,6 @@ export const ProjectTaskRowHoverActions = observer(function ProjectTaskRowHoverA
           storeType={EIssuesStoreType.GLOBAL}
         />
       )}
-    </div>
+    </span>
   );
 });

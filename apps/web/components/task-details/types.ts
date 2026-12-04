@@ -26,6 +26,9 @@ export type TTaskDetail = {
   description_url: string;
 };
 
+/** What saving the fields answers: the fields, plus the id of the code review task the save just made (if any). */
+export type TTaskDetailSaved = TTaskDetail & { code_review_task_id?: string };
+
 /** Picklist values, served by the API so both sides accept the same ones. */
 export type TTaskDetailOptions = {
   task_type: string[];

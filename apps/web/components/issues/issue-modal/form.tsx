@@ -475,7 +475,16 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
       <div className="flex min-h-0 flex-1 gap-2 bg-transparent">
         <form
           ref={formRef}
-          onSubmit={handleSubmit((data) => handleFormSubmit(data))}
+          onSubmit={handleSubmit(
+            (data) => handleFormSubmit(data),
+            // a missing name (checked first): bring it into view, as the other required fields are
+            () =>
+              window.requestAnimationFrame(() =>
+                document
+                  .querySelector("[data-task-detail-error]")
+                  ?.scrollIntoView({ behavior: "smooth", block: "center" })
+              )
+          )}
           className="flex min-h-0 w-full flex-1 flex-col"
         >
           <DialogMain>
@@ -495,15 +504,18 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                   />
                 </div>
               )}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-x-1">
-                  <IssueProjectSelect
-                    control={control}
-                    disabled={isProjectLocked}
-                    handleFormChange={handleFormChange}
-                  />
+              {/* a project task picks its project in the form ("Related to", step 1): no second picker up here */}
+              {!isTaskForm && (
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-x-1">
+                    <IssueProjectSelect
+                      control={control}
+                      disabled={isProjectLocked}
+                      handleFormChange={handleFormChange}
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
               {watch("parent_id") && selectedParentIssue && (
                 <IssueParentTag
                   control={control}

@@ -24,6 +24,7 @@ import {
 import { projectMilestonesKey, workItemMilestoneKey } from "@/components/milestones/helpers";
 import { TASK_DETAIL_FIELDS, taskDetailKey } from "@/components/task-details/helpers";
 import { issueTimeEstimateKey, rowTimeEstimateKey } from "@/components/worklogs/helpers";
+import { useRefreshTaskList } from "@/components/worklogs/use-refresh-task-list";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useUser } from "@/hooks/store/user/user-user";
@@ -49,6 +50,7 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
   } = useUser();
   const { getProjectById } = useProject();
   const { mutate } = useSWRConfig();
+  const refreshTaskList = useRefreshTaskList();
   // derived values
   const projectIdsWithCreatePermissions = Object.keys(projectsWithCreatePermissions ?? {}).filter((id) =>
     canCreateWorkItem(id)
@@ -77,7 +79,7 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
     setToast({
       type: "error",
       title: missing.length === 1 ? "1 required field is empty" : `${missing.length} required fields are empty`,
-      message: `Please fill in: ${missing.join(", ")}. They're marked in red under Project task details.`,
+      message: `Please fill in: ${missing.join(", ")}. They're marked in red in the form.`,
     });
     // bring the first one into view once the red outlines have rendered
     window.requestAnimationFrame(() =>
@@ -96,7 +98,7 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
     // drafts aren't work items yet; their details are filled in once they are
     if (!project || isDraft) return;
     try {
-      await saveTaskDetailsForm(
+      const madeCodeReviewTask = await saveTaskDetailsForm(
         workspaceSlug,
         projectId,
         issueId,
@@ -106,6 +108,8 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
       );
       setIssuePropertyValues({});
       setIssuePropertyValueErrors({});
+      // the server added the task's code review task: show it in the task list on screen
+      if (madeCodeReviewTask) refreshTaskList();
     } catch (err) {
       const data = (err ?? {}) as Record<string, string>;
       setToast({

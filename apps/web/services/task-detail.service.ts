@@ -7,7 +7,7 @@
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
 // types
-import type { TTaskDetail, TTaskDetailOptions } from "@/components/task-details/types";
+import type { TTaskDetail, TTaskDetailOptions, TTaskDetailSaved } from "@/components/task-details/types";
 // services
 import { APIService } from "@/services/api.service";
 
@@ -41,7 +41,7 @@ export class TaskDetailService extends APIService {
     projectId: string,
     issueId: string,
     data: Partial<TTaskDetail>
-  ): Promise<TTaskDetail> {
+  ): Promise<TTaskDetailSaved> {
     return this.patch(this.base(workspaceSlug, projectId, issueId), data)
       .then((response) => response?.data)
       .catch((error) => {

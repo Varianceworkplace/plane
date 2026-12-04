@@ -21,46 +21,34 @@ class StateGroup(models.TextChoices):
     TRIAGE = "triage", "Triage"
 
 
-# Default states
+# Default states: Workplace's task statuses, in its order, Open being where a new task starts (user's request,
+# 4 Dec 2026; projects made before then got them in migration 0159). Each is in the group that keeps the app's rules
+# right: In Progress (timer start), On Hold and Completed (Save time log), tabs and reports go by them.
+WORKPLACE_STATUSES = [
+    ("Open", StateGroup.UNSTARTED.value, "#60646C"),
+    ("Waiting for more Information", StateGroup.STARTED.value, "#8B5CF6"),
+    ("Waiting for Billing/Task Approval", StateGroup.STARTED.value, "#A855F7"),
+    ("On Hold", StateGroup.STARTED.value, "#F97316"),
+    ("Accepted", StateGroup.UNSTARTED.value, "#0EA5E9"),
+    ("Enhancement", StateGroup.UNSTARTED.value, "#06B6D4"),
+    ("In Progress", StateGroup.STARTED.value, "#F59E0B"),
+    ("Completed", StateGroup.COMPLETED.value, "#46A758"),
+    ("Completed on Sandbox", StateGroup.COMPLETED.value, "#22C55E"),
+    ("Canceled", StateGroup.CANCELLED.value, "#9AA4BC"),
+    ("Deferred", StateGroup.BACKLOG.value, "#94A3B8"),
+    ("Fixed", StateGroup.COMPLETED.value, "#16A34A"),
+    ("Resolved", StateGroup.COMPLETED.value, "#15803D"),
+    ("Reopen", StateGroup.STARTED.value, "#EF4444"),
+    ("Suggestion", StateGroup.UNSTARTED.value, "#3B82F6"),
+    ("Reject", StateGroup.CANCELLED.value, "#B91C1C"),
+    ("Duplicate", StateGroup.CANCELLED.value, "#64748B"),
+    ("TBD", StateGroup.UNSTARTED.value, "#A3A3A3"),
+    ("Reopen Closed", StateGroup.STARTED.value, "#DC2626"),
+]
 DEFAULT_STATES = [
-    {
-        "name": "Backlog",
-        "color": "#60646C",
-        "sequence": 15000,
-        "group": StateGroup.BACKLOG.value,
-        "default": True,
-    },
-    {
-        "name": "Todo",
-        "color": "#60646C",
-        "sequence": 25000,
-        "group": StateGroup.UNSTARTED.value,
-    },
-    {
-        "name": "In Progress",
-        "color": "#F59E0B",
-        "sequence": 35000,
-        "group": StateGroup.STARTED.value,
-    },
-    # how a timer's time log closes a task (Save time log: On Hold or Completed), as in Workplace
-    {
-        "name": "On Hold",
-        "color": "#F97316",
-        "sequence": 40000,
-        "group": StateGroup.STARTED.value,
-    },
-    {
-        "name": "Completed",
-        "color": "#46A758",
-        "sequence": 45000,
-        "group": StateGroup.COMPLETED.value,
-    },
-    {
-        "name": "Cancelled",
-        "color": "#9AA4BC",
-        "sequence": 55000,
-        "group": StateGroup.CANCELLED.value,
-    },
+    {"name": name, "color": color, "sequence": (index + 1) * 1000, "group": group, "default": index == 0}
+    for index, (name, group, color) in enumerate(WORKPLACE_STATUSES)
+] + [
     {
         "name": "Triage",
         "color": "#4E5355",

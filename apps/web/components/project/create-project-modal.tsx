@@ -69,9 +69,8 @@ export function CreateProjectModal(props: Props) {
     >
       <DialogContent size="xl">
         {currentStep === EProjectCreationSteps.CREATE_PROJECT && (
-          // CreateProjectForm has no DialogBody scroller of its own yet, so this wrapper keeps the
-          // whole form (including the submit footer) reachable on short viewports.
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          // CreateProjectForm scrolls its steps itself, between its title bar and its buttons (which stay in view)
+          <div className="flex min-h-0 flex-1 flex-col">
             <CreateProjectForm
               setToFavorite={setToFavorite}
               workspaceSlug={workspaceSlug}

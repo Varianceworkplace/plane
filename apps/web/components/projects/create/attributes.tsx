@@ -24,8 +24,10 @@ function ProjectAttributes(props: Props) {
   const { t } = useTranslation();
   const { control } = useFormContext<IProject>();
   const { getIndex } = getTabIndex(ETabIndices.PROJECT_CREATE, isMobile);
+  // a third of a row of the create popup's 6-column grid, like the fields beside it
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="vt-span-2 flex min-w-0 flex-col gap-1.5">
+      <span className="text-body-xs-medium text-secondary">Network</span>
       <Controller
         name="network"
         control={control}
@@ -33,33 +35,36 @@ function ProjectAttributes(props: Props) {
           const currentNetwork = NETWORK_CHOICES.find((n) => n.key === value);
 
           return (
-            <Select<TNetworkChoice>
-              getValues={() => NETWORK_CHOICES}
-              value={currentNetwork ?? null}
-              onChange={(key) => onChange(Number(key))}
-              getOptionValue={(network) => String(network.key)}
-              getOptionLabel={(network) => t(network.i18n_label)}
-              getOptionIcon={(network) => (
-                <ProjectNetworkIcon iconKey={network.iconKey} className="mt-0.5 size-4 shrink-0" />
-              )}
-              getOptionDescription={(network) => t(network.description)}
-              placeholder={t("select_network")}
-              showSearch={false}
-              pinSelected={false}
-              estimateItemSize={64}
-            >
-              <Select.Trigger<TNetworkChoice>
-                variant="pill-md"
-                tabIndex={getIndex("network")}
-                prependIcon={(networks) =>
-                  networks[0] ? <ProjectNetworkIcon iconKey={networks[0].iconKey} /> : undefined
-                }
-              >
-                {(networks) => (
-                  <span className="truncate">{networks[0] ? t(networks[0].i18n_label) : t("select_network")}</span>
+            <div className="rounded-md border-[0.5px] border-subtle">
+              <Select<TNetworkChoice>
+                getValues={() => NETWORK_CHOICES}
+                value={currentNetwork ?? null}
+                onChange={(key) => onChange(Number(key))}
+                getOptionValue={(network) => String(network.key)}
+                getOptionLabel={(network) => t(network.i18n_label)}
+                getOptionIcon={(network) => (
+                  <ProjectNetworkIcon iconKey={network.iconKey} className="mt-0.5 size-4 shrink-0" />
                 )}
-              </Select.Trigger>
-            </Select>
+                getOptionDescription={(network) => t(network.description)}
+                placeholder={t("select_network")}
+                showSearch={false}
+                pinSelected={false}
+                estimateItemSize={64}
+              >
+                <Select.Trigger<TNetworkChoice>
+                  variant="select-md"
+                  className="w-full"
+                  tabIndex={getIndex("network")}
+                  prependIcon={(networks) =>
+                    networks[0] ? <ProjectNetworkIcon iconKey={networks[0].iconKey} /> : undefined
+                  }
+                >
+                  {(networks) => (
+                    <span className="truncate">{networks[0] ? t(networks[0].i18n_label) : t("select_network")}</span>
+                  )}
+                </Select.Trigger>
+              </Select>
+            </div>
           );
         }}
       />

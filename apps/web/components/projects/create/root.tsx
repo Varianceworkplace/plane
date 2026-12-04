@@ -4,20 +4,24 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import type { FieldErrors } from "react-hook-form";
 import { FormProvider, useForm } from "react-hook-form";
 // plane imports
 import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
-import { PropertiesOutline } from "@makeplane/propel/icons";
+import { Icon } from "@makeplane/propel/components/icon";
+import { IconButton } from "@makeplane/propel/components/icon-button";
+import { CloseOutline } from "@makeplane/propel/icons";
+import { ETabIndices } from "@plane/constants";
 import { EFileAssetType } from "@plane/types";
+import { getTabIndex } from "@plane/utils";
 // components
-import ProjectCommonAttributes from "@/components/project/create/common-attributes";
+import { ProjectDescriptionField, ProjectNameField } from "@/components/project/create/common-attributes";
 import ProjectCreateHeader from "@/components/project/create/header";
 import ProjectCreateButtons from "@/components/project/create/project-create-buttons";
-import { ProjectDetailFields } from "@/components/project-details/fields";
+import { useProjectDetailFieldNodes } from "@/components/project-details/fields";
 import {
   EMPTY_PROJECT_DETAIL_FORM,
   showProjectDetailErrors,
@@ -36,7 +40,20 @@ import { usePlatformOS } from "@/hooks/use-platform-os";
 // plane web types
 import type { TProject } from "@plane/types";
 import { ProjectAttributes } from "./attributes";
+import { FormSection, FormStepRail, Span, projectFormStepId } from "./form-layout";
 import { getProjectFormValues } from "./utils";
+
+// Grouped like the project task form: the project, its owner and schedule, its type and status, its customer and links;
+// the optional extras folded away until needed. Steps down the left, fields on a 6-column grid (user's request,
+// 4 Dec 2026). Every field of the Workplace "Creating New Project" form is still here.
+const STEPS = [
+  { title: "Project basics", hint: "Its name, kind, status and who can see it" },
+  { title: "Ownership & schedule", hint: "Who runs it, when, and the effort" },
+  { title: "Customer & links", hint: "Who it's for, where its documents are" },
+  { title: "More details", hint: "Optional: description and Salesforce org" },
+] as const;
+/** the fields in the folded "More details" step: an error on one opens it */
+const MORE_DETAIL_KEYS: TProjectDetailFormKey[] = ["salesforce_org_id"];
 
 export type TCreateProjectFormProps = {
   setToFavorite?: boolean;
@@ -54,10 +71,13 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
   const { t } = useTranslation();
   const { addProjectToFavorites, createProject, updateProject } = useProject();
   // states
-  const [shouldAutoSyncIdentifier, setShouldAutoSyncIdentifier] = useState(true);
   // the Workplace project fields; "Assigned To" is the form's project_lead
   const [details, setDetails] = useState<TProjectDetailFormValues>(EMPTY_PROJECT_DETAIL_FORM);
   const [detailErrors, setDetailErrors] = useState<TProjectDetailFormErrors>({});
+  // More details (optional fields only) starts folded
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [activeStep, setActiveStep] = useState(1);
+  const scrollRef = useRef<HTMLDivElement>(null);
   // form info
   const methods = useForm<TProject>({
     defaultValues: { ...getProjectFormValues(), ...data },
@@ -66,6 +86,39 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
   const { handleSubmit, reset, setValue, watch } = methods;
   const projectLead = watch("project_lead");
   const { isMobile } = usePlatformOS();
+  const { getIndex } = getTabIndex(ETabIndices.PROJECT_CREATE, isMobile);
+
+  // the step being read: the last one whose top has passed the top of the scrolling form
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    const onScroll = () => {
+      const top = scroller.getBoundingClientRect().top + 24;
+      let current = 1;
+      for (let step = 1; step <= STEPS.length; step++) {
+        const section = document.getElementById(projectFormStepId(step));
+        if (section && section.getBoundingClientRect().top <= top) current = step;
+      }
+      // at the very bottom, the last step is the one in view
+      if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4) current = STEPS.length;
+      setActiveStep(current);
+    };
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    return () => scroller.removeEventListener("scroll", onScroll);
+  }, []);
+  const pickStep = (step: number) => {
+    if (step === STEPS.length) setMoreOpen(true);
+    setActiveStep(step);
+    window.requestAnimationFrame(() =>
+      document.getElementById(projectFormStepId(step))?.scrollIntoView({ behavior: "smooth", block: "start" })
+    );
+  };
+
+  /** Shows the project fields' messages, opening More details when one of them is there. */
+  const flagDetailErrors = (errors: TProjectDetailFormErrors) => {
+    setDetailErrors(errors);
+    if (MORE_DETAIL_KEYS.some((key) => key in errors)) setMoreOpen(true);
+  };
   const handleAddToFavorites = (projectId: string) => {
     if (!workspaceSlug) return;
 
@@ -80,13 +133,19 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
 
   const checkDetails = (lead: unknown) => {
     const errors = validateProjectDetailForm(details, typeof lead === "string" ? lead : null);
-    setDetailErrors(errors);
+    flagDetailErrors(errors);
     return errors;
   };
 
   // the name / identifier fields show their own errors; still flag the project fields in the same pass
   const onInvalid = (_errors: FieldErrors<TProject>) => {
     showProjectDetailErrors(checkDetails(methods.getValues("project_lead")));
+    // a missing name or Project ID (at the top) comes first: bring the first message into view, as for the others
+    window.requestAnimationFrame(() =>
+      scrollRef.current
+        ?.querySelector("[data-project-detail-error]")
+        ?.scrollIntoView({ behavior: "smooth", block: "center" })
+    );
   };
 
   const onSubmit = async (formData: Partial<TProject>) => {
@@ -161,7 +220,7 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
                 Array.isArray(value) ? value.join(" ") : String(value),
               ])
             ) as TProjectDetailFormErrors;
-            setDetailErrors(serverErrors);
+            flagDetailErrors(serverErrors);
             showProjectDetailErrors(serverErrors);
             return;
           }
@@ -224,47 +283,97 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
 
   const handleClose = () => {
     onClose();
-    setShouldAutoSyncIdentifier(true);
     setTimeout(() => {
       reset();
       setDetails(EMPTY_PROJECT_DETAIL_FORM);
       setDetailErrors({});
+      setMoreOpen(false);
+      setActiveStep(1);
     }, 300);
   };
 
+  const detailFields = useProjectDetailFieldNodes({
+    workspaceSlug: workspaceSlug.toString(),
+    values: details,
+    onChange: (patch) => setDetails((previous) => ({ ...previous, ...patch })),
+    errors: detailErrors,
+    onClearError: clearDetailError,
+    lead: typeof projectLead === "string" ? projectLead : null,
+    onLeadChange: (lead) => setValue("project_lead", lead),
+  });
+
   return (
     <FormProvider {...methods}>
-      <ProjectCreateHeader handleClose={handleClose} isMobile={isMobile} />
-
-      <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="px-3">
-        <div className="mt-9 space-y-6 pb-5">
-          <ProjectCommonAttributes
-            setValue={setValue}
-            isMobile={isMobile}
-            shouldAutoSyncIdentifier={shouldAutoSyncIdentifier}
-            setShouldAutoSyncIdentifier={setShouldAutoSyncIdentifier}
+      {/* a title bar and the buttons stay put; the steps scroll between them */}
+      <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="flex min-h-0 flex-1 flex-col">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-subtle px-5 py-4">
+          <div className="flex min-w-0 flex-col">
+            <h3 className="text-body-md-semibold text-primary">{t("create_project")}</h3>
+            <p className="text-caption-md-regular text-tertiary">
+              Set up a Variance project: its details, owner, schedule and customer.
+            </p>
+          </div>
+          <IconButton
+            size="sm"
+            variant="tertiary"
+            icon={<Icon icon={CloseOutline} />}
+            aria-label={t("close")}
+            onClick={handleClose}
+            tabIndex={getIndex("close")}
           />
-          <ProjectAttributes isMobile={isMobile} />
-          <section className="flex flex-col gap-3 border-t border-subtle pt-4">
-            <div className="flex items-center gap-1.5">
-              <PropertiesOutline className="size-4 text-tertiary" />
-              <h4 className="text-body-sm-medium text-primary">Project details</h4>
-              <span className="text-caption-md-regular text-placeholder">
-                · fields marked <span className="text-danger-primary">*</span> are required
-              </span>
-            </div>
-            <ProjectDetailFields
-              workspaceSlug={workspaceSlug.toString()}
-              values={details}
-              onChange={(patch) => setDetails((previous) => ({ ...previous, ...patch }))}
-              errors={detailErrors}
-              onClearError={clearDetailError}
-              lead={typeof projectLead === "string" ? projectLead : null}
-              onLeadChange={(lead) => setValue("project_lead", lead)}
-            />
-          </section>
         </div>
-        <ProjectCreateButtons handleClose={handleClose} />
+        <div
+          ref={scrollRef}
+          className="vertical-scrollbar scrollbar-sm min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5"
+        >
+          <div className="variance-project-form flex w-full gap-6">
+            <FormStepRail steps={STEPS} active={activeStep} onPick={pickStep} />
+            <div className="flex min-w-0 flex-1 flex-col gap-4">
+              <FormSection step={1} steps={STEPS}>
+                {/* the cover, shorter than before; the logo hangs over its lower edge, hence the room below */}
+                <div className="vt-span-6 pb-6">
+                  <ProjectCreateHeader
+                    handleClose={handleClose}
+                    isMobile={isMobile}
+                    isClosable={false}
+                    className="h-28"
+                  />
+                </div>
+                <ProjectNameField isMobile={isMobile} />
+                <ProjectAttributes isMobile={isMobile} />
+                <Span span={3}>{detailFields.project_type}</Span>
+                <Span span={3}>{detailFields.status}</Span>
+              </FormSection>
+              <FormSection step={2} steps={STEPS}>
+                <Span span={2}>{detailFields.project_lead}</Span>
+                <Span span={2}>{detailFields.start_date}</Span>
+                <Span span={2}>{detailFields.target_end_date}</Span>
+                <Span span={2}>{detailFields.actual_end_date}</Span>
+                <Span span={2}>{detailFields.estimated_hours}</Span>
+                <Span span={2}>{detailFields.progress}</Span>
+              </FormSection>
+              <FormSection step={3} steps={STEPS}>
+                <Span span={3}>{detailFields.customer_name}</Span>
+                <Span span={3}>{detailFields.related_to}</Span>
+                <Span span={3}>{detailFields.user_manual_url}</Span>
+                <Span span={3}>{detailFields.project_url}</Span>
+              </FormSection>
+              <FormSection
+                step={4}
+                steps={STEPS}
+                collapsible
+                open={moreOpen}
+                onToggle={() => setMoreOpen((value) => !value)}
+              >
+                <ProjectDescriptionField isMobile={isMobile} />
+                <Span span={6}>{detailFields.salesforce_org_id}</Span>
+              </FormSection>
+            </div>
+          </div>
+        </div>
+        <div className="shrink-0 px-5">
+          <ProjectCreateButtons handleClose={handleClose} />
+        </div>
       </form>
     </FormProvider>
   );

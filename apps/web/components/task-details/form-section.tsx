@@ -5,7 +5,7 @@
  */
 
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { Controller, useFormContext } from "react-hook-form";
 // plane imports
@@ -13,7 +13,7 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { TextArea, TextAreaGroup } from "@makeplane/propel/components/text-area";
-import { CalendarOutline, CloseOutline, ParentOutline, PropertiesOutline } from "@makeplane/propel/icons";
+import { CalendarOutline, ChevronDownOutline, CloseOutline, ParentOutline } from "@makeplane/propel/icons";
 import { PriorityIcon } from "@plane/blocks/icons";
 import { DateSelect } from "@plane/blocks/property-select";
 import { Select } from "@plane/blocks/select";
@@ -83,27 +83,113 @@ function Label({ text, required }: { text: string; required?: boolean }) {
   );
 }
 
-/** One field: its label, control and message. */
+/** One field: its label, control and message. A third of a row (a full row when `wide`) of the 6-column grid. */
 function Cell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
-  return <div className={cn("flex flex-col gap-1.5", wide && "sm:col-span-2")}>{children}</div>;
+  return <div className={cn("flex min-w-0 flex-col gap-1.5", wide ? "vt-span-6" : "vt-span-2")}>{children}</div>;
 }
 
-/** Keeps the next field in the right-hand column, where the Workplace form has it. */
-function EmptyCell() {
-  return <div aria-hidden className="hidden sm:block" />;
+/** Puts a field over `span` of the grid's 6 columns: 3 for half a row, 4 for two thirds, 6 for the whole row. */
+function Span({ span, children }: { span: 3 | 4 | 6; children: ReactNode }) {
+  const className = { 3: "vt-span-3", 4: "vt-span-4", 6: "vt-span-6" }[span];
+  return <div className={cn("flex min-w-0 flex-col", className)}>{children}</div>;
 }
 
-/** A block of the Workplace form ("Project Task Details", "Custom Information", ...): two columns, row by row. */
-function Group({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
+const STEPS = [
+  { title: "Task basics", hint: "What it is, which project, who does it" },
+  { title: "Schedule & effort", hint: "When it runs and how long it takes" },
+  { title: "Links & code review", hint: "Where the code is, review or not" },
+  { title: "Description", hint: "Explain the work" },
+  { title: "More details", hint: "Optional extras" },
+] as const;
+const stepId = (step: number) => `task-form-step-${step}`;
+
+/**
+ * One step of the form: a number, a title and a one-line hint, then its fields on a 6-column grid. A `collapsible`
+ * step (optional fields only) folds away; `open` / `onToggle` say whether it's open.
+ */
+function Section(props: {
+  step: number;
+  children: ReactNode;
+  collapsible?: boolean;
+  open?: boolean;
+  onToggle?: () => void;
+}) {
+  const { step, children, collapsible = false, open = true, onToggle } = props;
+  const { title, hint } = STEPS[step - 1];
+  const isOpen = !collapsible || open;
+  const heading = (
+    <>
+      <span className="grid size-6 flex-shrink-0 place-items-center rounded-full bg-accent-primary text-caption-md-semibold text-on-color">
+        {step}
+      </span>
+      <span className="flex min-w-0 flex-col text-left">
+        <span className="text-body-sm-semibold text-primary">{title}</span>
+        <span className="text-caption-md-regular text-tertiary">{hint}</span>
+      </span>
+    </>
+  );
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-1.5">
-        <PropertiesOutline className="size-4 text-tertiary" />
-        <h4 className="text-body-sm-medium text-primary">{title}</h4>
-        {note}
-      </div>
-      <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">{children}</div>
-    </div>
+    <section id={stepId(step)} className="scroll-mt-2 rounded-xl border-[0.5px] border-subtle bg-layer-1 p-5">
+      {collapsible ? (
+        <button type="button" aria-expanded={isOpen} onClick={onToggle} className="flex w-full items-center gap-3">
+          {heading}
+          <span className="ml-auto flex items-center gap-1 text-caption-md-medium text-tertiary">
+            {isOpen ? "Hide" : "Show"}
+            <ChevronDownOutline className={cn("size-4 transition-transform", !isOpen && "-rotate-90")} />
+          </span>
+        </button>
+      ) : (
+        <div className="flex items-center gap-3">{heading}</div>
+      )}
+      {/* the grid is defined in globals.css (.variance-task-grid): equal columns in every browser */}
+      {isOpen && <div className="variance-task-grid mt-4">{children}</div>}
+    </section>
+  );
+}
+
+/** The steps down the left: where you are, and a click jumps to a step (opening More details when it's folded). */
+function StepRail(props: { active: number; onPick: (step: number) => void }) {
+  const { active, onPick } = props;
+  return (
+    <nav aria-label="Form steps" className="sticky top-0 hidden w-52 flex-shrink-0 self-start lg:block">
+      <ol className="flex flex-col gap-1">
+        {STEPS.map(({ title, hint }, index) => {
+          const step = index + 1;
+          const current = step === active;
+          return (
+            <li key={title}>
+              <button
+                type="button"
+                onClick={() => onPick(step)}
+                aria-current={current ? "step" : undefined}
+                className={cn(
+                  "flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors",
+                  current ? "bg-accent-subtle" : "hover:bg-layer-transparent-hover"
+                )}
+              >
+                <span
+                  className={cn(
+                    "mt-0.5 grid size-5 flex-shrink-0 place-items-center rounded-full text-caption-sm-semibold",
+                    current ? "bg-accent-primary text-on-color" : "bg-layer-3 text-secondary"
+                  )}
+                >
+                  {step}
+                </span>
+                <span className="flex min-w-0 flex-col">
+                  <span className={cn("text-body-xs-semibold", current ? "text-primary" : "text-secondary")}>
+                    {title}
+                  </span>
+                  <span className="text-caption-sm-regular text-tertiary">{hint}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-4 px-2.5 text-caption-sm-regular text-tertiary">
+        Fields marked <span className="text-danger-primary">*</span> are required.
+      </p>
+    </nav>
   );
 }
 
@@ -141,6 +227,35 @@ export const TaskDetailsFormSection = observer(function TaskDetailsFormSection(p
     issue: { getIssueById },
   } = useIssueDetail();
   const [parentModalOpen, setParentModalOpen] = useState(false);
+  // More details starts folded for a new task, open when editing (its values show)
+  const [moreOpen, setMoreOpen] = useState(!!issueId);
+  const [activeStep, setActiveStep] = useState(1);
+  const layoutRef = useRef<HTMLDivElement>(null);
+  // the step being read: the last one whose top has passed the top of the scrolling form
+  useEffect(() => {
+    const scroller = layoutRef.current?.closest(".vertical-scrollbar");
+    if (!scroller) return;
+    const onScroll = () => {
+      const top = scroller.getBoundingClientRect().top + 24;
+      let current = 1;
+      for (let step = 1; step <= STEPS.length; step++) {
+        const section = document.getElementById(stepId(step));
+        if (section && section.getBoundingClientRect().top <= top) current = step;
+      }
+      // at the very bottom, the last step is the one in view
+      if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4) current = STEPS.length;
+      setActiveStep(current);
+    };
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    return () => scroller.removeEventListener("scroll", onScroll);
+  }, []);
+  const pickStep = (step: number) => {
+    if (step === STEPS.length) setMoreOpen(true);
+    setActiveStep(step);
+    window.requestAnimationFrame(() =>
+      document.getElementById(stepId(step))?.scrollIntoView({ behavior: "smooth", block: "start" })
+    );
+  };
   const values = readTaskDetailsForm(issuePropertyValues);
   const errors = issuePropertyValueErrors as TTaskDetailsFormErrors;
   const options = useTaskDetailOptions(workspaceSlug, enabled);
@@ -554,62 +669,60 @@ export const TaskDetailsFormSection = observer(function TaskDetailsFormSection(p
     </Cell>
   );
 
-  // Row by row as on Workplace: left field, then right field
+  // Grouped by what an employee fills in, in order: the task, its schedule, its links and code review, its description;
+  // the optional extras folded away until needed. Steps down the left, fields on a 6-column grid: short fields three to
+  // a row, links and notes wider (user's request, 4 Dec 2026). Every field of the Workplace form is still here.
   return (
-    <section className="flex flex-col gap-5">
-      <Group
-        title="Project task details"
-        note={
-          <span className="text-caption-md-regular text-placeholder">
-            · fields marked <span className="text-danger-primary">*</span> are required
-          </span>
-        }
-      >
-        <Cell>
-          <Label text="Project task name" required />
-          {titleField}
-        </Cell>
-        {detailField("project_phase")}
-        {priorityField}
-        {detailField("technology")}
-        {detailField("task_type")}
-        {assigneeField}
-        {statusField}
-        {detailField("not_in_project_plan")}
-        {relatedToField}
-        {withMilestone ? milestoneField : <EmptyCell />}
-        {detailField("requested_by_id")}
-        {detailField("git_url")}
-        {completionDateField}
-        {detailField("create_code_review")}
-        {parentField}
-        {detailField("build_version")}
-        {detailField("user_manual_url")}
-        {detailField("bug_type")}
-        {detailField("severity")}
-        {detailField("environment")}
-      </Group>
-      <Group title="Custom information">
-        {dateFields}
-        {withExpectedTime && (
-          <>
-            {expectedTimeField}
-            {overdueCommentsField}
-          </>
-        )}
-        {detailField("progress")}
-      </Group>
-      <Group title="Code review">
-        {detailField("code_review_comments")}
-        {detailField("code_review_url")}
-      </Group>
-      <Group title="Description details">
-        <Cell wide>
-          <Label text="Description" />
-          {descriptionField}
-        </Cell>
-        {detailField("description_url")}
-      </Group>
-    </section>
+    <div ref={layoutRef} className="variance-task-form flex w-full gap-6">
+      <StepRail active={activeStep} onPick={pickStep} />
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <Section step={1}>
+          <Cell wide>
+            <Label text="Project task name" required />
+            {titleField}
+          </Cell>
+          {relatedToField}
+          {assigneeField}
+          {statusField}
+          {detailField("task_type")}
+          {priorityField}
+          {withMilestone && milestoneField}
+        </Section>
+        <Section step={2}>
+          {/* dates and progress on one row; the expected time (hours and minutes) and, when editing, the completion
+              date half a row each; the comments across */}
+          {dateFields}
+          {detailField("progress")}
+          {withExpectedTime && <Span span={3}>{expectedTimeField}</Span>}
+          {issueId && <Span span={3}>{completionDateField}</Span>}
+          {withExpectedTime && <Span span={6}>{overdueCommentsField}</Span>}
+        </Section>
+        <Section step={3}>
+          <Span span={4}>{detailField("git_url")}</Span>
+          {detailField("create_code_review")}
+          <Span span={6}>{detailField("code_review_url")}</Span>
+          <Span span={6}>{detailField("code_review_comments")}</Span>
+        </Section>
+        <Section step={4}>
+          <Cell wide>
+            <Label text="Description" />
+            {descriptionField}
+          </Cell>
+          <Span span={3}>{detailField("description_url")}</Span>
+          <Span span={3}>{detailField("user_manual_url")}</Span>
+        </Section>
+        <Section step={5} collapsible open={moreOpen} onToggle={() => setMoreOpen((value) => !value)}>
+          {detailField("project_phase")}
+          {detailField("technology")}
+          {detailField("requested_by_id")}
+          <Span span={3}>{parentField}</Span>
+          <Span span={3}>{detailField("build_version")}</Span>
+          {detailField("bug_type")}
+          {detailField("severity")}
+          {detailField("environment")}
+          <Span span={6}>{detailField("not_in_project_plan")}</Span>
+        </Section>
+      </div>
+    </div>
   );
 });

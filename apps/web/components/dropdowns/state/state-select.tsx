@@ -93,11 +93,13 @@ export const StateSelect = observer(function StateSelect(props: StateSelectWebPr
         stateIds = getProjectStateIds(projectId);
       }
       const query = search?.trim().toLowerCase();
-      const results = (stateIds ?? [])
+      const states = (stateIds ?? [])
         .map((stateId) => getStateById(stateId))
         .filter((state): state is IState => !!state)
-        .filter((state) => !query || state.name.toLowerCase().includes(query))
-        .map(toOption);
+        .filter((state) => !query || state.name.toLowerCase().includes(query));
+      // in the project's own order (project tasks: Workplace's status order, user's request 4 Dec 2026), not grouped
+      // oxlint-disable-next-line unicorn/no-array-sort -- sorts a fresh array; toSorted isn't in this app's TS target
+      const results = [...states].sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0)).map(toOption);
       return { results, next_page_results: false };
     },
     [workspaceSlug, projectId, getProjectStateIds, fetchProjectStates, getStateById]

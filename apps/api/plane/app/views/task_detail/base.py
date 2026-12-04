@@ -9,10 +9,15 @@ Project task details: the vTiger-style "Project Task" fields of a work item.
     project also keep a single assignee (enforced by the work item serializers).
   * Project admins and members fill the fields in; guests can read them.
   * Picklists only accept the values listed in db/models/task_detail.py.
+  * Turning "Create code review task" to Yes makes the task's code review task (plane.utils.code_review_task); the
+    response then carries its id as `code_review_task_id`.
 """
 
 # Python imports
 import uuid
+
+# Django imports
+from django.db import transaction
 
 # Third party imports
 from rest_framework import status
@@ -22,6 +27,8 @@ from rest_framework.response import Response
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.db.models import PROGRESS_VALUES, TASK_DETAIL_CHOICES, Issue, IssueTaskDetail, Project, WorkspaceMember
+from plane.utils.code_review_task import create_code_review_task
+from plane.utils.host import base_host
 
 TEXT_FIELDS = {
     "git_url": 2000,
@@ -141,14 +148,25 @@ class IssueTaskDetailEndpoint(BaseAPIView):
         if errors:
             return Response(errors, status=status.HTTP_400_BAD_REQUEST)
 
-        detail = IssueTaskDetail.objects.filter(issue=issue).first()
-        if detail:
-            for field, value in cleaned.items():
-                setattr(detail, field, value)
-            detail.save()
-        else:
-            detail = IssueTaskDetail.objects.create(project=project, issue=issue, **cleaned)
-        return Response(serialize_task_detail(detail), status=status.HTTP_200_OK)
+        review = None
+        with transaction.atomic():
+            detail = IssueTaskDetail.objects.select_for_update().filter(issue=issue).first()
+            asked_before = bool(detail and detail.create_code_review)
+            if detail:
+                for field, value in cleaned.items():
+                    setattr(detail, field, value)
+                detail.save()
+            else:
+                detail = IssueTaskDetail.objects.create(project=project, issue=issue, **cleaned)
+            # "Create code review task" turned Yes: its review task, once (plane.utils.code_review_task)
+            if detail.create_code_review and not asked_before:
+                review = create_code_review_task(
+                    issue, detail, request.user, origin=base_host(request=request, is_app=True)
+                )
+        data = serialize_task_detail(detail)
+        if review:
+            data["code_review_task_id"] = str(review.id)
+        return Response(data, status=status.HTTP_200_OK)
 
 
 __all__ = ["TaskDetailOptionsEndpoint", "IssueTaskDetailEndpoint"]
