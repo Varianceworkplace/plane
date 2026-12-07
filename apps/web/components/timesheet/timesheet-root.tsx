@@ -35,6 +35,7 @@ import { getFileURL, renderFormattedDate, renderFormattedTime } from "@plane/uti
 // components
 import { fromReportDate, toReportDate } from "@/components/worklog-reports/helpers";
 import { formatWorklogDuration } from "@/components/worklogs/helpers";
+import { hoursTypeLabel } from "@/components/worklogs/types";
 import type { TWorklogUser } from "@/components/worklogs/types";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
@@ -201,7 +202,7 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: {
   const hasFilters = !!((!fixedProjectId && query.project) || query.from_date || query.to_date || query.search);
   const page = data?.page ?? 1;
   const pages = data ? Math.max(1, Math.ceil(data.total_count / PER_PAGE)) : 1;
-  const columns = 8;
+  const columns = 9;
   const pageIds = data?.results.map((entry) => entry.id) ?? [];
   const allPicked = pageIds.length > 0 && pageIds.every((id) => selected.includes(id));
   const toggle = (id: string) =>
@@ -366,7 +367,7 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: {
       ) : (
         <div className="overflow-x-auto rounded-lg border-[0.5px] border-subtle">
           {/* Workplace's list columns; a row opens the entry with every detail of it */}
-          <table className="w-full min-w-[960px] table-fixed text-left">
+          <table className="w-full min-w-[1040px] table-fixed text-left">
             <colgroup>
               <col className="w-10" />
               {/* "TIME-BILLING-336717" on one line */}
@@ -375,7 +376,9 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: {
               <col className="w-[22%]" />
               <col className="w-[11%]" />
               <col className="w-[11%]" />
-              <col className="w-[10%]" />
+              <col className="w-[9%]" />
+              <col className="w-[9%]" />
+              {/* Hours type */}
               <col className="w-[10%]" />
               <col />
             </colgroup>
@@ -396,6 +399,7 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: {
                 <th className="px-3 py-2.5 font-medium">Date end</th>
                 <th className="px-3 py-2.5 font-medium">Time start</th>
                 <th className="px-3 py-2.5 font-medium">Time end</th>
+                <th className="px-3 py-2.5 font-medium">Hours type</th>
                 <th className="px-3 py-2.5 font-medium">Submitted for</th>
               </tr>
             </thead>
@@ -448,6 +452,15 @@ export const TimesheetRoot = observer(function TimesheetRoot(props: {
                         </td>
                         <td className="px-3 py-2.5 text-secondary">
                           {entry.ended_at ? renderFormattedTime(entry.ended_at, "12-hour") : "—"}
+                        </td>
+                        <td
+                          className={
+                            entry.hours_type === "extra"
+                              ? "px-3 py-2.5 text-warning-primary"
+                              : "px-3 py-2.5 text-secondary"
+                          }
+                        >
+                          {hoursTypeLabel(entry.hours_type)}
                         </td>
                         <td className="px-3 py-2.5">
                           <span className="flex min-w-0 items-center gap-1.5">

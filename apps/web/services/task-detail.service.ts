@@ -10,6 +10,7 @@ import { API_BASE_URL } from "@plane/constants";
 import type { TTaskDetail, TTaskDetailOptions, TTaskDetailSaved } from "@/components/task-details/types";
 // services
 import { APIService } from "@/services/api.service";
+import { announceWorkItemSaved } from "@/lib/work-item-events";
 
 export class TaskDetailService extends APIService {
   constructor() {
@@ -43,7 +44,11 @@ export class TaskDetailService extends APIService {
     data: Partial<TTaskDetail>
   ): Promise<TTaskDetailSaved> {
     return this.patch(this.base(workspaceSlug, projectId, issueId), data)
-      .then((response) => response?.data)
+      .then((response) => {
+        // a change to the task: the list it's in moves it up (lib/work-item-events)
+        announceWorkItemSaved();
+        return response?.data;
+      })
       .catch((error) => {
         throw error?.response?.data;
       });

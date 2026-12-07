@@ -31,7 +31,6 @@ import { useWorkspaceIssueProperties } from "@/hooks/use-workspace-issue-propert
 // local imports
 import { PROJECT_TASKS_PAGE_SIZE, ProjectTasksPager } from "./project-tasks-pager";
 import { ProjectTasksTabs } from "./project-tasks-tabs";
-import { ProjectTasksTips } from "./project-tasks-tips";
 
 /**
  * Sidebar › Project Tasks: every project task the person may see, across projects, in Variance's own list (the rows
@@ -145,7 +144,6 @@ export const ProjectTasksLayoutRoot = observer(function ProjectTasksLayoutRoot()
         {({ filter }) => (
           <div className="h-full overflow-hidden bg-surface-1">
             <div className="flex h-full w-full flex-col border-b border-strong">
-              <ProjectTasksTips />
               <ProjectTasksTabs workspaceSlug={workspaceSlug} viewId={viewId} />
               {filter && <WorkItemFiltersRow filter={filter} />}
               {layout === EIssueLayoutTypes.SPREADSHEET ? (

@@ -19,9 +19,9 @@ const timesheetService = new TimesheetService();
 
 // the Time Sheet's export columns, so an export (or Workplace's Time Sheet export) imports as it is
 const TEMPLATE_CSV = [
-  "Date Start,Date End,Time Start,Time End,Duration,Task ID,Project Task,Project,Email,Description",
-  "01-12-2026,01-12-2026,10:00 AM,01:30 PM,,PRO12-34,,,,Built the login page",
-  '02-12-2026,,02:00 PM,04:00 PM,1h 30m,,Code Review - Login page,Variance Website,,"Reviewed the merge request"',
+  "Date Start,Date End,Time Start,Time End,Duration,Task ID,Project Task,Project,Email,Hours Type,Description",
+  "01-12-2026,01-12-2026,10:00 AM,01:30 PM,,PRO12-34,,,,Regular Hours,Built the login page",
+  '02-12-2026,,07:00 PM,09:00 PM,1h 30m,,Code Review - Login page,Variance Website,,Extra Hours,"Reviewed the merge request"',
 ].join("\n");
 
 const STATUS: Record<TTimesheetImportRow["status"], { label: string; className: string }> = {
@@ -149,9 +149,10 @@ export function ImportTimesheetDialog(props: {
                 </li>
                 <li>
                   Optional: <span className="font-medium text-primary">Duration</span> (such as 1h 30m; the whole time
-                  between start and end without it), and <span className="font-medium text-primary">Email</span> or
-                  Submitted For when it&apos;s someone else&apos;s time (HR, admins, and Project Managers for their
-                  team)
+                  between start and end without it), <span className="font-medium text-primary">Hours Type</span>{" "}
+                  (Regular Hours or Extra Hours; Regular without it), and{" "}
+                  <span className="font-medium text-primary">Email</span> or Submitted For when it&apos;s someone
+                  else&apos;s time (HR, admins, and Project Managers for their team)
                 </li>
               </ul>
               <p>

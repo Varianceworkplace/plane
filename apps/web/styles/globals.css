@@ -320,3 +320,67 @@ html.variance-theme-fade *::after {
     stroke 600ms ease,
     box-shadow 600ms ease !important;
 }
+
+/* Variance: every popup fits the screen it's on (user's request, 7 Dec 2026). Propel keeps 5rem clear above and below
+   a popup and caps it at the screen's height less 10rem, so on a laptop screen (600–800px tall) half a form was hidden
+   behind a scroll. On short screens the gaps shrink; on phones the popup takes nearly the whole screen. The popup's
+   own body scrolls (components/ui/dialog.tsx) and its buttons stay in view. */
+@media (max-height: 820px) {
+  .fixed.inset-0:has(> [role="dialog"]) {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+  .fixed.inset-0:has(> [role="dialog"]) > [role="dialog"] {
+    max-height: calc(100dvh - 3rem);
+  }
+  /* popups that set their height to the screen's (the project task form) use the room freed above */
+  .fixed.inset-0:has(> [role="dialog"]) > [role="dialog"][class~="h-[calc(100dvh-10rem)]"] {
+    height: calc(100dvh - 3rem);
+  }
+}
+@media (max-width: 640px) {
+  .fixed.inset-0:has(> [role="dialog"]) {
+    padding: 0.5rem;
+  }
+  .fixed.inset-0:has(> [role="dialog"]) > [role="dialog"] {
+    width: calc(100vw - 1rem);
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+  }
+  .fixed.inset-0:has(> [role="dialog"]) > [role="dialog"][class~="h-[calc(100dvh-10rem)]"] {
+    height: calc(100dvh - 1rem);
+  }
+}
+
+/* Variance: the Log work popup's rows (components/worklogs/log-work-modal.tsx), kept here so they lay out the same in
+   every browser and build: Start → End on one line from 640px (stacked on phones), each a date and its time side by
+   side (user's request, 7 Dec 2026) */
+.variance-moment-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.variance-moment-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7rem;
+  gap: 0.5rem;
+}
+@media (min-width: 640px) {
+  .variance-moment-row {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* the Log work popup's "Time spent | Hours type" row: the time a third, the two hours types two thirds, from 640px;
+   on phones the time above the two choices (user's request, 7 Dec 2026) */
+.variance-spent-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+@media (min-width: 640px) {
+  .variance-spent-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}

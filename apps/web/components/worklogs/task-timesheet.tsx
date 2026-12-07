@@ -148,7 +148,15 @@ export function TaskTimesheet(props: TTaskTimesheetProps) {
                     <td className="px-3 pt-3.5 pb-2 whitespace-nowrap text-secondary">
                       {worklog.ended_at ? renderFormattedTime(worklog.ended_at, "12-hour") : "—"}
                     </td>
-                    <td className="px-3 pt-3.5 pb-2 whitespace-nowrap">{formatWorklogDuration(worklog.duration)}</td>
+                    <td className="px-3 pt-3.5 pb-2 whitespace-nowrap">
+                      {formatWorklogDuration(worklog.duration)}
+                      {/* Extra Hours stand out; regular time is most entries */}
+                      {worklog.hours_type === "extra" && (
+                        <span className="ml-1.5 rounded-sm bg-warning-subtle px-1 py-0.5 text-caption-sm-medium text-warning-primary">
+                          Extra
+                        </span>
+                      )}
+                    </td>
                     <td className="px-3 pt-3.5 pb-2">
                       <span className="flex min-w-0 items-center gap-1.5">
                         <Avatar

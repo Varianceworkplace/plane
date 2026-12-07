@@ -26,10 +26,17 @@ from plane.app.views.rbac.member_status import (
     MemberEnableEndpoint,
     MemberPasswordResetEndpoint,
 )
+from plane.app.views.rbac.task_people import TaskFilterPeopleEndpoint
 
 urlpatterns = [
     path("workspaces/<str:slug>/access-control/", AccessControlEndpoint.as_view(), name="access-control"),
     path("workspaces/<str:slug>/access-control/me/", MyAccessEndpoint.as_view(), name="access-me"),
+    # Project Tasks › Assigned to: whom the person may pick (the people whose tasks they can see)
+    path(
+        "workspaces/<str:slug>/access-control/me/task-people/",
+        TaskFilterPeopleEndpoint.as_view(),
+        name="access-me-task-people",
+    ),
     path(
         "workspaces/<str:slug>/access-control/preview/",
         RolloutPreviewEndpoint.as_view(),

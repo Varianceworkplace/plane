@@ -98,7 +98,7 @@ from .ticket import (
     TicketToolCategory,
     TicketTrialTested,
 )
-from .worklog import IssueTimeEstimate, IssueWorkLog, IssueWorkLogTimer, MAX_WORKLOG_DURATION
+from .worklog import HoursType, IssueTimeEstimate, IssueWorkLog, IssueWorkLogTimer, MAX_WORKLOG_DURATION
 from .holiday import Holiday, HolidayKind
 from .welcome_screen import WelcomeScreenView
 from .task_detail import IssueTaskDetail, TASK_DETAIL_CHOICES, PROGRESS_VALUES

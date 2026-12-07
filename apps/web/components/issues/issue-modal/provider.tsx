@@ -28,6 +28,7 @@ import { useRefreshTaskList } from "@/components/worklogs/use-refresh-task-list"
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useUser } from "@/hooks/store/user/user-user";
+import { milestoneService } from "@/components/milestones/helpers";
 
 export type TIssueModalProviderProps = {
   templateId?: string;
@@ -98,7 +99,7 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
     // drafts aren't work items yet; their details are filled in once they are
     if (!project || isDraft) return;
     try {
-      const madeCodeReviewTask = await saveTaskDetailsForm(
+      const { madeCodeReviewTask, detail, estimate } = await saveTaskDetailsForm(
         workspaceSlug,
         projectId,
         issueId,
@@ -106,6 +107,10 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
         !!project.is_time_tracking_enabled,
         !!project.is_milestone_enabled
       );
+      // the page keeps what the server now has, so the task's details show the saved values everywhere at once, the
+      // form opened again included; it doesn't wait for a reload (user's request, 7 Dec 2026)
+      if (detail) void mutate(taskDetailKey(issueId), detail, { revalidate: false });
+      if (estimate) void mutate(issueTimeEstimateKey(issueId), estimate, { revalidate: false });
       setIssuePropertyValues({});
       setIssuePropertyValueErrors({});
       // the server added the task's code review task: show it in the task list on screen
@@ -121,7 +126,8 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
       void mutate(taskDetailKey(issueId));
       void mutate(issueTimeEstimateKey(issueId));
       void mutate(rowTimeEstimateKey(issueId));
-      void mutate(workItemMilestoneKey(issueId));
+      // the milestone link: fetched now and kept, whether or not anything on screen shows it
+      void mutate(workItemMilestoneKey(issueId), milestoneService.workItemMilestone(workspaceSlug, projectId, issueId));
       void mutate(projectMilestonesKey(projectId));
     }
   };

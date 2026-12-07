@@ -12,6 +12,18 @@ export type TWorklogUser = {
   avatar_url: string | null;
 };
 
+/** Hours Type of a time entry (user's request, 4 Dec 2026) */
+export type THoursType = "regular" | "extra";
+
+export const HOURS_TYPE_OPTIONS: { key: THoursType; label: string }[] = [
+  { key: "regular", label: "Regular Hours" },
+  { key: "extra", label: "Extra Hours" },
+];
+
+/** "Regular Hours" / "Extra Hours"; entries without one are Regular Hours */
+export const hoursTypeLabel = (value: THoursType | undefined) =>
+  HOURS_TYPE_OPTIONS.find((option) => option.key === (value ?? "regular"))?.label ?? "Regular Hours";
+
 export type TWorklog = {
   id: string;
   /** "Timesheet No." (TIME-BILLING-336717), given when the entry is created */
@@ -19,6 +31,8 @@ export type TWorklog = {
   /** minutes */
   duration: number;
   description: string;
+  /** Workplace's Hours Type: Regular Hours or Extra Hours */
+  hours_type?: THoursType;
   logged_by: TWorklogUser;
   issue: { id: string; name: string; sequence_id: number };
   project: { id: string; name: string; identifier: string };
@@ -88,4 +102,5 @@ export type TWorklogPayload = {
   ended_at?: string;
   /** a new entry: how logging it leaves the task (its On Hold or Completed status), as when saving the timer */
   status?: "on_hold" | "completed";
+  hours_type?: THoursType;
 };

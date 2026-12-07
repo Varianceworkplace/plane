@@ -42,6 +42,7 @@ from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.db.models import (
     MAX_WORKLOG_DURATION,
+    HoursType,
     Issue,
     IssueActivity,
     IssueWorkLog,
@@ -91,6 +92,7 @@ def serialize_worklog(worklog):
         "timesheet_no": worklog.timesheet_no,
         "duration": worklog.duration,
         "description": worklog.description,
+        "hours_type": worklog.hours_type,
         "logged_by": serialize_user(worklog.logged_by),
         "issue": {
             "id": str(issue.id),
@@ -183,6 +185,14 @@ def parse_worklog_payload(data, instance=None):
             errors["description"] = "Add a note about the work you did."
         else:
             cleaned["description"] = description.strip()
+
+    # Hours Type: Regular Hours unless said otherwise (Extra Hours)
+    if "hours_type" in data:
+        hours_type = data.get("hours_type") or HoursType.REGULAR
+        if hours_type not in HoursType.values:
+            errors["hours_type"] = "Pick an hours type: Regular Hours or Extra Hours."
+        else:
+            cleaned["hours_type"] = hours_type
     return cleaned, errors
 
 

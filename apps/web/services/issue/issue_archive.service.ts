@@ -8,6 +8,7 @@ import { API_BASE_URL } from "@plane/constants";
 import type { TIssue, TIssueServiceType } from "@plane/types";
 import { EIssueServiceType } from "@plane/types";
 import { APIService } from "@/services/api.service";
+import { announceWorkItemSaved } from "@/lib/work-item-events";
 // types
 // constants
 
@@ -41,7 +42,11 @@ export class IssueArchiveService extends APIService {
     archived_at: string;
   }> {
     return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/${this.serviceType}/${issueId}/archive/`)
-      .then((response) => response?.data)
+      .then((response) => {
+        // the server has it: whatever is worked out from many work items is asked for again
+        announceWorkItemSaved();
+        return response?.data;
+      })
       .catch((error) => {
         throw error?.response?.data;
       });
@@ -49,7 +54,11 @@ export class IssueArchiveService extends APIService {
 
   async restoreIssue(workspaceSlug: string, projectId: string, issueId: string): Promise<any> {
     return this.delete(`/api/workspaces/${workspaceSlug}/projects/${projectId}/${this.serviceType}/${issueId}/archive/`)
-      .then((response) => response?.data)
+      .then((response) => {
+        // the server has it: whatever is worked out from many work items is asked for again
+        announceWorkItemSaved();
+        return response?.data;
+      })
       .catch((error) => {
         throw error?.response?.data;
       });

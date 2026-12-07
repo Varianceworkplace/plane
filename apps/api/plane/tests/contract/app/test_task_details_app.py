@@ -290,3 +290,19 @@ def test_new_projects_start_with_task_details_and_time_tracking(setup):
     assert response.status_code == status.HTTP_201_CREATED, response.content
     via_api = Project.objects.get(identifier="VIAAPI")
     assert via_api.is_task_details_enabled and via_api.is_time_tracking_enabled
+
+
+@pytest.mark.contract
+def test_a_task_details_change_makes_the_task_latest_changed(setup):
+    """Lists sorted by Latest changed put the task first after its task details change (user's request, 7 Dec 2026)."""
+    from datetime import datetime, timezone
+
+    from plane.db.models import Issue
+
+    old = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    Issue.all_objects.filter(pk=setup["issue"].pk).update(updated_at=old)
+    response = setup["clients"]["member"].patch(_url(setup), {"progress": 50}, format="json")
+    assert response.status_code == 200, response.content
+    issue = Issue.all_objects.get(pk=setup["issue"].pk)
+    assert issue.updated_at > old
+    assert issue.updated_by == setup["people"]["member"]

@@ -55,6 +55,11 @@ export class AccessControlService extends APIService {
     return this.unwrap(this.get(`${this.base(workspaceSlug)}me/`));
   }
 
+  /** Project Tasks › Assigned to: the people whose tasks the signed-in person can see; null: everyone. */
+  taskPeople(workspaceSlug: string): Promise<{ people: string[] | null }> {
+    return this.unwrap(this.get(`${this.base(workspaceSlug)}me/task-people/`));
+  }
+
   preview(workspaceSlug: string): Promise<TRolloutPreview> {
     return this.unwrap(this.get(`${this.base(workspaceSlug)}preview/`));
   }

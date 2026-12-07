@@ -30,6 +30,7 @@ from django.db import transaction
 # Module imports
 from plane.db.models import (
     MAX_WORKLOG_DURATION,
+    HoursType,
     Issue,
     IssueWorkLog,
     ProjectMember,
@@ -55,6 +56,7 @@ HEADERS = {
     "project": ("project", "project name"),
     "person": ("submitted for", "person", "user", "employee", "logged by", "assigned to"),
     "email": ("email", "e-mail", "email id", "user email"),
+    "hours_type": ("hours type", "hours_type", "type of hours"),
     "description": ("description", "note", "notes", "work done", "comment", "comments"),
 }
 
@@ -103,6 +105,16 @@ def parse_clock(value):
             return datetime.strptime(text, pattern).time()
         except ValueError:
             continue
+    return None
+
+
+def parse_hours_type(value):
+    """HoursType value from a cell ("Regular Hours", "Extra", "OT", ...): regular when empty, None when unknown."""
+    text = _text(value).lower()
+    if not text or text in ("regular", "regular hours", "normal", "normal hours"):
+        return HoursType.REGULAR
+    if text in ("extra", "extra hours", "overtime", "over time", "ot"):
+        return HoursType.EXTRA
     return None
 
 
@@ -549,6 +561,13 @@ class TimesheetImport:
                 # the note keeps its own line breaks
                 "description": note.strip() if isinstance(note, str) else _text(note),
             }
+            # Hours Type: Regular Hours when empty
+            hours_type = parse_hours_type(values.get("hours_type"))
+            if hours_type is None:
+                row["message"] = f'Hours Type "{cell("hours_type")}" isn\'t one we know.'
+                row["hint"] = "Write Regular Hours or Extra Hours, or leave it empty for Regular Hours."
+                continue
+            payload["hours_type"] = hours_type
             minutes = None
             for field, in_hours in (("duration", False), ("hours", True)):
                 if cell(field):

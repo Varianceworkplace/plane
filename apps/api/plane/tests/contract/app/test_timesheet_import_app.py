@@ -240,3 +240,30 @@ class TestImport:
         response = _import(setup, "a1", pdf, dry_run=True)
         assert response.json()["error"].startswith('"time.pdf" is a .pdf')
         assert "Save As" in response.json()["hint"]
+
+
+@pytest.mark.contract
+class TestHoursType:
+    """The Hours Type column (user's request, 4 Dec 2026): exported, and read back on import."""
+
+    def test_import_reads_it_and_export_writes_it(self, setup):
+        header = ["Date Start", "Time Start", "Time End", "Task ID", "Hours Type", "Description"]
+        task = _task_id(setup, "shared_a1")
+        rows = [
+            ["01-12-2026", "10:00 AM", "11:00 AM", task, "Extra Hours", "Release night"],
+            ["01-12-2026", "11:00 AM", "12:00 PM", task, "", "Daily work"],
+            ["01-12-2026", "12:00 PM", "01:00 PM", task, "Night", "Unknown type"],
+        ]
+        response = _import(setup, "a1", _csv(rows, header=header))
+        assert response.status_code == status.HTTP_201_CREATED, response.content
+        assert IssueWorkLog.objects.get(description="Release night").hours_type == "extra"
+        assert IssueWorkLog.objects.get(description="Daily work").hours_type == "regular"
+        problem = next(row for row in response.json()["rows"] if row["row"] == 4)
+        assert problem["message"].startswith('Hours Type "Night"')
+
+        export = setup["clients"]["a1"].get(
+            f"/api/workspaces/{setup['workspace'].slug}/timesheet/download/", {"tz": TZ, "type": "csv"}
+        )
+        table = list(csv.reader(io.StringIO(export.content.decode())))
+        column = table[0].index("Hours Type")
+        assert sorted(row[column] for row in table[1:-1]) == ["Extra Hours", "Regular Hours"]
