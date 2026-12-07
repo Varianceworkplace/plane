@@ -77,7 +77,7 @@ class AccessProfile:
     # people in the teams I lead (me included)
     led_member_ids: set = field(default_factory=set)
     # people below me in the teams I'm in (TeamMember.level; a team's leads are above every level): I see their
-    # timesheets
+    # timesheets and their tasks
     junior_member_ids: set = field(default_factory=set)
     # the projects I'm a member of: the memberships people gave me and my teams' projects
     member_project_ids: set = field(default_factory=set)
@@ -396,6 +396,11 @@ class AccessProfile:
         if self.team_ids:
             # a task assigned to my team is mine as well
             own |= Q(assignee_team_id__in=self.team_ids)
+        if action == "view" and self.junior_member_ids:
+            # the people below my level in my teams (a Senior: the Mid-level and Junior members; TeamMember.level): I
+            # see their tasks, as I see their time (user's request, 7 Dec 2026); changing or deleting them doesn't
+            # follow from this
+            own |= Exists(assignees.filter(assignee_id__in=self.junior_member_ids))
         if scope == "own":
             return own
         if scope == "member":

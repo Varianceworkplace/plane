@@ -51,3 +51,39 @@ class TestTaskFilterPeople:
 
     def test_admins_get_everyone(self, setup):
         assert _people(setup, "admin") is None
+
+
+@pytest.mark.contract
+class TestSeniorsSeeTheirJuniorsTasks:
+    """A Senior in a team sees the tasks of the lower levels of that team, and can filter by them (user's request,
+    7 Dec 2026). A2 is made Senior in Team A, A1 stays Junior; B1 is in Team B."""
+
+    @pytest.fixture
+    def senior(self, setup):
+        from plane.db.models import TeamMember
+
+        team_a, _ = setup["teams"]
+        TeamMember.objects.filter(team=team_a, member=setup["people"]["a2"]).update(level="senior")
+        return setup
+
+    def _visible(self, setup, who):
+        client = APIClient()
+        client.force_authenticate(user=setup["people"][who])
+        issues = setup["issues"]
+        response = client.get(
+            f"/api/workspaces/{setup['workspace'].slug}/work-items/{issues['shared_a1'].project.identifier}-{issues['shared_a1'].sequence_id}/"
+        )
+        return response.status_code
+
+    def test_the_senior_sees_and_filters_by_the_junior(self, senior):
+        assert self._visible(senior, "a2") == 200
+        assert _id(senior, "a1") in _people(senior, "a2")
+        # another team's people stay out
+        assert _id(senior, "b1") not in _people(senior, "a2")
+
+    def test_the_junior_sees_nothing_more(self, senior):
+        assert _id(senior, "a2") not in _people(senior, "a1")
+
+    def test_without_levels_nothing_changes(self, setup):
+        # both Junior: A2 doesn't see A1's task
+        assert self._visible(setup, "a2") in (403, 404)
