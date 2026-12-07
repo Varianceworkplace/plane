@@ -38,6 +38,13 @@ def next_timesheet_no():
         return f"{TIMESHEET_NO_PREFIX}{counter.last_number}"
 
 
+class HoursType(models.TextChoices):
+    """Workplace's Hours Type on a time entry (user's request, 4 Dec 2026): regular working time or extra hours."""
+
+    REGULAR = "regular", "Regular Hours"
+    EXTRA = "extra", "Extra Hours"
+
+
 class IssueWorkLog(ProjectBaseModel):
     """Time a member spent on a work item. `duration` is stored in minutes, to the second: a timer saves exactly what
     it ran (6 seconds = 0.1), time logged by hand is whole minutes."""
@@ -51,6 +58,8 @@ class IssueWorkLog(ProjectBaseModel):
     ended_at = models.DateTimeField(null=True, blank=True)
     # "Timesheet No.", given when the entry is created; never changed afterwards
     timesheet_no = models.CharField(max_length=32, blank=True, default="", db_index=True)
+    # "Hours Type": Regular Hours (most time) or Extra Hours
+    hours_type = models.CharField(max_length=16, choices=HoursType.choices, default=HoursType.REGULAR)
 
     class Meta:
         verbose_name = "Issue Work Log"

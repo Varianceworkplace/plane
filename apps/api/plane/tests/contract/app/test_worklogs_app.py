@@ -914,3 +914,54 @@ def test_starting_the_timer_keeps_the_status_without_an_in_progress_one(setup):
     assert response.status_code == status.HTTP_201_CREATED, response.content
     assert response.json()["issue_state_id"] == str(before)
     assert Issue.objects.get(pk=issue.pk).state_id == before
+
+
+# ---------------------------------------------------------------- Hours Type (user's request, 4 Dec 2026)
+
+
+@pytest.mark.contract
+def test_hours_type_regular_unless_extra(setup):
+    assert _log(setup)["hours_type"] == "regular"
+    extra = _log(setup, description="weekend release", hours_type="extra")
+    assert extra["hours_type"] == "extra"
+    assert IssueWorkLog.objects.get(pk=extra["id"]).hours_type == "extra"
+
+
+@pytest.mark.contract
+def test_hours_type_must_be_known(setup):
+    payload = {"duration": 30, "description": "x", "hours_type": "night", **_times(30)}
+    response = setup["clients"]["member"].post(_url(setup), payload, format="json")
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert "hours_type" in response.json()
+
+
+@pytest.mark.contract
+def test_hours_type_can_be_changed(setup):
+    worklog = _log(setup)
+    response = setup["clients"]["member"].patch(
+        _url(setup, worklog_id=worklog["id"]), {"hours_type": "extra"}, format="json"
+    )
+    assert response.status_code == status.HTTP_200_OK, response.content
+    assert response.json()["hours_type"] == "extra"
+    # the rest of the entry is as it was
+    assert response.json()["duration"] == worklog["duration"]
+
+
+@pytest.mark.contract
+def test_migration_moves_extra_hours_out_of_the_note(setup):
+    import importlib
+
+    from django.apps import apps
+
+    migration = importlib.import_module("plane.db.migrations.0161_worklog_hours_type")
+    worklog = IssueWorkLog.objects.get(pk=_log(setup, description="Fixed sync\nHours type: Extra Hours")["id"])
+    plain = IssueWorkLog.objects.get(pk=_log(setup, description="Daily work")["id"])
+    migration.move_extra_hours(apps, None)
+    worklog.refresh_from_db()
+    plain.refresh_from_db()
+    assert (worklog.hours_type, worklog.description) == ("extra", "Fixed sync")
+    assert (plain.hours_type, plain.description) == ("regular", "Daily work")
+    # running it again changes nothing
+    migration.move_extra_hours(apps, None)
+    worklog.refresh_from_db()
+    assert (worklog.hours_type, worklog.description) == ("extra", "Fixed sync")

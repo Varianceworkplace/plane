@@ -298,3 +298,18 @@ def test_list_rows_at_most_200(setup):
     ids = ",".join(str(uuid4()) for _ in range(201))
     assert _batch(setup, "member", raw=ids).status_code == status.HTTP_400_BAD_REQUEST
     assert _batch(setup, "member", raw=ids.rsplit(",", 1)[0]).status_code == status.HTTP_200_OK
+
+
+@pytest.mark.contract
+def test_an_expected_time_change_makes_the_task_latest_changed(setup):
+    """Lists sorted by Latest changed put the task first once its expected time changes (user's request, 7 Dec)."""
+    from datetime import datetime, timezone
+
+    from plane.db.models import Issue
+
+    old = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    Issue.all_objects.filter(pk=setup["issue"].pk).update(updated_at=old)
+    client = setup["clients"]["member"]
+    response = client.patch(_url(setup), {"expected_duration": 90}, format="json")
+    assert response.status_code == 200, response.content
+    assert Issue.all_objects.get(pk=setup["issue"].pk).updated_at > old

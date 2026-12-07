@@ -128,11 +128,13 @@ export const saveTaskDetailsForm = async (
   if (withMilestone && values.milestone_id !== undefined)
     await milestoneService.setWorkItemMilestone(workspaceSlug, projectId, issueId, values.milestone_id || null);
   const minutes = expectedMinutes(values);
+  let estimate: Awaited<ReturnType<typeof worklogService.updateTimeEstimate>> | undefined;
   if (withExpectedTime && minutes && !Number.isNaN(minutes)) {
-    await worklogService.updateTimeEstimate(workspaceSlug, projectId, issueId, {
+    estimate = await worklogService.updateTimeEstimate(workspaceSlug, projectId, issueId, {
       expected_duration: minutes,
       overdue_reason: values.overdue_reason.trim(),
     });
   }
-  return !!saved?.code_review_task_id;
+  // what the server now has, for the copies the page keeps (the form opened again shows it at once)
+  return { madeCodeReviewTask: !!saved?.code_review_task_id, detail: saved, estimate };
 };

@@ -43,7 +43,7 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.db.models import User, Workspace, WorkspaceMember
+from plane.db.models import HoursType, User, Workspace, WorkspaceMember
 
 from plane.utils.csv_utils import sanitize_csv_row
 from plane.utils.exception_logger import log_exception
@@ -271,6 +271,7 @@ EXPORT_HEADERS = [
     "Project",
     "Submitted For",
     "Email",
+    "Hours Type",
     "Description",
 ]
 
@@ -302,10 +303,11 @@ def export_rows(worklogs, tz):
                 worklog.project.name,
                 worklog.logged_by.display_name,
                 worklog.logged_by.email,
+                HoursType(worklog.hours_type).label if worklog.hours_type in HoursType.values else "",
                 worklog.description,
             ]
         )
-    rows.append(["Total", "", "", "", "", format_duration(total), round(total / 60, 2), *[""] * 7])
+    rows.append(["Total", "", "", "", "", format_duration(total), round(total / 60, 2), *[""] * 8])
     return rows
 
 

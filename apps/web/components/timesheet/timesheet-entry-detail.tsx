@@ -35,6 +35,7 @@ import { calculateTimeAgo, cn, getFileURL, renderFormattedDate, renderFormattedT
 import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/property-list-item";
 import { formatWorklogDuration, refreshWorkItemTime } from "@/components/worklogs/helpers";
 import { DeleteWorklogModal, LogWorkModal } from "@/components/worklogs/log-work-modal";
+import { hoursTypeLabel } from "@/components/worklogs/types";
 import type { TWorklogUser } from "@/components/worklogs/types";
 // hooks
 import { useAppRouter } from "@/hooks/use-app-router";
@@ -287,6 +288,9 @@ function EntryView(props: { workspaceSlug: string; entry: TTimesheetEntry; actio
             </SidebarPropertyListItem>
             <SidebarPropertyListItem icon={HourglassOutline} label="Total minutes">
               <Value>{String(minutes)}</Value>
+            </SidebarPropertyListItem>
+            <SidebarPropertyListItem icon={TimeTrackingOutline} label="Hours type">
+              <Value>{hoursTypeLabel(entry.hours_type)}</Value>
             </SidebarPropertyListItem>
             <SidebarPropertyListItem icon={UserCircleOutline} label="Submitted for">
               <Value>

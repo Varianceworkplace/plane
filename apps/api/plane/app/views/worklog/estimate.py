@@ -23,7 +23,7 @@ from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.db.models import MAX_WORKLOG_DURATION, Issue, IssueTimeEstimate, Project, ProjectMember
 
-from .base import _uuid_list, worklog_queryset
+from .base import _uuid_list, touch_task, worklog_queryset
 
 
 def serialize_time_estimate(estimate, worked_duration, worklog_count):
@@ -114,6 +114,8 @@ class IssueTimeEstimateEndpoint(BaseAPIView):
             IssueTimeEstimate.objects.create(
                 project=project, issue=issue, expected_duration=expected, overdue_reason=reason
             )
+        # a new expected time is a change to the task: it becomes the latest changed (user's request, 7 Dec 2026)
+        touch_task(issue.id, request.user)
         return Response(self.summary(slug, project_id, issue), status=status.HTTP_200_OK)
 
 

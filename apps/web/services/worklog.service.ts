@@ -17,6 +17,7 @@ import type {
 } from "@/components/worklogs/types";
 // services
 import { APIService } from "@/services/api.service";
+import { announceWorkItemSaved } from "@/lib/work-item-events";
 
 export class WorklogService extends APIService {
   constructor() {
@@ -91,7 +92,11 @@ export class WorklogService extends APIService {
     data: TWorkItemTimeEstimatePayload
   ): Promise<TWorkItemTimeEstimate> {
     return this.patch(`/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/${issueId}/time-estimate/`, data)
-      .then((response) => response?.data)
+      .then((response) => {
+        // a change to the task: the list it's in moves it up (lib/work-item-events)
+        announceWorkItemSaved();
+        return response?.data;
+      })
       .catch((error) => {
         throw error?.response?.data;
       });

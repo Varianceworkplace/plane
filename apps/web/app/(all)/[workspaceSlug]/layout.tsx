@@ -11,6 +11,7 @@ import { AppRailVisibilityProvider } from "@/lib/app-rail";
 import { GlobalModals } from "@/components/common/modal/global";
 import { WorkspaceAuthWrapper } from "@/layouts/auth-layout/workspace-wrapper";
 import { WelcomeScreenRoot } from "@/components/welcome-screen/root";
+import { LiveTaskList } from "@/components/worklogs/live-task-list";
 import type { Route } from "./+types/layout";
 
 export default function WorkspaceLayout(props: Route.ComponentProps) {
@@ -22,6 +23,8 @@ export default function WorkspaceLayout(props: Route.ComponentProps) {
         <AppRailVisibilityProvider>
           <WorkspaceContentWrapper>
             <GlobalModals workspaceSlug={workspaceSlug} />
+            {/* a changed task moves up the list it's in, without a refresh */}
+            <LiveTaskList />
             <Outlet />
             <WelcomeScreenRoot />
           </WorkspaceContentWrapper>

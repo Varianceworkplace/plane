@@ -31,6 +31,7 @@ import {
 } from "../properties";
 import { TicketRichTextField } from "../rich-text-field";
 import type { TTicket, TTicketMeta, TTicketPayload } from "../types";
+import { mutate } from "swr";
 
 const ticketService = new TicketService();
 
@@ -200,6 +201,8 @@ export const TicketForm = observer(function TicketForm(props: Props) {
         const updated = Object.keys(payload).length
           ? await ticketService.update(workspaceSlug, ticket.id, payload)
           : ticket;
+        // the ticket's page opens with what was just saved, not a copy kept from before (user's request, 7 Dec 2026)
+        if (updated !== ticket) void mutate(["TICKET", workspaceSlug, ticket.id], updated, { revalidate: false });
         setToast({ type: "success", title: "Ticket saved", message: `${ticket.ticket_number} was updated.` });
         if ("visible" in updated && updated.visible === false) router.push(`/${workspaceSlug}/tickets`);
         else router.push(`/${workspaceSlug}/tickets/${ticket.id}`);

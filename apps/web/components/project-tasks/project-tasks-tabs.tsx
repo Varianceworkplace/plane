@@ -14,6 +14,7 @@ import { useIssues } from "@/hooks/store/use-issues";
 // services
 import { WorkspaceService } from "@/services/workspace.service";
 import type { TProjectTaskTab } from "@/store/issue/workspace/filter.store";
+import { useOnWorkItemSaved } from "@/lib/work-item-events";
 
 const workspaceService = new WorkspaceService();
 
@@ -54,11 +55,14 @@ export const ProjectTasksTabs = observer(function ProjectTasksTabs(props: { work
     .map((id) => `${id}:${issueMap[id]?.state_id ?? ""}:${issueMap[id]?.target_date ?? ""}`)
     .join(",");
 
-  const { data: counts } = useSWR(
+  const { data: counts, mutate: refreshCounts } = useSWR(
     ["PROJECT_TASK_TAB_COUNTS", workspaceSlug, JSON.stringify(params), activeTab, listed],
     () => workspaceService.getViewIssueTabCounts(workspaceSlug, params),
     { revalidateOnFocus: false, keepPreviousData: true }
   );
+  // and again once the server has a change: the request above goes out as the screen changes, which can be before
+  // the server has saved it, and then the counts lag one change behind (user's request, 7 Dec 2026)
+  useOnWorkItemSaved(() => void refreshCounts());
 
   return (
     <div

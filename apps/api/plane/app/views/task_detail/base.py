@@ -29,6 +29,7 @@ from plane.app.views.base import BaseAPIView
 from plane.db.models import PROGRESS_VALUES, TASK_DETAIL_CHOICES, Issue, IssueTaskDetail, Project, WorkspaceMember
 from plane.utils.code_review_task import create_code_review_task
 from plane.utils.host import base_host
+from plane.app.views.worklog.base import touch_task
 
 TEXT_FIELDS = {
     "git_url": 2000,
@@ -158,6 +159,9 @@ class IssueTaskDetailEndpoint(BaseAPIView):
                 detail.save()
             else:
                 detail = IssueTaskDetail.objects.create(project=project, issue=issue, **cleaned)
+            # a change to its task details is a change to the task: it becomes the latest changed (user's request,
+            # 7 Dec 2026), so lists sorted by Latest changed show it first
+            touch_task(issue.id, request.user)
             # "Create code review task" turned Yes: its review task, once (plane.utils.code_review_task)
             if detail.create_code_review and not asked_before:
                 review = create_code_review_task(

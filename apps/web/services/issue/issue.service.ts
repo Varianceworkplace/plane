@@ -20,6 +20,7 @@ import type {
 } from "@plane/types";
 // services
 import { APIService } from "@/services/api.service";
+import { announceWorkItemSaved } from "@/lib/work-item-events";
 
 export class IssueService extends APIService {
   private serviceType: TIssueServiceType;
@@ -31,7 +32,11 @@ export class IssueService extends APIService {
 
   async createIssue(workspaceSlug: string, projectId: string, data: Partial<TIssue>): Promise<TIssue> {
     return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/${this.serviceType}/`, data)
-      .then((response) => response?.data)
+      .then((response) => {
+        // the server has it: whatever is worked out from many work items is asked for again
+        announceWorkItemSaved();
+        return response?.data;
+      })
       .catch((error) => {
         throw error?.response?.data;
       });
@@ -225,7 +230,11 @@ export class IssueService extends APIService {
 
   async patchIssue(workspaceSlug: string, projectId: string, issueId: string, data: Partial<TIssue>): Promise<any> {
     return this.patch(`/api/workspaces/${workspaceSlug}/projects/${projectId}/${this.serviceType}/${issueId}/`, data)
-      .then((response) => response?.data)
+      .then((response) => {
+        // the server has it: whatever is worked out from many work items is asked for again
+        announceWorkItemSaved();
+        return response?.data;
+      })
       .catch((error) => {
         throw error?.response?.data;
       });
@@ -244,7 +253,11 @@ export class IssueService extends APIService {
     return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/${issueId}/move-project/`, {
       project_id: targetProjectId,
     })
-      .then((response) => response?.data)
+      .then((response) => {
+        // the server has it: whatever is worked out from many work items is asked for again
+        announceWorkItemSaved();
+        return response?.data;
+      })
       .catch((error) => {
         throw error?.response?.data;
       });
@@ -252,7 +265,11 @@ export class IssueService extends APIService {
 
   async deleteIssue(workspaceSlug: string, projectId: string, issuesId: string): Promise<any> {
     return this.delete(`/api/workspaces/${workspaceSlug}/projects/${projectId}/${this.serviceType}/${issuesId}/`)
-      .then((response) => response?.data)
+      .then((response) => {
+        // the server has it: whatever is worked out from many work items is asked for again
+        announceWorkItemSaved();
+        return response?.data;
+      })
       .catch((error) => {
         throw error?.response?.data;
       });
@@ -264,7 +281,11 @@ export class IssueService extends APIService {
     updates: { id: string; start_date?: string; target_date?: string }[]
   ): Promise<void> {
     return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/issue-dates/`, { updates })
-      .then((response) => response?.data)
+      .then((response) => {
+        // the server has it: whatever is worked out from many work items is asked for again
+        announceWorkItemSaved();
+        return response?.data;
+      })
       .catch((error) => {
         throw error?.response?.data;
       });
@@ -357,7 +378,11 @@ export class IssueService extends APIService {
 
   async bulkOperations(workspaceSlug: string, projectId: string, data: TBulkOperationsPayload): Promise<any> {
     return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/bulk-operation-issues/`, data)
-      .then(async (response) => response?.data)
+      .then(async (response) => {
+        // the server has it: whatever is worked out from many work items is asked for again
+        announceWorkItemSaved();
+        return response?.data;
+      })
       .catch((error) => {
         throw error?.response?.data;
       });
@@ -371,7 +396,11 @@ export class IssueService extends APIService {
     }
   ): Promise<any> {
     return this.delete(`/api/workspaces/${workspaceSlug}/projects/${projectId}/bulk-delete-issues/`, data)
-      .then(async (response) => response?.data)
+      .then(async (response) => {
+        // the server has it: whatever is worked out from many work items is asked for again
+        announceWorkItemSaved();
+        return response?.data;
+      })
       .catch((error) => {
         throw error?.response?.data;
       });
