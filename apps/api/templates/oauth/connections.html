@@ -1,0 +1,36 @@
+{% extends "oauth/base.html" %}
+{% block title %}Your AI connections{% endblock %}
+{% block content %}
+  <h1>Your AI connections</h1>
+  <p>AI assistants you connected with "Sign in with Workplace". Each can act as you until it expires or you disconnect it.</p>
+  {% if connections %}
+    <table>
+      {% for connection in connections %}
+        <tr>
+          <td>
+            <div>{{ connection.label }}{% if connection.workspace %} · {{ connection.workspace }}{% endif %}</div>
+            <div class="muted">
+              Connected {{ connection.created_at|date:"j M Y" }} ·
+              {% if connection.last_used %}last used {{ connection.last_used|timesince }} ago{% else %}never used{% endif %} ·
+              {% if connection.expired %}expired{% else %}expires {{ connection.expired_at|date:"j M Y" }}{% endif %}
+            </div>
+          </td>
+          <td style="text-align: right">
+            <form method="post" action="">
+              {% csrf_token %}
+              <input type="hidden" name="connection" value="{{ connection.id }}" />
+              <button type="submit" class="danger">Disconnect</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+    <form method="post" action="">
+      {% csrf_token %}
+      <input type="hidden" name="connection" value="all" />
+      <div class="actions"><button type="submit">Disconnect all</button></div>
+    </form>
+  {% else %}
+    <p><strong>No AI assistant is connected.</strong></p>
+  {% endif %}
+{% endblock %}

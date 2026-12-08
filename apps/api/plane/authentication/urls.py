@@ -23,6 +23,10 @@ from .views import (
     MagicSignUpEndpoint,
     SignInAuthEndpoint,
     SignOutAuthEndpoint,
+    # Sign in with Workplace (the AI assistant)
+    OAuthAuthorizeEndpoint,
+    OAuthConnectionsEndpoint,
+    OAuthTokenEndpoint,
     SignUpAuthEndpoint,
     ForgotPasswordSpaceEndpoint,
     ResetPasswordSpaceEndpoint,
@@ -150,4 +154,8 @@ urlpatterns = [
         GiteaCallbackSpaceEndpoint.as_view(),
         name="space-gitea-callback",
     ),
+    ## Sign in with Workplace, for the AI assistant (MCP server): plane.authentication.views.app.oauth_provider
+    path("o/authorize-app/", OAuthAuthorizeEndpoint.as_view(), name="oauth-authorize"),
+    path("o/token/", OAuthTokenEndpoint.as_view(), name="oauth-token"),
+    path("o/connections/", OAuthConnectionsEndpoint.as_view(), name="oauth-connections"),
 ]

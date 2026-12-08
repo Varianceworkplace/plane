@@ -158,6 +158,15 @@ REST_FRAMEWORK = {
 # API key throttle rate (DRF SimpleRateThrottle format, e.g. "60/minute")
 API_KEY_RATE_LIMIT = os.environ.get("API_KEY_RATE_LIMIT", "60/minute")
 
+# Sign in with Workplace, for the AI assistant (the MCP server): plane.authentication.views.app.oauth_provider.
+# Off unless the client id, its secret and the MCP server's redirect URI(s) (comma-separated, exact) are all set.
+MCP_OAUTH_CLIENT_ID = os.environ.get("MCP_OAUTH_CLIENT_ID", "")
+MCP_OAUTH_CLIENT_SECRET = os.environ.get("MCP_OAUTH_CLIENT_SECRET", "")
+MCP_OAUTH_REDIRECT_URIS = [uri.strip() for uri in os.environ.get("MCP_OAUTH_REDIRECT_URIS", "").split(",") if uri.strip()]
+# How long a connection (the API token it makes) lasts, and the name people see on the Allow page
+MCP_OAUTH_TOKEN_DAYS = int(os.environ.get("MCP_OAUTH_TOKEN_DAYS", "90"))
+MCP_OAUTH_APP_NAME = os.environ.get("MCP_OAUTH_APP_NAME", "AI assistant")
+
 # Django Auth Backend
 AUTHENTICATION_BACKENDS = ("django.contrib.auth.backends.ModelBackend",)  # default
 

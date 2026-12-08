@@ -1,0 +1,38 @@
+{% load branding %}<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>{% block title %}Connect an AI assistant{% endblock %} · Variance Workplace</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #f4f5f7; --card: #fff; --text: #1f2328; --muted: #5f6672; --border: #e1e4e8; --primary: #3f76ff; --primary-hover: #2f5fd6; --danger: #d1242f; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #111317; --card: #1b1e24; --text: #e6e8eb; --muted: #9aa1ab; --border: #2c3038; } }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); }
+      .card { width: 100%; max-width: 460px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 32px; box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+      .logo { height: 28px; margin-bottom: 24px; }
+      h1 { font-size: 20px; margin: 0 0 8px; }
+      p, li { color: var(--muted); font-size: 14px; line-height: 1.55; }
+      ul { padding-left: 20px; margin: 8px 0 16px; }
+      .who { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; margin: 16px 0; }
+      .who strong { font-size: 14px; } .who span { color: var(--muted); font-size: 13px; }
+      label { display: block; font-size: 13px; font-weight: 600; margin: 16px 0 6px; }
+      select { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 14px; }
+      .actions { display: flex; gap: 10px; margin-top: 24px; }
+      button, .button { flex: 1; padding: 10px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text); text-align: center; text-decoration: none; }
+      button.primary { background: var(--primary); border-color: var(--primary); color: #fff; } button.primary:hover { background: var(--primary-hover); }
+      button.danger { color: var(--danger); flex: 0 0 auto; padding: 6px 10px; font-size: 13px; }
+      .error { color: var(--danger); font-size: 13px; margin-top: 8px; }
+      .small { font-size: 12px; } a { color: var(--primary); }
+      table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; } td { padding: 10px 4px; border-top: 1px solid var(--border); vertical-align: middle; }
+      td .muted { color: var(--muted); font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img class="logo" src="{% email_logo_url "light" %}" alt="Variance Workplace" />
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

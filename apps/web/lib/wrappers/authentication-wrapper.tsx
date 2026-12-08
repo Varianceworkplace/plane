@@ -39,6 +39,10 @@ type TAuthenticationWrapper = {
 // to use.
 const isValidURL = isValidNextPath;
 
+// Pages the API server renders, not app routes ("Sign in with Workplace" for the AI assistant, /auth/o/...): after
+// signing in, the browser loads them in full instead of the app router looking for them.
+const isServerPage = (route: string) => route.startsWith("/auth/o/");
+
 export const AuthenticationWrapper = observer(function AuthenticationWrapper(props: TAuthenticationWrapper) {
   const pathname = usePathname();
   const router = useAppRouter();
@@ -64,6 +68,12 @@ export const AuthenticationWrapper = observer(function AuthenticationWrapper(pro
       currentUserProfile?.onboarding_step?.workspace_invite &&
       currentUserProfile?.onboarding_step?.workspace_join) ||
     false;
+
+  const goTo = (route: string, replace = false) => {
+    if (isServerPage(route)) window.location.assign(route);
+    else if (replace) router.replace(route);
+    else router.push(route);
+  };
 
   const getWorkspaceRedirectionUrl = (): string => {
     let redirectionRoute = "/create-workspace";
@@ -102,7 +112,7 @@ export const AuthenticationWrapper = observer(function AuthenticationWrapper(pro
     else {
       if (currentUserProfile?.id && isUserOnboard) {
         const currentRedirectRoute = getWorkspaceRedirectionUrl();
-        router.push(currentRedirectRoute);
+        goTo(currentRedirectRoute);
         return <></>;
       } else if (nextPath && isValidURL(nextPath) && nextPath.startsWith("/workspace-invitations")) {
         // signed up from an invitation link: accept it first (with its token); onboarding follows
@@ -122,7 +132,7 @@ export const AuthenticationWrapper = observer(function AuthenticationWrapper(pro
     } else {
       if (currentUser && currentUserProfile?.id && isUserOnboard) {
         const currentRedirectRoute = getWorkspaceRedirectionUrl();
-        router.replace(currentRedirectRoute);
+        goTo(currentRedirectRoute, true);
         return <></>;
       } else return <>{children}</>;
     }
@@ -135,7 +145,7 @@ export const AuthenticationWrapper = observer(function AuthenticationWrapper(pro
     } else {
       if (currentUser && !currentUser?.is_password_autoset && currentUserProfile?.id && isUserOnboard) {
         const currentRedirectRoute = getWorkspaceRedirectionUrl();
-        router.push(currentRedirectRoute);
+        goTo(currentRedirectRoute);
         return <></>;
       } else return <>{children}</>;
     }

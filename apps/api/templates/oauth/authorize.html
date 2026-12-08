@@ -1,0 +1,38 @@
+{% extends "oauth/base.html" %}
+{% block title %}Allow {{ app_name }}{% endblock %}
+{% block content %}
+  <h1>Allow {{ app_name }} to use Workplace as you?</h1>
+  <p>Your AI app (Claude or another assistant) is asking to work in Variance Workplace on your behalf.</p>
+  <div class="who">
+    <strong>{{ user_name }}</strong>
+    <span>{{ user_email }}</span>
+  </div>
+  <p>It will be able to do what you can do in Workplace, and nothing more:</p>
+  <ul>
+    <li>see your projects, tasks, milestones, tickets and time sheet</li>
+    <li>log time, start and stop your timer, and create or update tasks</li>
+  </ul>
+  {% if workspaces %}
+    <form method="post" action="">
+      {% csrf_token %}
+      <input type="hidden" name="request" value="{{ request_id }}" />
+      {% if workspaces|length > 1 %}
+        <label for="workspace">Workspace</label>
+        <select id="workspace" name="workspace">
+          {% for workspace in workspaces %}<option value="{{ workspace.slug }}">{{ workspace.name }}</option>{% endfor %}
+        </select>
+      {% else %}
+        <input type="hidden" name="workspace" value="{{ workspaces.0.slug }}" />
+      {% endif %}
+      {% if error %}<p class="error">{{ error }}</p>{% endif %}
+      <div class="actions">
+        <button type="submit" name="decision" value="deny">Deny</button>
+        <button type="submit" name="decision" value="allow" class="primary">Allow</button>
+      </div>
+    </form>
+    <p class="small">The connection lasts {{ token_days }} days. You can disconnect it at any time on
+      <a href="{{ connections_path }}">your AI connections</a> page.</p>
+  {% else %}
+    <p class="error">You aren't a member of any workspace yet, so there's nothing to connect.</p>
+  {% endif %}
+{% endblock %}
