@@ -128,6 +128,7 @@ export const IssuePeekOverviewHeader = observer(function IssuePeekOverviewHeader
   const handleCopyText = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     e.preventDefault();
+    // oxlint-disable-next-line promise/always-return -- existing code, unchanged by the timer move
     copyUrlToClipboard(workItemLink).then(() => {
       setToast({
         type: "success",
@@ -141,6 +142,7 @@ export const IssuePeekOverviewHeader = observer(function IssuePeekOverviewHeader
     try {
       const deleteIssue = issueDetails?.archived_at ? removeArchivedIssue : removeIssue;
 
+      // oxlint-disable-next-line promise/always-return -- existing code, unchanged by the timer move
       return deleteIssue(workspaceSlug, projectId, issueId).then(() => {
         setPeekIssue(undefined);
       });
@@ -203,6 +205,8 @@ export const IssuePeekOverviewHeader = observer(function IssuePeekOverviewHeader
       <div className="flex items-center gap-x-4">
         <NameDescriptionUpdateStatus isSubmitting={isSubmitting} />
         <div className="flex items-center gap-2">
+          {/* the task's timer and Manual Time, shown here by its activity section (user's request, 7 Dec 2026) */}
+          <div data-task-time-actions={issueId} className="flex items-center gap-2 empty:hidden" />
           {currentUser && !isArchived && (
             <IssueSubscription workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} />
           )}

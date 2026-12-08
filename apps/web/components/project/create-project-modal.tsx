@@ -4,7 +4,6 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { getAssetIdFromUrl, checkURLValidity } from "@plane/utils";
 // plane ui
@@ -13,10 +12,11 @@ import { getAssetIdFromUrl, checkURLValidity } from "@plane/utils";
 import { CreateProjectForm } from "@/components/projects/create/root";
 // plane web types
 import type { TProject } from "@plane/types";
+// hooks
+import { useAppRouter } from "@/hooks/use-app-router";
 // services
 import { FileService } from "@/services/file.service";
 const fileService = new FileService();
-import { ProjectFeatureUpdate } from "./project-feature-update";
 
 type Props = {
   isOpen: boolean;
@@ -27,28 +27,17 @@ type Props = {
   templateId?: string;
 };
 
-enum EProjectCreationSteps {
-  CREATE_PROJECT = "CREATE_PROJECT",
-  FEATURE_SELECTION = "FEATURE_SELECTION",
-}
-
 export function CreateProjectModal(props: Props) {
   const { isOpen, onClose, setToFavorite = false, workspaceSlug, data, templateId } = props;
-  // states
-  const [currentStep, setCurrentStep] = useState<EProjectCreationSteps>(EProjectCreationSteps.CREATE_PROJECT);
-  const [createdProjectId, setCreatedProjectId] = useState<string | null>(null);
+  // router
+  const router = useAppRouter();
 
-  useEffect(() => {
-    if (isOpen) {
-      setCurrentStep(EProjectCreationSteps.CREATE_PROJECT);
-      setCreatedProjectId(null);
-    }
-  }, [isOpen]);
-
+  // Variance has no Cycles, Modules, Views, Pages or Intake, so there's no feature step after creating: the form's
+  // toast says the project was created, and the new project's task list opens (user's request, 7 Dec 2026)
   const handleNextStep = (projectId: string) => {
     if (!projectId) return;
-    setCreatedProjectId(projectId);
-    setCurrentStep(EProjectCreationSteps.FEATURE_SELECTION);
+    onClose();
+    router.push(`/${workspaceSlug}/projects/${projectId}/issues`);
   };
 
   const handleCoverImageStatusUpdate = async (projectId: string, coverImage: string) => {
@@ -68,23 +57,18 @@ export function CreateProjectModal(props: Props) {
       }}
     >
       <DialogContent size="xl">
-        {currentStep === EProjectCreationSteps.CREATE_PROJECT && (
-          // CreateProjectForm scrolls its steps itself, between its title bar and its buttons (which stay in view)
-          <div className="flex min-h-0 flex-1 flex-col">
-            <CreateProjectForm
-              setToFavorite={setToFavorite}
-              workspaceSlug={workspaceSlug}
-              onClose={onClose}
-              updateCoverImageStatus={handleCoverImageStatusUpdate}
-              handleNextStep={handleNextStep}
-              data={data}
-              templateId={templateId}
-            />
-          </div>
-        )}
-        {currentStep === EProjectCreationSteps.FEATURE_SELECTION && (
-          <ProjectFeatureUpdate projectId={createdProjectId} workspaceSlug={workspaceSlug} onClose={onClose} />
-        )}
+        {/* CreateProjectForm scrolls its steps itself, between its title bar and its buttons (which stay in view) */}
+        <div className="flex min-h-0 flex-1 flex-col">
+          <CreateProjectForm
+            setToFavorite={setToFavorite}
+            workspaceSlug={workspaceSlug}
+            onClose={onClose}
+            updateCoverImageStatus={handleCoverImageStatusUpdate}
+            handleNextStep={handleNextStep}
+            data={data}
+            templateId={templateId}
+          />
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -14,10 +14,7 @@ export const usePowerKCreationCommands = (): TPowerKCommandConfig[] => {
   const optionsList: Record<TPowerKCreationCommandKeys, TPowerKCommandConfig> = usePowerKCreationCommandsRecord();
   return [
     optionsList["create_work_item"],
-    optionsList["create_page"],
-    optionsList["create_view"],
-    optionsList["create_cycle"],
-    optionsList["create_module"],
+    // Variance has no Pages, Views, Cycles or Modules (user's request, 7 Dec 2026)
     optionsList["create_project"],
     optionsList["create_workspace"],
   ];

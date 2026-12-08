@@ -195,69 +195,70 @@ export const coreRoutes: RouteConfigEntry[] = [
             "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/issues/(detail)/[issueId]/page.tsx"
           ),
 
-          // Cycle Detail
-          layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/cycles/(detail)/layout.tsx", [
-            route(
-              ":workspaceSlug/projects/:projectId/cycles/:cycleId",
-              "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/cycles/(detail)/[cycleId]/page.tsx"
-            ),
-          ]),
+          // Removed features (Cycles, Modules, Views, Pages, Intake and their archives; Inbox was Intake's old name): an
+          // old link opens the project's task list. They stay inside this layout: mergeRoutes (routes/helper.ts) keeps
+          // one top-level route per file.
+          route(":workspaceSlug/projects/:projectId/cycles", "./routes/redirects/core/project-removed-feature.tsx", {
+            id: "project-removed-cycles",
+          }),
+          route(
+            ":workspaceSlug/projects/:projectId/cycles/:cycleId",
+            "./routes/redirects/core/project-removed-feature.tsx",
+            {
+              id: "project-removed-cycles-cycleId",
+            }
+          ),
+          route(":workspaceSlug/projects/:projectId/modules", "./routes/redirects/core/project-removed-feature.tsx", {
+            id: "project-removed-modules",
+          }),
+          route(
+            ":workspaceSlug/projects/:projectId/modules/:moduleId",
+            "./routes/redirects/core/project-removed-feature.tsx",
+            {
+              id: "project-removed-modules-moduleId",
+            }
+          ),
+          route(":workspaceSlug/projects/:projectId/views", "./routes/redirects/core/project-removed-feature.tsx", {
+            id: "project-removed-views",
+          }),
+          route(
+            ":workspaceSlug/projects/:projectId/views/:viewId",
+            "./routes/redirects/core/project-removed-feature.tsx",
+            {
+              id: "project-removed-views-viewId",
+            }
+          ),
+          route(":workspaceSlug/projects/:projectId/pages", "./routes/redirects/core/project-removed-feature.tsx", {
+            id: "project-removed-pages",
+          }),
+          route(
+            ":workspaceSlug/projects/:projectId/pages/:pageId",
+            "./routes/redirects/core/project-removed-feature.tsx",
+            {
+              id: "project-removed-pages-pageId",
+            }
+          ),
+          route(":workspaceSlug/projects/:projectId/intake", "./routes/redirects/core/project-removed-feature.tsx", {
+            id: "project-removed-intake",
+          }),
+          route(":workspaceSlug/projects/:projectId/inbox", "./routes/redirects/core/project-removed-feature.tsx", {
+            id: "project-removed-inbox",
+          }),
+          route(
+            ":workspaceSlug/projects/:projectId/archives/cycles",
+            "./routes/redirects/core/project-removed-feature.tsx",
+            {
+              id: "project-removed-archives-cycles",
+            }
+          ),
+          route(
+            ":workspaceSlug/projects/:projectId/archives/modules",
+            "./routes/redirects/core/project-removed-feature.tsx",
+            {
+              id: "project-removed-archives-modules",
+            }
+          ),
 
-          // Cycles List
-          layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/cycles/(list)/layout.tsx", [
-            route(
-              ":workspaceSlug/projects/:projectId/cycles",
-              "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/cycles/(list)/page.tsx"
-            ),
-          ]),
-
-          // Module Detail
-          layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/modules/(detail)/layout.tsx", [
-            route(
-              ":workspaceSlug/projects/:projectId/modules/:moduleId",
-              "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/modules/(detail)/[moduleId]/page.tsx"
-            ),
-          ]),
-
-          // Modules List
-          layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/modules/(list)/layout.tsx", [
-            route(
-              ":workspaceSlug/projects/:projectId/modules",
-              "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/modules/(list)/page.tsx"
-            ),
-          ]),
-
-          // View Detail
-          layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/views/(detail)/layout.tsx", [
-            route(
-              ":workspaceSlug/projects/:projectId/views/:viewId",
-              "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/views/(detail)/[viewId]/page.tsx"
-            ),
-          ]),
-
-          // Views List
-          layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/views/(list)/layout.tsx", [
-            route(
-              ":workspaceSlug/projects/:projectId/views",
-              "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/views/(list)/page.tsx"
-            ),
-          ]),
-
-          // Page Detail
-          layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/pages/(detail)/layout.tsx", [
-            route(
-              ":workspaceSlug/projects/:projectId/pages/:pageId",
-              "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/pages/(detail)/[pageId]/page.tsx"
-            ),
-          ]),
-
-          // Pages List
-          layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/pages/(list)/layout.tsx", [
-            route(
-              ":workspaceSlug/projects/:projectId/pages",
-              "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/pages/(list)/page.tsx"
-            ),
-          ]),
           // Milestones
           route(
             ":workspaceSlug/projects/:projectId/milestones",
@@ -277,16 +278,9 @@ export const coreRoutes: RouteConfigEntry[] = [
             ":workspaceSlug/projects/:projectId/summary",
             "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/summary/page.tsx"
           ),
-          // Intake list
-          layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/intake/layout.tsx", [
-            route(
-              ":workspaceSlug/projects/:projectId/intake",
-              "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/intake/page.tsx"
-            ),
-          ]),
         ]),
 
-        // Project Archives - Issues, Cycles, Modules
+        // Project Archives - Issues (Variance has no Cycles or Modules)
         // Project Archives - Issues - List
         layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/archives/issues/(list)/layout.tsx", [
           route(
@@ -300,22 +294,6 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(
             ":workspaceSlug/projects/:projectId/archives/issues/:archivedIssueId",
             "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/archives/issues/(detail)/[archivedIssueId]/page.tsx"
-          ),
-        ]),
-
-        // Project Archives - Cycles
-        layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/archives/cycles/layout.tsx", [
-          route(
-            ":workspaceSlug/projects/:projectId/archives/cycles",
-            "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/archives/cycles/page.tsx"
-          ),
-        ]),
-
-        // Project Archives - Modules
-        layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/archives/modules/layout.tsx", [
-          route(
-            ":workspaceSlug/projects/:projectId/archives/modules",
-            "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/archives/modules/page.tsx"
           ),
         ]),
       ]),
@@ -379,7 +357,7 @@ export const coreRoutes: RouteConfigEntry[] = [
               ":workspaceSlug/settings/projects/:projectId/access",
               "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/access/page.tsx"
             ),
-            // Project Features (Cycles, Views, Pages and Intake removed: their old links open General)
+            // Project Features (Cycles, Modules, Views, Pages and Intake removed: their old links open General)
             route(
               ":workspaceSlug/settings/projects/:projectId/features/cycles",
               "./routes/redirects/core/project-feature-settings.tsx",
@@ -387,7 +365,8 @@ export const coreRoutes: RouteConfigEntry[] = [
             ),
             route(
               ":workspaceSlug/settings/projects/:projectId/features/modules",
-              "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/features/modules/page.tsx"
+              "./routes/redirects/core/project-feature-settings.tsx",
+              { id: "project-feature-settings-modules" }
             ),
             route(
               ":workspaceSlug/settings/projects/:projectId/features/views",
@@ -480,10 +459,6 @@ export const coreRoutes: RouteConfigEntry[] = [
 
   // Worklogs redirect: /:workspaceSlug/projects/:projectId/worklogs → the project's Timesheet
   route(":workspaceSlug/projects/:projectId/worklogs", "routes/redirects/core/project-worklogs.tsx"),
-
-  // Inbox redirect: /:workspaceSlug/projects/:projectId/inbox
-  // → /:workspaceSlug/projects/:projectId/intake
-  route(":workspaceSlug/projects/:projectId/inbox", "routes/redirects/core/inbox.tsx"),
 
   // Sign-up redirects
   route("accounts/sign-up", "routes/redirects/core/accounts-signup.tsx"),

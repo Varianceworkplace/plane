@@ -352,7 +352,8 @@ export function LogWorkModal(props: Props) {
             <TimeTrackingOutline className="size-5" />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <DialogTitle>{isEdit ? "Edit worklog" : "Log work"}</DialogTitle>
+            {/* "Manual Time", bold, as the button that opens it (user's request, 8 Dec 2026) */}
+            <DialogTitle>{isEdit ? "Edit worklog" : <span className="font-bold">Manual Time</span>}</DialogTitle>
             <p className="truncate text-body-xs-regular text-tertiary" title={task?.name}>
               {task ? (
                 <>
@@ -609,7 +610,7 @@ export function LogWorkModal(props: Props) {
                 stretch="auto"
                 variant="primary"
                 size="md"
-                label={isEdit ? "Save changes" : "Log work"}
+                label={isEdit ? "Save changes" : "Save Manual Time"}
                 loading={saving}
                 onClick={() => void save()}
               />
