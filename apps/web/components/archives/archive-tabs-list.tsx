@@ -22,16 +22,7 @@ const ARCHIVES_TAB_LIST: {
     label: "Project tasks",
     shouldRender: () => true,
   },
-  {
-    key: "cycles",
-    label: "Cycles",
-    shouldRender: (projectDetails) => projectDetails.cycle_view,
-  },
-  {
-    key: "modules",
-    label: "Modules",
-    shouldRender: (projectDetails) => projectDetails.module_view,
-  },
+  // Variance has no Cycles or Modules (user's request, 7 Dec 2026)
 ];
 
 export const ArchiveTabsList = observer(function ArchiveTabsList() {

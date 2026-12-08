@@ -5,29 +5,30 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
+import { Check, Clock, Pause, Timer } from "lucide-react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { Dialog, DialogActions, DialogBody, DialogContent, DialogMain, DialogTitle } from "@/components/ui/dialog";
-import { Field, FieldLabel } from "@makeplane/propel/components/field";
+import { Field } from "@makeplane/propel/components/field";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { TextArea, TextAreaGroup } from "@makeplane/propel/components/text-area";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
-import { PlayOutline, StopOutline } from "@makeplane/propel/icons";
-import { Select } from "@plane/blocks/select";
+import { CloseOutline, PlayOutline, StopOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
-import { renderFormattedDate, renderFormattedTime } from "@plane/utils";
+import { cn, renderFormattedDate, renderFormattedTime } from "@plane/utils";
 // local imports
 import { formatTimerClock, formatWorklogDuration, useWorklogTimer, worklogService } from "./helpers";
 import type { TWorklogTimer } from "./types";
 import { useRefreshTaskList } from "@/components/worklogs/use-refresh-task-list";
 
 /** How saving the time log leaves the task, as in Workplace's Notes (required). */
-type TClosingStatus = { key: "on_hold" | "completed"; label: string };
+type TClosingStatus = { key: "on_hold" | "completed"; label: string; hint: string };
 const CLOSING_STATUSES: TClosingStatus[] = [
-  { key: "on_hold", label: "On Hold" },
-  { key: "completed", label: "Completed" },
+  { key: "on_hold", label: "On Hold", hint: "More work to do later" },
+  { key: "completed", label: "Completed", hint: "The work is finished" },
 ];
 
 /** Seconds on the timer, ticking every second while it runs. Corrects for client / server clock drift; time it stood
@@ -64,7 +65,7 @@ type Props = {
   labelled?: boolean;
 };
 
-/** Start / Stop timer for a work item, shown next to "Log work". */
+/** Start / Stop timer for a work item, shown next to "Manual Time". */
 export function WorklogTimerControl(props: Props) {
   const { workspaceSlug, projectId, issueId, canStart, onSaved, compact = false, labelled = false } = props;
   const { timer, mutate } = useWorklogTimer(workspaceSlug);
@@ -224,7 +225,7 @@ export function WorklogTimerControl(props: Props) {
             if (result === "resumed") await mutate(resumed, { revalidate: false });
             if (result === "saved" || result === "discarded") await mutate(null, { revalidate: false });
             if (result === "saved") onSaved(issueStateId);
-            if (result) refreshTaskList();
+            if (result !== "closed") refreshTaskList();
           }}
         />
       </>
@@ -259,15 +260,20 @@ export function WorklogTimerControl(props: Props) {
   );
 }
 
-/** Shown after Stop: date, start, end and total, plus the required note and how the task is left (On Hold or
- * Completed, as in Workplace). It closes only by saving the time log or by Discard (the timer runs on); there's no
- * putting it off or deleting the timer. */
+/** Shown after Stop: the time on the clock, the required note and how the task is left (On Hold or Completed, as in
+ * Workplace). Saving logs the time; Discard takes the Stop back (the timer runs on). The × only closes the popup: the
+ * timer stays stopped and Add note opens it again (user's design, 8 Dec 2026). Escape and clicks outside don't close
+ * it, so a half-written note isn't lost by accident. */
 export function SaveTimerModal(props: {
   open: boolean;
   workspaceSlug: string;
   timer: TWorklogTimer;
-  /** `resumed` is the running timer after Discard; `issueStateId` the task's status after saving */
-  onClose: (result: "saved" | "resumed" | "discarded", resumed?: TWorklogTimer, issueStateId?: string) => void;
+  /** `resumed` is the running timer after Discard; `issueStateId` the task's status after saving; `closed`: the × */
+  onClose: (
+    result: "saved" | "resumed" | "discarded" | "closed",
+    resumed?: TWorklogTimer,
+    issueStateId?: string
+  ) => void;
 }) {
   const { open, workspaceSlug, timer, onClose } = props;
   const [description, setDescription] = useState("");
@@ -285,13 +291,11 @@ export function SaveTimerModal(props: {
   }, [open]);
 
   const end = timer.stopped_at ?? timer.server_now;
-  const details: [string, string][] = [
-    ["Project task", `${timer.project.identifier}-${timer.issue.sequence_id} ${timer.issue.name}`],
-    ["Date", renderFormattedDate(timer.started_at) ?? ""],
-    ["Start time", renderFormattedTime(timer.started_at, "12-hour")],
-    ["End time", renderFormattedTime(end, "12-hour")],
-    ["Total time", formatWorklogDuration(timer.duration)],
-  ];
+  const startTime = renderFormattedTime(timer.started_at, "12-hour");
+  const endTime = renderFormattedTime(end, "12-hour");
+  const startDay = renderFormattedDate(timer.started_at) ?? "";
+  const sameDay = startDay === renderFormattedDate(end);
+  const taskKey = `${timer.project.identifier}-${timer.issue.sequence_id}`;
 
   const save = async () => {
     if (saving) return;
@@ -351,114 +355,231 @@ export function SaveTimerModal(props: {
   };
 
   return (
-    // Escape and clicks outside don't close it: the time is saved, or Discard takes the Stop back
+    // Escape and clicks outside don't close it (the × does). Laid out after the user's design (8 Dec 2026): a slim
+    // time strip, a roomy note box, then the status cards
     <Dialog open={open} onOpenChange={() => undefined}>
-      <DialogContent size="md">
-        <div className="px-5 pt-5">
-          <DialogTitle>Save time log</DialogTitle>
+      <DialogContent size="md" density="compact">
+        {/* header: what this is, which task, and the × */}
+        <div className="flex items-start gap-3 border-b border-subtle p-4">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-danger-primary text-on-color shadow-raised-100">
+            <Timer aria-hidden className="size-5" strokeWidth={2.25} />
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <DialogTitle>
+              <span className="text-h5-bold text-primary">Save time log</span>
+            </DialogTitle>
+            <p className="flex min-w-0 items-center gap-2 text-body-xs-regular text-tertiary" title={timer.issue.name}>
+              <span className="variance-timer-key shrink-0 rounded-md bg-layer-3 px-1.5 py-0.5 text-caption-md-semibold text-secondary">
+                {taskKey}
+              </span>
+              <span className="truncate">{timer.issue.name}</span>
+            </p>
+          </div>
+          <Tooltip label="Close: the timer stays stopped, Add note opens this again">
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={() => onClose("closed")}
+              className="grid size-9 shrink-0 place-items-center rounded-lg bg-layer-3 text-secondary transition-colors hover:bg-layer-3-hover hover:text-primary"
+            >
+              <CloseOutline className="size-4" />
+            </button>
+          </Tooltip>
         </div>
         <DialogMain>
-          {/* the fields scroll inside the dialog when the window is short (zoom, small screens); title and
-              buttons stay in view */}
+          {/* the body scrolls inside the popup when the window is short (zoom, small screens); header and buttons stay
+              in view */}
           <DialogBody render={<div className="vertical-scrollbar scrollbar-sm" />}>
             <form
-              className="flex flex-col gap-4 px-5 py-4"
+              className="flex flex-col gap-3"
               onSubmit={(e) => {
                 e.preventDefault();
                 void save();
               }}
             >
-              <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 rounded-md border-[0.5px] border-subtle bg-layer-1 px-4 py-3 text-body-xs-regular">
-                {details.map(([label, value]) => (
-                  <div key={label} className="contents">
-                    <dt className="text-tertiary">{label}</dt>
-                    <dd className={label === "Total time" ? "font-medium text-primary" : "truncate text-primary"}>
-                      {value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <Field name="description" invalid={!!error}>
-                <div className="flex flex-col gap-1.5">
-                  <FieldLabel size="md" inset={false} required>
-                    Description / notes
-                  </FieldLabel>
-                  <TextAreaGroup resize="none">
-                    <TextArea
-                      size="lg"
-                      surface="field"
-                      autoResize
-                      maxRows={10}
-                      placeholder="Describe the work completed or the changes made to this project task"
-                      value={description}
-                      onChange={(e) => {
-                        setDescription(e.target.value);
-                        setError("");
-                      }}
-                    />
-                  </TextAreaGroup>
-                  {error && <span className="text-caption-md-regular text-danger-primary">{error}</span>}
+              {/* the time on the clock, in a slim strip; when it started and stopped on the right (under it on a
+                  narrow screen) */}
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg border border-accent-subtle bg-accent-subtle px-4 py-2.5">
+                <div className="flex items-center gap-3">
+                  <span className="tracking-wider flex items-center gap-1.5 text-caption-sm-semibold text-accent-primary uppercase">
+                    <Clock aria-hidden className="size-3.5" strokeWidth={2.5} />
+                    Time on the clock
+                  </span>
+                  <span className="text-h5-bold text-accent-primary tabular-nums">
+                    {formatWorklogDuration(timer.duration)}
+                  </span>
                 </div>
+                <span className="text-caption-md-regular text-tertiary tabular-nums">
+                  {sameDay ? (
+                    <>
+                      <span className="font-semibold text-secondary">{startTime}</span> →{" "}
+                      <span className="font-semibold text-secondary">{endTime}</span> · {startDay}
+                    </>
+                  ) : (
+                    <>
+                      {renderFormattedDate(timer.started_at, "MMM dd")},{" "}
+                      <span className="font-semibold text-secondary">{startTime}</span> →{" "}
+                      {renderFormattedDate(end, "MMM dd")},{" "}
+                      <span className="font-semibold text-secondary">{endTime}</span>
+                    </>
+                  )}
+                </span>
+              </div>
+
+              {/* 1. what: a roomy box; drag its corner for more, long notes scroll inside it */}
+              <Field name="description" invalid={!!error}>
+                <SaveStep number={1} title="What did you work on?" hint="Ctrl + Enter to save">
+                  <div className="variance-timer-note">
+                    <TextAreaGroup resize="vertical">
+                      <TextArea
+                        size="xl"
+                        surface="field"
+                        aria-label="Description / notes"
+                        placeholder="Write a short summary of what you did, for example: fixed the login issue and tested it on mobile."
+                        value={description}
+                        onChange={(e) => {
+                          setDescription(e.target.value);
+                          setError("");
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                            e.preventDefault();
+                            void save();
+                          }
+                        }}
+                      />
+                    </TextAreaGroup>
+                  </div>
+                  {error ? (
+                    <span className="text-caption-md-regular text-danger-primary">{error}</span>
+                  ) : (
+                    <span className="text-caption-md-regular text-tertiary">
+                      Drag the corner to resize. Long notes scroll inside the box.
+                    </span>
+                  )}
+                </SaveStep>
               </Field>
+
+              {/* 2. how the task is left: two choices, one click each */}
               <Field name="status" invalid={!!statusError}>
-                <div className="flex flex-col gap-1.5">
-                  <FieldLabel size="md" inset={false} required>
-                    Status
-                  </FieldLabel>
-                  <div className="rounded-md border-[0.5px] border-subtle">
-                    <Select<TClosingStatus>
-                      getValues={() => CLOSING_STATUSES}
-                      value={closingStatus}
-                      onChange={(key) => {
-                        setClosingStatus(CLOSING_STATUSES.find((option) => option.key === key) ?? null);
-                        setStatusError("");
-                      }}
-                      // names the picker for screen readers: "Status, On Hold"
-                      placeholder="Status"
-                      getOptionValue={(option) => option.key}
-                      getOptionLabel={(option) => option.label}
-                      showSearch={false}
-                      pinSelected={false}
-                    >
-                      <Select.Trigger<TClosingStatus> variant="select-md" className="w-full" aria-label="Status">
-                        <span className="truncate text-left">
-                          {closingStatus?.label ?? <span className="text-placeholder">Select a status</span>}
-                        </span>
-                      </Select.Trigger>
-                    </Select>
+                <SaveStep number={2} title="Where does the task stand now?">
+                  <div role="radiogroup" aria-label="Status" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {CLOSING_STATUSES.map((option) => {
+                      const active = closingStatus?.key === option.key;
+                      const completed = option.key === "completed";
+                      return (
+                        <button
+                          key={option.key}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => {
+                            setClosingStatus(option);
+                            setStatusError("");
+                          }}
+                          className={cn(
+                            "flex min-w-0 items-center gap-3 rounded-xl border p-3 text-left transition-colors",
+                            active
+                              ? completed
+                                ? "border-success-strong bg-success-subtle"
+                                : "border-warning-strong bg-warning-subtle"
+                              : "border-subtle bg-surface-1 hover:bg-layer-transparent-hover"
+                          )}
+                        >
+                          {/* the colour tile fills in once picked */}
+                          <span
+                            aria-hidden
+                            className={cn(
+                              "grid size-9 shrink-0 place-items-center rounded-lg transition-colors",
+                              completed
+                                ? active
+                                  ? "bg-success-primary text-on-color"
+                                  : "bg-success-subtle text-success-primary"
+                                : active
+                                  ? "bg-warning-primary text-on-color"
+                                  : "bg-warning-subtle text-warning-primary"
+                            )}
+                          >
+                            {completed ? (
+                              <Check className="size-4" strokeWidth={3} />
+                            ) : (
+                              <Pause className="size-4" fill="currentColor" strokeWidth={2} />
+                            )}
+                          </span>
+                          <span className="flex min-w-0 flex-col">
+                            <span className="truncate text-body-sm-semibold text-primary">{option.label}</span>
+                            <span className="truncate text-caption-md-regular text-tertiary">{option.hint}</span>
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                   {statusError && <span className="text-caption-md-regular text-danger-primary">{statusError}</span>}
-                </div>
+                </SaveStep>
               </Field>
               <button type="submit" className="hidden" tabIndex={-1} />
             </form>
           </DialogBody>
         </DialogMain>
-        <DialogActions>
-          <div className="flex w-full flex-wrap items-center justify-end gap-3">
-            <div className="mr-auto flex items-center gap-2">
-              <Button
-                stretch="auto"
-                variant="danger-outline"
-                size="md"
-                label="Discard"
-                loading={resuming}
-                onClick={() => void discard()}
-              />
-            </div>
-            <div className="flex items-center gap-3">
+        <DialogActions render={<div className="bg-layer-1" />}>
+          <div className="flex w-full items-center gap-3">
+            {/* Discard takes the Stop back: the timer keeps running */}
+            <Tooltip label="Takes the Stop back: the timer keeps running and nothing is logged">
+              <span className="variance-bold-action inline-flex">
+                <Button
+                  stretch="auto"
+                  variant="danger-outline"
+                  size="lg"
+                  label="Discard"
+                  loading={resuming}
+                  onClick={() => void discard()}
+                />
+              </span>
+            </Tooltip>
+            {/* what will be logged, at a glance next to the button */}
+            <span className="ml-auto flex min-w-0 items-center gap-2 text-body-xs-regular text-tertiary">
+              <span className="hidden sm:inline">Logging</span>
+              <span className="rounded-full border border-accent-subtle bg-accent-subtle px-2.5 py-0.5 text-caption-md-semibold text-accent-primary tabular-nums">
+                {formatWorklogDuration(timer.duration)}
+              </span>
+            </span>
+            <span className="variance-bold-action variance-raised-action inline-flex shrink-0">
               <Button
                 stretch="auto"
                 variant="primary"
-                size="md"
+                size="lg"
                 label="Save time log"
                 loading={saving}
                 onClick={() => void save()}
               />
-            </div>
+            </span>
           </div>
         </DialogActions>
       </DialogContent>
     </Dialog>
+  );
+}
+/** One step of the Save time log popup: a card with its number in a small circle, the question, and an optional hint
+ * chip on the right (hidden on phones). */
+function SaveStep(props: { number: number; title: string; hint?: string; children: ReactNode }) {
+  const { number, title, hint, children } = props;
+  return (
+    <section className="flex flex-col gap-3 rounded-xl border border-subtle bg-surface-1 p-4">
+      <div className="flex items-center gap-2.5">
+        <span
+          aria-hidden
+          className="grid size-6 shrink-0 place-items-center rounded-full bg-accent-subtle text-caption-md-semibold text-accent-primary"
+        >
+          {number}
+        </span>
+        <h3 className="min-w-0 flex-1 text-body-sm-semibold text-primary">{title}</h3>
+        {hint && (
+          <span className="hidden shrink-0 rounded-md bg-layer-3 px-2 py-0.5 text-caption-sm-medium text-secondary sm:inline">
+            {hint}
+          </span>
+        )}
+      </div>
+      {children}
+    </section>
   );
 }

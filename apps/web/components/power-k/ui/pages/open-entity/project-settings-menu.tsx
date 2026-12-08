@@ -6,7 +6,7 @@
 
 import { observer } from "mobx-react";
 // plane imports
-import { EUserPermissionsLevel, PROJECT_SETTINGS } from "@plane/constants";
+import { EUserPermissionsLevel, GROUPED_PROJECT_SETTINGS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // components
 import type { TPowerKContext } from "@/components/power-k/core/types";
@@ -27,17 +27,22 @@ export const PowerKOpenProjectSettingsMenu = observer(function PowerKOpenProject
   // store hooks
   const { allowPermissions } = useUserPermissions();
   // derived values
-  const settingsList = Object.values(PROJECT_SETTINGS).filter(
-    (setting) =>
-      context.params.workspaceSlug &&
-      context.params.projectId &&
-      allowPermissions(
-        setting.access,
-        EUserPermissionsLevel.PROJECT,
-        context.params.workspaceSlug?.toString(),
-        context.params.projectId?.toString()
-      )
-  );
+  // the settings the sidebar shows, so removed ones (Cycles, Modules, Views, Pages, Intake) aren't offered here
+  const settingsList = Object.values(GROUPED_PROJECT_SETTINGS)
+    .flat()
+    .filter(
+      (setting) =>
+        context.params.workspaceSlug &&
+        context.params.projectId &&
+        allowPermissions(
+          setting.access,
+          EUserPermissionsLevel.PROJECT,
+          context.params.workspaceSlug?.toString(),
+          context.params.projectId?.toString()
+        )
+    );
+  // copies, so the shared settings constants aren't changed
+  // oxlint-disable-next-line oxc/no-map-spread
   const settingsListWithIcons = settingsList.map((setting) => ({
     ...setting,
     label: t(setting.i18n_label),

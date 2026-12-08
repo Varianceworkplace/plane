@@ -358,58 +358,6 @@ export const useAllIssueMenuItems = (props: MenuItemFactoryProps): TContextMenuI
   );
 };
 
-export const useCycleIssueMenuItems = (props: MenuItemFactoryProps): TContextMenuItem[] => {
-  const factory = useMenuItemFactory(props);
-
-  const customEditAction = () => {
-    props.setIssueToEdit({
-      ...props.issue,
-      cycle_id: props.cycleId ?? null,
-    });
-    props.setCreateUpdateIssueModal(true);
-  };
-
-  return useMemo(
-    () => [
-      factory.createEditMenuItem(customEditAction),
-      factory.createCopyMenuItem(),
-      factory.createOpenInNewTabMenuItem(),
-      factory.createCopyLinkMenuItem(),
-      factory.createRemoveFromCycleMenuItem(),
-      factory.createArchiveMenuItem(),
-      factory.createDeleteMenuItem(),
-    ],
-    // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps
-    [factory, props.cycleId]
-  );
-};
-
-export const useModuleIssueMenuItems = (props: MenuItemFactoryProps): TContextMenuItem[] => {
-  const factory = useMenuItemFactory(props);
-
-  const customEditAction = () => {
-    props.setIssueToEdit({
-      ...props.issue,
-      module_ids: props.moduleId ? [props.moduleId] : [],
-    });
-    props.setCreateUpdateIssueModal(true);
-  };
-
-  return useMemo(
-    () => [
-      factory.createEditMenuItem(customEditAction),
-      factory.createCopyMenuItem(),
-      factory.createOpenInNewTabMenuItem(),
-      factory.createCopyLinkMenuItem(),
-      factory.createRemoveFromModuleMenuItem(),
-      factory.createArchiveMenuItem(),
-      factory.createDeleteMenuItem(),
-    ],
-    // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps
-    [factory, props.moduleId]
-  );
-};
-
 export const useArchivedIssueMenuItems = (props: MenuItemFactoryProps): TContextMenuItem[] => {
   const factory = useMenuItemFactory(props);
 

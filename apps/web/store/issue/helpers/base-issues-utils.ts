@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { uniq, orderBy, isEmpty, indexOf, groupBy, cloneDeep, set } from "lodash-es";
+import { uniq, orderBy, isEmpty, indexOf, groupBy, set } from "lodash-es";
 import { ALL_ISSUES, EIssueFilterType, FILTER_TO_ISSUE_MAP, ISSUE_PRIORITIES } from "@plane/constants";
 import type {
   IIssueDisplayFilterOptions,
@@ -16,7 +16,6 @@ import type {
   TIssueOrderByOptions,
 } from "@plane/types";
 import { checkDateCriteria, convertToISODateString, parseDateFilter } from "@plane/utils";
-import { store } from "@/lib/store-context";
 import { EIssueGroupedAction, ISSUE_GROUP_BY_KEY } from "./base-issues.store";
 
 /**
@@ -219,22 +218,6 @@ export const checkIssueDateFilter = (
 };
 
 /**
- * Helper method to get previous issues state
- * @param issues - The array of issues to get the previous state for.
- * @returns The previous state of the issues.
- */
-export const getPreviousIssuesState = (issues: TIssue[]) => {
-  const issueIds = issues.map((issue) => issue.id);
-  const issuesPreviousState: Record<string, TIssue> = {};
-  issueIds.forEach((issueId) => {
-    if (store.issue.issues.issuesMap[issueId]) {
-      issuesPreviousState[issueId] = cloneDeep(store.issue.issues.issuesMap[issueId]);
-    }
-  });
-  return issuesPreviousState;
-};
-
-/**
  * Filters the given work items based on the provided filters and display filters.
  * @param work items - The array of work items to be filtered.
  * @param filters - The filters to be applied to the issues.
@@ -318,14 +301,14 @@ export const getGroupedWorkItemIds = (
   }
 
   // Get the default key for the group by key
-  const getDefaultGroupKey = (groupByKey: TIssueGroupByOptions) => {
-    switch (groupByKey) {
+  const getDefaultGroupKey = (key: TIssueGroupByOptions) => {
+    switch (key) {
       case "state_detail.group":
         return "state__group";
       case null:
         return null;
       default:
-        return ISSUE_GROUP_BY_KEY[groupByKey];
+        return ISSUE_GROUP_BY_KEY[key];
     }
   };
 
@@ -335,7 +318,8 @@ export const getGroupedWorkItemIds = (
     const value = groupKey ? item[groupKey] : null;
     if (Array.isArray(value)) {
       if (value.length === 0) return "None";
-      // Sort & join to build deterministic set-like key
+      // Sort & join to build deterministic set-like key (sorts a copy)
+      // oxlint-disable-next-line unicorn/no-array-sort
       return value.slice().sort().join(",");
     }
     return value ?? "None";

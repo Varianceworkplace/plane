@@ -6,8 +6,8 @@
 
 import { redirect } from "react-router";
 
-// Cycles, Views, Pages and Intake were removed from Variance's project settings: an old link to one of them opens the
-// project's General settings instead
+// Cycles, Modules, Views, Pages and Intake were removed from Variance's project settings: an old link to one of them
+// opens the project's General settings instead
 export const clientLoader = ({ params }: { params: Record<string, string | undefined> }) => {
   throw redirect(`/${params.workspaceSlug}/settings/projects/${params.projectId}/`);
 };

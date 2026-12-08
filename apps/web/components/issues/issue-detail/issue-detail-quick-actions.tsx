@@ -144,6 +144,8 @@ export const IssueDetailQuickActions = observer(function IssueDetailQuickActions
     <>
       <div className="flex flex-shrink-0 items-center justify-end">
         <div className="flex flex-wrap items-center gap-2">
+          {/* the task's timer and Manual Time, shown here by its activity section (user's request, 7 Dec 2026) */}
+          <div data-task-time-actions={issueId} className="flex items-center gap-2 empty:hidden" />
           {currentUser && !issue?.archived_at && (
             <IssueSubscription workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} />
           )}

@@ -4,7 +4,8 @@
  * See the LICENSE file for details.
  */
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import uniq from "lodash-es/uniq";
 import { observer } from "mobx-react";
 import { useSWRConfig } from "swr";
@@ -24,8 +25,6 @@ import {
 import { useLocalStorage } from "@plane/hooks";
 // i18n
 import { useTranslation } from "@plane/i18n";
-//types
-import type { TFileSignedURLResponse, TIssueComment } from "@plane/types";
 // components
 import { CommentCreate } from "@/components/comments/comment-create";
 import { refreshWorkItemTime, useIssueWorklogs } from "@/components/worklogs/helpers";
@@ -130,13 +129,6 @@ const ACTIVITY_TABS: TActivityTabConfig[] = [
   },
 ];
 
-export type TActivityOperations = {
-  createComment: (data: Partial<TIssueComment>) => Promise<TIssueComment>;
-  updateComment: (commentId: string, data: Partial<TIssueComment>) => Promise<void>;
-  removeComment: (commentId: string) => Promise<void>;
-  uploadCommentAsset: (blockId: string, file: File, commentId?: string) => Promise<TFileSignedURLResponse>;
-};
-
 export const IssueActivity = observer(function IssueActivity(props: TIssueActivity) {
   const { workspaceSlug, projectId, issueId, disabled = false, isIntakeIssue = false } = props;
   // i18n
@@ -226,6 +218,58 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
     ),
     [workspaceSlug, issueId, activityOperations, projectId]
   );
+  // the timer and Manual Time sit at the top of the task (side panel or full page): its header has a spot for them
+  // (data-task-time-actions); without one, as on intake items, they stay here (user's request, 7 Dec 2026)
+  const [timeActionsSlot, setTimeActionsSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    let current: HTMLElement | null = null;
+    // the header can render after this section, or be replaced (e.g. when the side panel changes layout): find its spot
+    // again whenever the one in use is gone
+    const sync = () => {
+      if (current?.isConnected) return;
+      current = document.querySelector<HTMLElement>(`[data-task-time-actions="${issueId}"]`);
+      setTimeActionsSlot(current);
+    };
+    sync();
+    const spotObserver = new MutationObserver(sync);
+    spotObserver.observe(document.body, { childList: true, subtree: true });
+    return () => spotObserver.disconnect();
+  }, [issueId]);
+  const timeActions = (
+    <>
+      {/* Start / Stop timer, as in the list rows (it also shows a running timer here when they may no longer log) */}
+      {isTimeTrackingEnabled && !isIntakeIssue && (
+        // bold, as Manual Time (user's request, 8 Dec 2026)
+        <span className="variance-bold-action contents">
+          <WorklogTimerControl
+            workspaceSlug={workspaceSlug}
+            projectId={projectId}
+            issueId={issueId}
+            canStart={canLogWork}
+            onSaved={(issueStateId) => {
+              showSavedTime(projectId, issueId, issueStateId);
+              // the time log, and a move to On Hold / Completed, in this activity
+              void fetchActivities(workspaceSlug, projectId, issueId);
+            }}
+          />
+        </span>
+      )}
+      {canLogWork && (
+        // bold through globals.css (.variance-bold-action): the Button takes no className
+        <span className="variance-bold-action contents">
+          <Button
+            stretch="auto"
+            variant="secondary"
+            size="sm"
+            label="Manual Time"
+            icon={<Icon icon={AddOutline} />}
+            onClick={() => setWorklogModal({ open: true, worklog: null })}
+          />
+        </span>
+      )}
+    </>
+  );
+
   if (!project) return <></>;
 
   return (
@@ -246,30 +290,7 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
           </Tabs>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          {/* Start / Stop timer, as in the list rows (it also shows a running timer here when they may no longer log) */}
-          {isTimeTrackingEnabled && !isIntakeIssue && (
-            <WorklogTimerControl
-              workspaceSlug={workspaceSlug}
-              projectId={projectId}
-              issueId={issueId}
-              canStart={canLogWork}
-              onSaved={(issueStateId) => {
-                showSavedTime(projectId, issueId, issueStateId);
-                // the time log, and a move to On Hold / Completed, in this activity
-                void fetchActivities(workspaceSlug, projectId, issueId);
-              }}
-            />
-          )}
-          {canLogWork && (
-            <Button
-              stretch="auto"
-              variant="secondary"
-              size="sm"
-              label="Log work"
-              icon={<Icon icon={AddOutline} />}
-              onClick={() => setWorklogModal({ open: true, worklog: null })}
-            />
-          )}
+          {timeActionsSlot ? createPortal(timeActions, timeActionsSlot) : timeActions}
           {activeTab.filters === null && (
             <ActivityFilterRoot
               selectedFilters={selectedFilters || defaultActivityFilters}

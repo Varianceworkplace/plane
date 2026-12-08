@@ -51,13 +51,6 @@ export type THandleProjectEntitiesFetchProps = {
   workspaceSlug: string;
 };
 
-export type THandleParentWorkItemDetailsProps = {
-  workspaceSlug: string;
-  parentId: string | undefined;
-  parentProjectId: string | undefined;
-  isParentEpic: boolean;
-};
-
 export type TIssueModalContext = {
   allowedProjectIds: string[];
   workItemTemplateId: string | null;
