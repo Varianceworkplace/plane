@@ -4,6 +4,4 @@
  * See the LICENSE file for details.
  */
 
-export * from "./issues";
-export * from "./modules";
 export * from "./root";

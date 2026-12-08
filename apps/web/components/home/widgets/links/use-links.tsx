@@ -15,9 +15,6 @@ export type TLinkOperations = {
   update: (linkId: string, data: Partial<TProjectLink>) => Promise<void>;
   remove: (linkId: string) => Promise<void>;
 };
-export type TProjectLinkRoot = {
-  workspaceSlug: string;
-};
 
 export const useLinks = (workspaceSlug: string) => {
   // hooks
@@ -94,6 +91,7 @@ export const useLinks = (workspaceSlug: string) => {
         }
       },
     }),
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- existing code: the operations are rebuilt per workspace, unchanged by the clean-up
     [workspaceSlug]
   );
 

@@ -21,11 +21,6 @@ type Props = {
   entities: Record<string, string[]>; // { groupID: entityIds[] }
 };
 
-export type TSelectionSnapshot = {
-  isSelectionActive: boolean;
-  selectedEntityIds: string[];
-};
-
 export type TSelectionHelper = {
   handleClearSelection: () => void;
   handleEntityClick: (event: React.MouseEvent, entityID: string, groupId: string) => void;

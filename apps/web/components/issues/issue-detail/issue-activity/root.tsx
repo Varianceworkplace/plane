@@ -25,8 +25,6 @@ import {
 import { useLocalStorage } from "@plane/hooks";
 // i18n
 import { useTranslation } from "@plane/i18n";
-//types
-import type { TFileSignedURLResponse, TIssueComment } from "@plane/types";
 // components
 import { CommentCreate } from "@/components/comments/comment-create";
 import { refreshWorkItemTime, useIssueWorklogs } from "@/components/worklogs/helpers";
@@ -130,13 +128,6 @@ const ACTIVITY_TABS: TActivityTabConfig[] = [
     emptyText: "No history yet",
   },
 ];
-
-export type TActivityOperations = {
-  createComment: (data: Partial<TIssueComment>) => Promise<TIssueComment>;
-  updateComment: (commentId: string, data: Partial<TIssueComment>) => Promise<void>;
-  removeComment: (commentId: string) => Promise<void>;
-  uploadCommentAsset: (blockId: string, file: File, commentId?: string) => Promise<TFileSignedURLResponse>;
-};
 
 export const IssueActivity = observer(function IssueActivity(props: TIssueActivity) {
   const { workspaceSlug, projectId, issueId, disabled = false, isIntakeIssue = false } = props;
